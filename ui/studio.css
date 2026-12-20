@@ -1,0 +1,101 @@
+body{--pink:#ffacc5;--line:#30313f;--muted:#a9acbe;background:#101118}
+aside{background:linear-gradient(170deg,#1c1c29,#151620 65%);padding:21px 14px;gap:3px;width:213px}
+aside button{font-size:14px;min-height:38px;font-weight:500;color:#cfcede;padding:8px 14px}
+aside button.active{background:#422836;color:#ffb8cf;font-weight:650}
+aside button span{float:right;font:600 13px/22px 'Segoe UI';opacity:.85}
+aside small{margin:14px 12px 4px;color:#9294a8;font-size:11px}
+#taskDot{color:var(--pink)}
+#offline{width:min(900px,93vw)}
+#movie{width:100%;max-height:62vh;background:#06060b;border-radius:12px}
+#movieText{overflow-wrap:anywhere}
+.logo{padding-bottom:10px}
+main{margin-left:213px;padding:0 2.9% 45px}
+header{padding-block:18px;background:#101118f5;border-bottom:1px solid #ffffff0e;backdrop-filter:blur(14px)}
+header button,header input{padding:10px 15px;font-size:14px}
+#q{background:#1b1c26;max-width:630px}
+.heading{margin-top:22px;margin-bottom:15px}
+#over{letter-spacing:2px;font-size:10px;color:#b99af8}
+.heading h1{font-size:29px;letter-spacing:.5px;margin:3px 0}
+.heading em{font-size:14px;padding:4px 10px;vertical-align:4px}
+#hint:empty,#chips:empty,#extra:empty{display:none}
+.filterbar,.proxyTitle,.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.filterbar{padding-bottom:17px}
+.filterbar #filters{flex:1;margin:0;flex-wrap:wrap;gap:7px}
+.filterbar select,.filterbar button,.controls button{padding:8px 13px;font-size:13px;border-radius:10px}
+#filters button{padding:7px 15px;background:#1a1b25;color:#cfcede}
+#filters .active,#filtersBtn[aria-expanded=true]{background:#422738;color:var(--pink);border-color:#a75e79}
+#moreFilters .tools{margin:0 0 16px}
+.tools select{max-width:none;flex:1;min-width:0}
+#grid{grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:24px 16px}
+.cover{border-radius:13px}
+.cover img{background:#1e1f2d}
+article .cover .playIcon{position:absolute;width:46px;height:46px;line-height:46px;text-align:center;padding-left:3px;border-radius:50%;background:#13141ec9;border:1px solid #ffffff68;font-size:19px;opacity:0;transition:opacity .14s;color:white}
+article a:hover .playIcon,article a:focus-visible .playIcon{opacity:1}
+article h3{margin:9px 0 3px;font-size:15px;line-height:1.55}
+article .meta{color:#afb0c4}
+article .starred{color:#ffd790}
+article button{border-radius:9px}
+article button.remove{opacity:.88}
+article:hover button.remove{opacity:1}
+#saveDialog{width:min(565px,94vw);padding:28px}
+#saveDialog h2{margin-top:3px}
+#saveDialog p,#network p{font-size:13px;line-height:1.7;overflow-wrap:anywhere}
+#saveDialog h3{margin:20px 0 8px;font-size:14px}
+.segments,#formats{display:flex;gap:8px}
+.segments{border-radius:12px;background:#13141e;padding:5px;gap:3px;margin-bottom:16px}
+.segments button,#formats button{flex:1;font-size:14px}
+.segments button{border:0;background:transparent}
+.segments .chosen{background:#363546;color:white}
+#formats button{padding:15px 5px;font-weight:600}
+#formats small{display:block;margin-top:4px;color:#acaec1;letter-spacing:.5px}
+#formats .chosen{border-color:#f897b9;background:#402937;color:#ffb3ca}
+#formats .chosen small{color:#f1aec6}
+#fileInput{display:flex;gap:12px;align-items:center}
+#localName{font-size:13px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#interval{margin-top:13px}
+#interval label{min-width:0;font-size:13px}
+#interval input{width:100%;font-size:18px;letter-spacing:1px;margin-top:5px}
+#interval button{font-size:12px;margin-top:5px}
+#openFolder{margin-left:auto}
+#saveMessage,#proxyWarning{color:#ffb4cd}
+#saveMessage:empty{display:none}
+.proxyTitle{margin:16px 0 6px}
+.proxyTitle #proxyClear{font-size:12px;margin-left:auto;padding:5px 10px}
+#network .proxyTitle label{margin:0}
+#proxyCount{font-size:12px;color:var(--pink)}
+#proxy{font:14px/1.65 Consolas,monospace;height:110px;padding:9px 14px}
+#network{padding:22px 26px}
+#network h2{margin:0 0 15px}
+#network #stats{font-size:13px}
+#configNote{margin-bottom:3px}
+#toast{left:calc(50% + 100px);transform:translateX(-50%);max-width:65vw;overflow-wrap:anywhere}
+@media(max-height:800px){aside{padding:12px;gap:1px}aside button{min-height:32px;padding:6px 10px}aside small{margin:9px 12px 4px}.logo{padding-bottom:4px}}
+@media(max-width:1050px){aside{width:182px;padding-inline:9px}main{margin-left:182px}aside button{padding-inline:9px}.filterbar{gap:6px}.filterbar select,.filterbar button,#filters button{padding:7px 9px}#grid{grid-template-columns:repeat(auto-fill,minmax(201px,1fr))}header button{padding:9px 10px}}
+
+.cinemaPrefs{padding:16px 20px;background:#29283b;border-radius:14px;margin:8px 0 18px}
+.cinemaPrefs strong{color:#ffb3ce;font-size:17px}
+#network .cinemaPrefs label{display:block;margin:12px 0}
+#network .cinemaPrefs input{width:auto;accent-color:#ffafcb}
+#network .cinemaPrefs p{margin:0;color:#c5c3d6}
+#cinema{font-size:15px;padding:10px 16px}
+
+#saveDialog{width:min(612px,94vw);max-height:92vh;overflow:auto}
+#saveDialog #fromSite{background:#252538;padding:14px 16px;border-radius:15px;margin-top:12px}
+#saveTitle{font-weight:bold;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#atTime,#qualityInfo{font-size:12px;color:#bebed1;line-height:1.5}
+.qualityLine,#qualities{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:8px 0}
+.qualityLine{justify-content:space-between}
+#recheck{font-size:12px;padding:6px 10px}
+#qualities button{padding:9px 14px;border-radius:11px;font-size:14px}
+#qualities button[aria-pressed=true]{background:#b4efda;color:#112e29;border-color:#b4efda}
+#qualities small{display:block;font-size:11px;color:inherit;letter-spacing:0}
+#exportProgress{width:100%;accent-color:#a2f0d9;height:8px;margin-top:14px}
+#saveMessage{user-select:text}
+
+#audit{font-size:12px;color:#b5bacf;line-height:1.6;margin-top:14px;overflow-wrap:anywhere}
+#job span{flex:1;overflow-wrap:anywhere}
+#job button{flex-shrink:0}
+
+aside .logo{flex:none;gap:10px;padding:0 8px 10px;color:#fff7fc;font:800 25px/1.15 'Yu Gothic UI','Meiryo',sans-serif;letter-spacing:.07em;white-space:nowrap}
+aside .logo img{display:block;flex:none}
+@media(max-height:800px){aside .logo{padding-bottom:4px;font-size:22px}aside .logo img{width:36px;height:36px}}

@@ -1,0 +1,40 @@
+#circleBar{gap:8px}
+#circleProgress{display:flex;gap:10px;align-items:center;margin-top:12px;padding:9px 12px;border:1px solid #403344;background:#231f2c;border-radius:10px}
+#circleProgress button{padding:5px 12px;font-size:13px}
+#circleReturn{flex:1;text-align:left;background:none;border:0;color:#ffb7ce}
+#circleAuto[aria-pressed=true]{color:#ffb3c6;border-color:#67414f;background:#352630}
+#circleBar select,#circleBar button{font-size:13px;padding:8px 14px;height:38px}
+.circleSites{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,335px),1fr));gap:10px;margin-top:17px}
+.circleSource{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;background:#1b1c24;border:1px solid #32333f;border-radius:10px;padding:10px 12px}
+.circleSource b{display:flex;align-items:center;gap:7px;font-size:14px}
+.circleSource b:before{content:'';width:8px;height:8px;border-radius:50%;background:#ff95ae}
+.circleSource.fanbox b:before{background:#75caff}
+.circleSource span{flex:1;min-width:100px;color:#b8bdcd;font-size:12px;font-variant-numeric:tabular-nums}
+.circleSource button{font-size:12px;padding:4px 8px;background:transparent}
+.circleSource button:hover{background:#31313d}
+#socialTools:has(#circleMode){gap:7px}
+#socialTools #circleAuthor{max-width:min(195px,100%);text-overflow:ellipsis;margin-left:0}
+#socialTools #circleOrder{margin-left:0}
+.circleSummary{width:100%;font-size:12px;line-height:1.6;color:#afb3c6;margin:4px 0}
+.circleCard{display:flex;flex-direction:column;gap:7px;min-width:0;text-align:left;border:0;background:none;padding:0;border-radius:10px}
+.circleCard:hover{background:#1e1e27}
+.circleCard:focus-visible{outline:2px solid #ffadca;outline-offset:4px}
+.circleCard strong{font-size:14px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;padding:0 3px}
+.circleArt{position:relative;overflow:hidden;border-radius:9px;aspect-ratio:16/9;width:100%;background:linear-gradient(125deg,#312137,#222733)}
+.circleArt:before{content:'▷';color:#9191a5;position:absolute;inset:0;display:grid;place-items:center;font-size:32px}
+.circleArt img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.circleArt span{position:absolute;background:#0c0d14e6;border-radius:5px;left:8px;bottom:8px;padding:3px 7px;line-height:1.5;font-size:11px;font-weight:600;color:#ffafc3}
+.circleArt .fanbox{color:#9edaff}
+.circleArt .circleKind{left:auto;right:8px;color:#f0f1fa}
+.circleArt .circleSupport{bottom:auto;top:8px;color:#8ae5c2}
+aside button[data-social=circle]{gap:7px;font-size:13px;letter-spacing:-.2px}
+@media(max-width:1050px){aside button[data-social=circle]{gap:5px;font-size:12px}}
+.circleCard[data-kind=locked] .circleKind{color:#f7cd85}
+.circleBy{display:flex;gap:6px;width:100%;align-items:center;margin-top:auto;color:#b8bccf;font-size:13px;padding:0 3px 5px}
+.circleBy span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.circleBy small{margin-left:auto;color:#a2a4ba}
+@media(max-width:950px){#circleBar h1{font-size:21px}#socialTools #circleMode{margin-left:0}}
+
+.circleSource select{margin:0;min-width:0;padding:5px 6px;font-size:12px;max-width:120px}
+.circleCard[data-guess] .circleKind{color:#ffda95;background:#2f2518ed}
+.circleSource span{min-width:130px}

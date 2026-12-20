@@ -1,0 +1,8 @@
+/* Legacy WebView2 fallback. Never invert images or composited players. */
+:root{color-scheme:dark!important;--night-base:#15161d;--night-surface:#20222b;--night-fg:#e8e9ef}
+html,body,main,aside,header,footer,nav,article,section,form,dialog,.container,.wrapper,.card,.panel,.modal-content,.modal-body,.post_content,.entry-content,.l-header,.l-mainContent__inner,.swell-block-tab,.main__list,.g-main,.g-main-grid,.g-header,.sidebar,.widget,.bg-white,.dropdown-menu,table,tr,th,td{background-color:var(--night-base)!important;color:var(--night-fg)!important;border-color:#41434f!important}
+h1,h2,h3,h4,h5,h6,p,.entry-title,.entry-card-title,.p-postList__title,.main__list-title,.box-h2,label,legend{color:var(--night-fg)!important}
+a:not(.btn){color:#a9d4ff!important}
+input:not([type=checkbox],[type=radio]),button,textarea,select,.btn{background-color:#303341!important;color:#fff!important;border-color:#64697b!important}
+input[type=submit],.btn-primary{background-color:#853653!important;color:#fff!important}
+*::placeholder{color:#b6b8c7!important}

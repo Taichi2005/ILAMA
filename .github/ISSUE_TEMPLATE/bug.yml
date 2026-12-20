@@ -1,0 +1,36 @@
+name: 不具合報告
+description: 個人情報を含めず、再現に必要な操作を共有する
+title: "[不具合] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        この報告は公開される場合があります。ユーザー名、メール、実作品のURL、Cookie、トークン、画面全体の画像、通信ログ、診断ファイルは貼り付けないでください。
+  - type: input
+    id: version
+    attributes:
+      label: ILAMA のバージョンと Windows のバージョン
+      placeholder: ILAMA 16.3 / Windows 11 x64
+    validations:
+      required: true
+  - type: input
+    id: feature
+    attributes:
+      label: 画面名と対象サービス
+      placeholder: 支援・フォロー動画 / FANBOX
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 再現手順
+      description: 開始画面、押したボタン、選択した範囲を順番に記載してください。
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期待した結果と実際の表示
+      description: サイト名、状態表示、HTTP ステータス、再生時間が進むかなど、必要な情報だけを書いてください。
+    validations:
+      required: true

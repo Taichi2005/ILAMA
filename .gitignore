@@ -1,0 +1,38 @@
+# Local SDK, release archives and generated UI resources
+/.build/
+/dist/
+/ui/ilama.ico
+/ui/ilama.png
+/ui/scale.ps
+*.exe
+*.dll
+*.zip
+*.nupkg
+*.pdb
+*.part
+*.tmp
+# User data, diagnostic output, credentials and local configuration
+**/browser/
+**/LumaDesktop/
+**/WebView2/
+**/*.WebView2/
+**/User Data/
+*.log
+*.sqlite*
+*.db
+**/options.json
+**/tab-groups.json
+**/qa-error.txt
+*.har
+*.dmp
+*.pem
+*.pfx
+.env
+.env.*
+.vs/
+.vscode/
+__pycache__/
+node_modules/
+Thumbs.db
+Desktop.ini
+.DS_Store

@@ -1,0 +1,70 @@
+# ビルドとテスト
+
+[README に戻る](../README.md)
+
+GitHub 用に独立させた 16.3 のソースです。旧開発環境の隣接フォルダー、アカウント、投稿データ、既存の実行ファイルは不要です。
+
+## 必要なもの
+
+| 用途 | 必要な環境 |
+| --- | --- |
+| コンパイル | Windows x64、64ビット PowerShell 7、.NET Framework 4.8 の WPF と Framework64 の C# コンパイラー |
+| アイコン | `brand.ps1` が WPF を使って生成 |
+| 表示用シェーダー | 64ビット Python 3 の `python` コマンド、Windows の `d3dcompiler_47.dll`。追加の Python パッケージは不要 |
+| SDK | [Microsoft.Web.WebView2 1.0.4402.50](https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.4402.50)。初回ビルドで NuGet から取得 |
+| ローカルテスト | Node.js 24 で確認。組み込みモジュールを使用し、npm install は不要 |
+| 実行 | WebView2 Runtime。掲載サイト検索は curl.exe、変換は任意の FFmpeg を使用 |
+
+## ソースからビルド
+
+ソースを展開し、リポジトリのルートで実行します。PowerShell のバージョンは `$PSVersionTable.PSVersion` で確認できます。
+
+```powershell
+./check.ps1
+./build.ps1
+Get-ChildItem ./dist
+```
+
+`build.ps1` が表示する **App** がビルド直後の実行ファイル、**ZIP** が配布物です。出力例は `dist/ILAMA-16.3-Windows-x64.zip` です。アプリを起動する場合は ZIP を別フォルダーに展開してから実行します。同名の配布 ZIP は次のビルドで置き換わります。
+
+### SDK をあらかじめ用意する場合
+
+NuGet のパッケージファイルをローカルで指定できます。
+
+```powershell
+./build.ps1 -Package 'D:\packages\microsoft.web.webview2.1.0.4402.50.nupkg'
+```
+
+取得元にかかわらず、SDK 全体の SHA-256 が次の値と合わなければビルドを停止します。
+
+```text
+CE932A5FC2E49A050839434EEC3D31F8FF0B7CB8E2FFCC79CB541B256F4B1F2B
+```
+
+ダウンロードしたパッケージは `.build/` にキャッシュします。検証に失敗したら取得元とバージョンを確認してください。
+
+## ソースの構成と生成物
+
+- ルートの C# ファイルをまとめて Windows アプリとしてコンパイルします。プロジェクトファイルや Visual Studio のソリューションは使用しません。
+- `brand.ps1` が `ui/ilama.ico` と `ui/ilama.png` を生成します。README の `docs/ilama.png` は表示用コピーです。
+- `compile_shader.py` が `scale.hlsl` から `ui/scale.ps` を生成します。
+- SDK の x64 Loader、Core、WPF、第三者表記と UI をビルドごとの新しいディレクトリに集め、ドキュメントと一緒に ZIP 化します。
+- `.build/`、`dist/`、UI の生成物は Git の対象外です。動作中のフォルダーや生成物を手で編集しても次のビルドには反映されません。
+
+## テストの内訳
+
+| コマンド | 確認範囲 |
+| --- | --- |
+| `node test.cjs` | ライブラリ、推薦、作者リンク、サブスクの差分、カバー画像、重複統合 |
+| `node qa/circle-source.cjs` | 投稿形式、権限制限、差分、中断、アカウントの分離、推定候補、判定範囲 |
+| `node qa/circle-rate.cjs` | 通信間隔、制限時の期限、再起動、閲覧優先、再試行、停止とオフ設定 |
+| `./check.ps1` | 上記3件と UI JavaScript の構文検査 |
+
+テストは合成データと仮想時刻を使用します。外部サービスにログインせずに実行できます。実サイトの DOM、再生、画質、GPU、アカウントごとの権限は [手動確認表](VERIFICATION.md) に沿って確認します。
+
+## バージョン更新
+
+1. `Brand.cs` のアセンブリとファイルの両方のバージョンを変更します。配布物名はファイルバージョンの先頭2要素から決まります。
+2. README、変更履歴、操作ガイド、検証記録を見直します。SDK を変更する場合はパッケージとハッシュ、同梱物の表記も更新します。
+3. 生成物を含まないソースからテストとビルドを実行し、展開した ZIP の構成を確認します。
+4. リリース用の ZIP とその SHA-256 を用意します。ソースの ZIP と Windows 配布物を区別してください。

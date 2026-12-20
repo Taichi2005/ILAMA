@@ -1,0 +1,41 @@
+*{box-sizing:border-box} [hidden]{display:none!important}
+:root{color-scheme:dark;--pink:#ff89ad;--line:#32313f;--muted:#aaa9bd}
+body{margin:0;background:#101017;color:#f7f6ff;font:14px/1.6 "Segoe UI","Yu Gothic UI",sans-serif}
+.wrap{width:min(1440px,91%);margin:auto}
+button,input,select{font:inherit;color:inherit;border:1px solid var(--line);background:#1b1b26;border-radius:10px;padding:10px 16px;cursor:pointer}
+button:hover,select:hover{background:#302c40;border-color:#66546e}
+input{cursor:text;min-width:0}input:focus{outline:2px solid #bd92e9}
+header{background:#15151f;border-bottom:1px solid var(--line)}
+.bar,.logo,nav,.heading,.controls,.tools,#chips,footer,.meta{display:flex;align-items:center;gap:10px}
+.bar{height:76px}.logo{font:bold 26px "Segoe UI",sans-serif;letter-spacing:-1px;gap:11px}
+i{font:21px/36px Arial;text-align:center;width:36px;border-radius:12px;background:linear-gradient(135deg,#fd7798,#ad6cff);box-shadow:0 3px 22px #e76ac633;color:white}
+nav{margin:0 auto 0 5%;height:100%}nav button,footer button{border:0;background:none;color:var(--muted)}
+nav button{height:100%;border-radius:0;font-weight:600;border-bottom:3px solid transparent;padding-top:13px}
+nav .active{color:var(--pink);border-color:var(--pink)}
+.heading{justify-content:space-between;margin:42px 0 20px}
+small{color:#bc9bff;font-size:11px;letter-spacing:2px;font-weight:700}
+h1{font-size:32px;line-height:1.3;margin:6px 0}em{font:600 15px "Segoe UI";vertical-align:middle;color:#e0d6f4;background:#30293f;padding:4px 11px;border-radius:15px}
+.controls button,#help{font-size:13px;padding:8px 14px}
+.tools{margin-top:22px}.tools input{flex:1;padding-left:20px}.tools select{max-width:22%}
+#chips{margin:18px 0 26px;flex-wrap:wrap;gap:8px}
+#chips button{border-radius:22px;font-size:13px;padding:6px 15px;color:#cbcadb}
+#chips .active,.primary,.controls .active{background:#fbb2cb;color:#321023;border-color:transparent;font-weight:600}
+.primary:hover{background:#ffccdf}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(285px,100%),1fr));gap:27px 20px}
+#grid.tight{grid-template-columns:repeat(auto-fill,minmax(min(210px,100%),1fr))}
+article{min-width:0;position:relative}a{color:inherit;text-decoration:none;display:block}
+.cover{position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:14px;background:linear-gradient(120deg,#27263d,#392b42);display:grid;place-items:center;color:#ddd}
+.cover>*{position:absolute}.cover img,.cover canvas{width:100%;height:100%;object-fit:cover;transition:transform .3s}
+article:hover img,article:hover canvas{transform:scale(1.045)}
+.blur img,.blur canvas{filter:blur(24px)}
+.cover span,article button{background:#0a0917c9;border:0;border-radius:7px;color:white;font-size:12px;padding:3px 9px}
+.cover span{left:10px;bottom:10px}article button{position:absolute;right:9px;top:9px;font-size:18px;padding:0 9px;opacity:0}
+article:hover button,article button:focus{opacity:1}
+h3,.meta,.reason{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}h3{margin:10px 0 3px;font-size:16px}
+.meta{color:var(--muted);font-size:13px;display:block}.reason{color:#d6afff;margin-top:5px;font-size:13px}
+p,footer{color:var(--muted)}footer{justify-content:space-between;margin:50px 0 20px;border-top:1px solid var(--line);padding-top:16px;font-size:12px}
+#empty{text-align:center;padding:65px 10px;background:#191922;border-radius:18px}
+#more{display:block;margin:30px auto}dialog{background:#201f2d;color:white;border:1px solid #49475b;border-radius:20px;width:min(530px,94%);padding:26px}dialog::backdrop{background:#070715bb}
+#close{float:right;padding:3px 12px}li{margin-bottom:12px}ol{padding-left:22px}li a{display:inline;color:var(--pink)}
+.popup{width:325px;padding:21px}.popup button{width:100%;margin-top:10px}.popup small{display:block;letter-spacing:0;color:var(--muted);margin:12px 0;font-weight:400}.popup label{font-size:13px}
+@media(max-width:800px){.bar{flex-wrap:wrap;height:auto;padding-top:12px}nav{order:4;width:100%;margin:0;height:50px}.logo{margin-right:auto}.heading{flex-wrap:wrap;margin-top:24px}.tools{flex-wrap:wrap}.tools input{flex-basis:100%}.tools select{flex:1;max-width:45%;padding:8px 3px;font-size:12px}nav button{padding:6px}article button{opacity:1}}
