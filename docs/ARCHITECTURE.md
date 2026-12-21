@@ -19,9 +19,23 @@ flowchart TB
     Export --> Disk[("利用者が保存したファイル")]
 ```
 
+## フォルダーの案内
+
+| 場所 | 内容 |
+| --- | --- |
+| `src/App/` | 起動、ウィンドウ、通知領域、バージョン情報 |
+| `src/Browser/` | 内蔵ブラウザ、タブ、ログインとページ移動 |
+| `src/Library/` | いいね、フォロー、支援先の同期と横断検索 |
+| `src/Media/` | 再生、画質、映像補正、書き出しと作品リンク |
+| `src/Network/` | リソースの読み込み制御、広告フィルターと更新処理 |
+| `ui/` | WebView2 に表示する画面とライブラリの処理 |
+| `scripts/` | ビルド、アイコンとシェーダーの生成、テストの実行 |
+| `qa/` | ライブラリ、同期、スクロールのテスト |
+| `docs/` | 操作ガイド、画面例、変更履歴、ビルド手順、権利表記 |
+
 ## 起動と画面の境界
 
-- [Shell.cs](../Shell.cs) がエントリーポイントです。[Lifetime.cs](../Lifetime.cs) の多重起動防止と通知領域の処理を経て、[Main.cs](../Main.cs) が WebView2 環境を初期化します。C# 側は複数ファイルに分けた `partial class Luma` です。
+- [Shell.cs](../src/App/Shell.cs) がエントリーポイントです。[Lifetime.cs](../src/App/Lifetime.cs) の多重起動防止と通知領域の処理を経て、[Main.cs](../src/App/Main.cs) が WebView2 環境を初期化します。C# 側は複数ファイルに分けた `partial class Luma` です。
 - [ui/index.html](../ui/index.html) はローカルの `ui` を仮想ホストに割り当てて読み込みます。ライブラリ用の画面と、外部ページを開くタブは別の WebView です。
 - [ui/app.js](../ui/app.js) が表示切り替え、作品一覧、ホストからのメッセージを処理します。各機能のスクリプトは HTML 内の順序に沿って読み込まれます。ファイル追加時は依存順序も確認します。
 - 作品の種類、サービス、ID を区別します。カードの表示件数、統合後の作品数、サイト別の掲載数、通信のページ数は異なる指標です。
@@ -30,21 +44,21 @@ flowchart TB
 
 | 関心事 | 主な入口 | 調査時の着眼点 |
 | --- | --- | --- |
-| いいね | [Likes.cs](../Likes.cs)、[ui/scan.js](../ui/scan.js)、[ui/app.js](../ui/app.js) | 取れた ID、保存された ID、表示済みカードの差 |
-| サブスク、作者、リスト | [Social.cs](../Social.cs)、[ui/social.js](../ui/social.js)、[ui/feed.js](../ui/feed.js) | 範囲、ページの重なり、中断後の保存済み一覧 |
+| いいね | [Likes.cs](../src/Library/Likes.cs)、[ui/scan.js](../ui/scan.js)、[ui/app.js](../ui/app.js) | 取れた ID、保存された ID、表示済みカードの差 |
+| サブスク、作者、リスト | [Social.cs](../src/Library/Social.cs)、[ui/social.js](../ui/social.js)、[ui/feed.js](../ui/feed.js) | 範囲、ページの重なり、中断後の保存済み一覧 |
 | 公式ランキング | [ui/charts.js](../ui/charts.js) | 並び順別の条件、順位の重複と更新時刻 |
-| 横断検索 | [Catalog.cs](../Catalog.cs)、[OfficialSearch.cs](../OfficialSearch.cs)、[ui/atlas.js](../ui/atlas.js) | 検索先、サイト別件数、配信先の識別、未解決記事 |
+| 横断検索 | [Catalog.cs](../src/Library/Catalog.cs)、[OfficialSearch.cs](../src/Library/OfficialSearch.cs)、[ui/atlas.js](../ui/atlas.js) | 検索先、サイト別件数、配信先の識別、未解決記事 |
 | おすすめ | [ui/discover.js](../ui/discover.js)、[ui/ranking.js](../ui/ranking.js)、[ui/core.js](../ui/core.js) | 基準データ、除外条件、順位、作者の分散 |
-| 支援・フォロー動画 | [Circle.cs](../Circle.cs)、[ui/circle.js](../ui/circle.js) | アカウント照合、取得範囲、判定範囲、停止と再開 |
-| 通常閲覧からの判定 | [ViewedPost.cs](../ViewedPost.cs)、[ui/circle-media.js](../ui/circle-media.js) | 表示中の投稿 ID、作者、対象ファイルと埋め込みの種類 |
-| タブと記事 | [BrowserTabs.cs](../BrowserTabs.cs)、[DirectoryTabs.cs](../DirectoryTabs.cs)、[ui/reader.js](../ui/reader.js) | タブの所有関係、表示中の記事、非同期で返った判定の有効性 |
-| 認証と遷移 | [BrowserPolicy.cs](../BrowserPolicy.cs)、[SiteLogin.cs](../SiteLogin.cs)、[Fantia.cs](../Fantia.cs) | 通常移動、認証、プラン表示、別窓、元ページへの復帰 |
-| ブラウザ診断 | [BrowserDiagnostics.cs](../BrowserDiagnostics.cs)、[BrowserTools.cs](../BrowserTools.cs) | タブ単位での保留、停止、通信失敗の区別 |
-| 表示とキャッシュ | [Playback.cs](../Playback.cs)、[ui/covers.js](../ui/covers.js)、[ui/digest.js](../ui/digest.js) | カバーの再利用、プレビュー開始、デコード済みフレーム |
-| 再生と補正 | [Startup.cs](../Startup.cs)、[Quality.cs](../Quality.cs)、[Upscale.cs](../Upscale.cs)、[scale.hlsl](../scale.hlsl) | 再生準備、公式画質、表示用補正の違い |
-| 保存 | [Export.cs](../Export.cs)、[ui/export.js](../ui/export.js) | 公式の保存可否、元ファイル、変換、失敗時の一時ファイル |
-| フィルター | [Shield.cs](../Shield.cs)、[RuleUpdate.cs](../RuleUpdate.cs)、[ReaderResources.cs](../ReaderResources.cs) | 通常のページ移動、掲載サイトの外部素材、広告ルールを分けて確認 |
-| テーマ・リンク | [WindowTheme.cs](../WindowTheme.cs)、[PageTheme.cs](../PageTheme.cs)、[Links.cs](../Links.cs)、[ui/credits.js](../ui/credits.js) | Windows 枠、サイト別テーマ、概要欄リンクの扱い |
+| 支援・フォロー動画 | [Circle.cs](../src/Library/Circle.cs)、[ui/circle.js](../ui/circle.js) | アカウント照合、取得範囲、判定範囲、停止と再開 |
+| 通常閲覧からの判定 | [ViewedPost.cs](../src/Library/ViewedPost.cs)、[ui/circle-media.js](../ui/circle-media.js) | 表示中の投稿 ID、作者、対象ファイルと埋め込みの種類 |
+| タブと記事 | [BrowserTabs.cs](../src/Browser/BrowserTabs.cs)、[DirectoryTabs.cs](../src/Browser/DirectoryTabs.cs)、[ui/reader.js](../ui/reader.js) | タブの所有関係、表示中の記事、非同期で返った判定の有効性 |
+| 認証と遷移 | [BrowserPolicy.cs](../src/Browser/BrowserPolicy.cs)、[SiteLogin.cs](../src/Browser/SiteLogin.cs)、[Fantia.cs](../src/Browser/Fantia.cs) | 通常移動、認証、プラン表示、別窓、元ページへの復帰 |
+| ブラウザ診断 | [BrowserDiagnostics.cs](../src/Browser/BrowserDiagnostics.cs)、[BrowserTools.cs](../src/Browser/BrowserTools.cs) | タブ単位での保留、停止、通信失敗の区別 |
+| 表示とキャッシュ | [Playback.cs](../src/Media/Playback.cs)、[ui/covers.js](../ui/covers.js)、[ui/digest.js](../ui/digest.js) | カバーの再利用、プレビュー開始、デコード済みフレーム |
+| 再生と補正 | [Startup.cs](../src/Media/Startup.cs)、[Quality.cs](../src/Media/Quality.cs)、[Upscale.cs](../src/Media/Upscale.cs)、[scale.hlsl](../src/Media/scale.hlsl) | 再生準備、公式画質、表示用補正の違い |
+| 保存 | [Export.cs](../src/Media/Export.cs)、[ui/export.js](../ui/export.js) | 公式の保存可否、元ファイル、変換、失敗時の一時ファイル |
+| フィルター | [Shield.cs](../src/Network/Shield.cs)、[RuleUpdate.cs](../src/Network/RuleUpdate.cs)、[ReaderResources.cs](../src/Network/ReaderResources.cs) | 通常のページ移動、掲載サイトの外部素材、広告ルールを分けて確認 |
+| テーマ・リンク | [WindowTheme.cs](../src/App/WindowTheme.cs)、[PageTheme.cs](../src/Browser/PageTheme.cs)、[Links.cs](../src/Media/Links.cs)、[ui/credits.js](../ui/credits.js) | Windows 枠、サイト別テーマ、概要欄リンクの扱い |
 
 ## 一覧の完全性
 
@@ -74,6 +88,6 @@ flowchart TB
 ## 表示・保存・通信
 
 - 表示用補正は映像領域を再サンプリングし、輪郭の強調を調整します。生成 AI による復元や動画ファイルの高解像度化は行いません。
-- [Delivery.cs](../Delivery.cs) とプレイヤー関連の処理は視聴開始を優先します。ネットワークでの取得、デコード、画面上の描画を分けて検証します。
+- [Delivery.cs](../src/Media/Delivery.cs) とプレイヤー関連の処理は視聴開始を優先します。ネットワークでの取得、デコード、画面上の描画を分けて検証します。
 - オンライン保存では公式の利用可能な画質から選びます。区間・音声出力ではソースの取得と FFmpeg による変換を別工程として扱います。
 - 広告ルールの変更でログインや再生経路を壊さないよう、通常の移動、別窓、外部フレーム、主文書やメディアの扱いを分けています。サービス側が移動を開始する場合もあるため、クリックの有無だけで正常な遷移か判断しません。

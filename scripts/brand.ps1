@@ -47,6 +47,6 @@ foreach($size in $sizes){
     $offset+=$frames[$size].Length
 }
 foreach($size in $sizes){$writer.Write([byte[]]$frames[$size])}
-[IO.File]::WriteAllBytes("$PSScriptRoot/ui/ilama.ico",$stream.ToArray())
-[IO.File]::WriteAllBytes("$PSScriptRoot/ui/ilama.png",$frames[256])
+[IO.File]::WriteAllBytes("$PSScriptRoot/../ui/ilama.ico",$stream.ToArray())
+[IO.File]::WriteAllBytes("$PSScriptRoot/../ui/ilama.png",$frames[256])
 $writer.Dispose()

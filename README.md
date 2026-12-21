@@ -77,17 +77,17 @@ Iwara の **フォロー中** では、作者カードの ☆ でよく見る作
 
 ライブラリ、メモ、再生位置、内蔵ブラウザのデータは `%LOCALAPPDATA%\LumaDesktop` に保存されます。おすすめの計算はこの PC で行います。同期やサムネイルの表示、サイト閲覧、フィルター更新には外部通信が発生します。配信元の仕様変更により利用できない機能があります。
 
-[データと通信の説明](docs/PRIVACY.md) ・ [不具合の報告方法](CONTRIBUTING.md) ・ [変更履歴](CHANGELOG.md)
+[データと通信の説明](docs/PRIVACY.md) ・ [不具合の報告方法](docs/CONTRIBUTING.md) ・ [変更履歴](docs/CHANGELOG.md)
 
 ## 開発とライセンス
 
 C# / WPF / WebView2 を使っています。Windows x64 の PowerShell 7 で、Node.js と Python を用意して実行してください。
 
 ```powershell
-./check.ps1
-./build.ps1
+./scripts/check.ps1
+./scripts/build.ps1
 ```
 
-[ビルドとテスト](docs/BUILD.md) ・ [設計とソース構成](docs/ARCHITECTURE.md) ・ [検証記録](docs/VERIFICATION.md) ・ [外部コンポーネントと権利表記](THIRD_PARTY.md)
+[ビルドとテスト](docs/BUILD.md) ・ [設計とソース構成](docs/ARCHITECTURE.md) ・ [検証記録](docs/VERIFICATION.md) ・ [外部コンポーネントと権利表記](docs/THIRD_PARTY.md)
 
 ILAMA は各サービスの運営元とは関係のない非公式アプリです。ILAMA 本体のライセンスは未指定です。

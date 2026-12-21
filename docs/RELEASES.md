@@ -1,6 +1,6 @@
 # バージョン別の配布物
 
-[README](../README.md) ・ [変更履歴](../CHANGELOG.md) ・ [ソースからビルド](BUILD.md)
+[README](../README.md) ・ [変更履歴](CHANGELOG.md) ・ [ソースからビルド](BUILD.md)
 
 **[Windows x64 版 16.4 をダウンロード](https://github.com/Taichi2005/ILAMA/releases/download/v16.4/ILAMA-16.4-Windows-x64.zip)** ・ [更新内容と導入手順](https://github.com/Taichi2005/ILAMA/releases/tag/v16.4)
 
