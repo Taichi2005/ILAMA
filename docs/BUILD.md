@@ -59,6 +59,7 @@ CE932A5FC2E49A050839434EEC3D31F8FF0B7CB8E2FFCC79CB541B256F4B1F2B
 | `node qa/circle-source.cjs` | 投稿形式、権限制限、差分、中断、アカウントの分離、推定候補、判定範囲 |
 | `node qa/circle-rate.cjs` | 通信間隔、制限時の期限、再起動、閲覧優先、再試行、停止とオフ設定 |
 | `./check.ps1` | 上記3件と UI JavaScript の構文検査 |
+| `python qa/circle-scroll.py`（任意） | Python 版 Playwright と Microsoft Edge を使い、支援・フォロー動画とフォロー中の自動表示を検査。外部通信は遮断し、テスト専用の一覧を使用 |
 
 テストは合成データと仮想時刻を使用します。外部サービスにログインせずに実行できます。実サイトの DOM、再生、画質、GPU、アカウントごとの権限は [手動確認表](VERIFICATION.md) に沿って確認します。
 

@@ -241,6 +241,7 @@ const circle=(()=>{
    return b
  }
  function draw(){
+   stopLocalPaging()
    $('socialOpen').hidden=$('socialSync').hidden=$('feedTools').hidden=true
    $('q').placeholder='投稿タイトル・作者・タグを検索'
    header()
@@ -264,7 +265,9 @@ const circle=(()=>{
    const selected=filtered.filter(x=>mode==='all'||listed(x)||mode==='possible'&&(x.kind==='locked'||x.kind==='unknown'||x.kind==='pending'))
    selected.sort((a,b)=>(sort==='name'?a.author.localeCompare(b.author,'ja'):0)||(sort==='old'?a.date-b.date:b.date-a.date)||a.key.localeCompare(b.key))
    const videos=filtered.filter(video).length
-   $('circleSummary').textContent=Math.min(community.limit,selected.length)+' / '+selected.length+' 件を表示　·　'+(mode==='quick'?'確認済み '+videos+' 件 · 推定候補 '+(selected.length-videos)+' 件（おすすめは確認済みのみ）':mode==='video'?'動画の添付・埋め込みを確認した投稿のみ':mode==='possible'?'限定・未確認の投稿やタイトルなどからの候補を含みます':'動画以外の投稿も含みます')+'　·　検索対象 '+group.length+' 投稿'
+   const summary=' / '+selected.length+' 件を表示　·　'+(mode==='quick'?'確認済み '+videos+' 件 · 推定候補 '+(selected.length-videos)+' 件（おすすめは確認済みのみ）':mode==='video'?'動画の添付・埋め込みを確認した投稿のみ':mode==='possible'?'限定・未確認の投稿やタイトルなどからの候補を含みます':'動画以外の投稿も含みます')+'　·　検索対象 '+group.length+' 投稿'
+   const count=()=>{$('circleSummary').textContent=Math.min(community.limit,selected.length)+summary}
+   count()
    const grid=$('socialGrid');grid.dataset.layout='works'
    const old=new Map([...grid.children].map(b=>[b.dataset.key,b]))
    const list=selected.slice(0,community.limit).map(x=>{
@@ -282,8 +285,8 @@ const circle=(()=>{
    for(let i=0;i<list.length;i++)if(grid.children[i]!==list[i])grid.insertBefore(list[i],grid.children[i]||null)
    while(grid.children.length>list.length)grid.lastElementChild.remove()
    const more=$('socialMore')
-   more.disabled=false;more.hidden=selected.length<=community.limit;more.textContent='さらに表示'
-   more.onclick=()=>{community.limit+=48;draw()}
+   more.hidden=true;more.onclick=null
+   continueLocal(selected,x=>card(x,hints.get(x.key)),count)
  }
  function openPost(k,id){
    const s=state[k],item=s?.rows.get(id)

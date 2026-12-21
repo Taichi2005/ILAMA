@@ -126,7 +126,30 @@ async function socialData(d){
     if(same&&note&&d.social==='error')$('socialMsg').scrollIntoView({block:'start'})
   }
 }
+// The shared "more" button can request a remote page. Observe only local cards.
+let localPager=null
+function stopLocalPaging(){
+  localPager?.disconnect()
+  localPager=null
+}
+function continueLocal(items,renderCard,onProgress){
+  const grid=$('socialGrid')
+  if(items.length<=community.limit)return
+  localPager=new IntersectionObserver((entries,observer)=>{
+    if(observer!==localPager||!entries.some(e=>e.isIntersecting&&e.target===grid.lastElementChild))return
+    observer.disconnect()
+    const next=items.slice(community.limit,community.limit+48)
+    grid.append(...next.map(renderCard))
+    community.limit+=next.length
+    onProgress()
+    // A wide window can fit multiple batches without another scroll event.
+    if(community.limit<items.length)observer.observe(grid.lastElementChild)
+    else stopLocalPaging()
+  },{rootMargin:'0px 0px 1000px 0px'})
+  localPager.observe(grid.lastElementChild)
+}
 function leaveSocial(){
+  stopLocalPaging()
   globalThis.communityActive=false;feedControls();circle.progress()
   $('social').hidden=true
   for(const id of ['sync','batch'])$(id).hidden=false
@@ -234,6 +257,7 @@ function socialRender(){
   drawCharts(group)
   $('atlas').hidden=!atlas.active()
   if(circle.active())return circle.draw()
+  stopLocalPaging()
   if(atlas.active())return atlas.draw()
   $('socialMore').disabled=s.busy
   $('socialOpen').hidden=!!local||!group?.official
@@ -310,6 +334,14 @@ function socialRender(){
   }
   const more=$('socialMore')
   feedControls()
+  if(people){
+    const updateButton=()=>{more.hidden=shown.length>s.limit||!group?.more}
+    more.textContent=s.busy?'読み込み中…':'次のページを読み込む'
+    more.onclick=()=>fetchSocial(true)
+    updateButton()
+    continueLocal(shown,x=>profileTile(x,pinned.has(x.uid)),updateButton)
+    return
+  }
   more.hidden=shown.length<=s.limit&&(feedTab()||!group?.more)
   more.textContent=s.busy&&group?.more?'読み込み中…':shown.length>s.limit?'さらに表示':'次のページを読み込む'
   more.onclick=()=>{
