@@ -2,11 +2,13 @@
 
 [README](../README.md) ・ [変更履歴](../CHANGELOG.md) ・ [ソースからビルド](BUILD.md)
 
-**通常は [`v16.3`](https://github.com/Taichi2005/ILAMA/releases/tag/v16.3) の `ILAMA-16.3-Windows-x64.zip` を選びます。** GitHub の Releases で目的のタグを開き、Assets の ZIP と `SHA256SUMS.txt` を同じフォルダーに保存します。
+**[Windows x64 版 16.4 をダウンロード](https://github.com/Taichi2005/ILAMA/releases/download/v16.4/ILAMA-16.4-Windows-x64.zip)** ・ [更新内容と導入手順](https://github.com/Taichi2005/ILAMA/releases/tag/v16.4)
 
-- 16.3 はソースと Windows 版を収録。旧版は保存していた配布物をもとに整理しました。
+全45版の一覧です。過去の版は下表のタグから開けます。照合する場合は、同じ Release の ZIP と `SHA256SUMS.txt` を同じフォルダーに保存してください。
+
+- 16.3 以降はソースと Windows 版を収録しています。16.2 以前の43版は保存していた配布物をもとに整理しました。
 - 旧版の Windows アプリは実行ファイル、ライブラリ、UI、利用ガイド、権利表記を保持しています。開発中の検証メモは除いています。拡張版は動作に使う8ファイルを収録しています。
-- 旧版のタグには各版の説明とハッシュを記録しました。自動生成される **Source code** はその記録だけです。各版のアプリは下表の ZIP を選んでください。
+- 16.2 以前のタグには各版の説明とハッシュを記録しました。自動生成される **Source code** はその記録だけです。各版のアプリは下表の ZIP を選んでください。
 - 登録順・登録日は当時の配布順や配布日を保証しません。初期の版番号がないものは、手元の配布名またはガイド名で区別しています。
 - 旧版は保存目的です。サイトの現行仕様に対応しない場合や、現在の設定・履歴を上書きする可能性があります。ログイン中の環境との併用は避けてください。
 
@@ -14,6 +16,7 @@
 
 | タグ | 内容 | 配布ファイル |
 | --- | --- | --- |
+| [`v16.4`](https://github.com/Taichi2005/ILAMA/releases/tag/v16.4) | 支援・フォロー動画とフォロー中の自動表示 | `ILAMA-16.4-Windows-x64.zip` |
 | [`v16.3`](https://github.com/Taichi2005/ILAMA/releases/tag/v16.3) | 動画の推定候補とサイト別の判定範囲 | `ILAMA-16.3-Windows-x64.zip` |
 | [`v16.2`](https://github.com/Taichi2005/ILAMA/releases/tag/v16.2) | アクセス制限と同期の再開 | `ILAMA-16.2-Windows-x64.zip` |
 | [`v16.1`](https://github.com/Taichi2005/ILAMA/releases/tag/v16.1) | 作者ごとの全件取得と差分更新 | `ILAMA-16.1-Windows-x64.zip` |
@@ -69,7 +72,7 @@
 ZIP と同じフォルダーで PowerShell を開きます。ファイル名は取得した版に合わせて変更してください。
 
 ```powershell
-$file = 'ILAMA-16.3-Windows-x64.zip'
+$file = 'ILAMA-16.4-Windows-x64.zip'
 $line = @(Get-Content ./SHA256SUMS.txt | Where-Object { $_.EndsWith("  $file") })
 if ($line.Count -ne 1 -or ($line[0] -split '  ')[0] -ne (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash) {
     throw 'ファイル名またはハッシュが一致しません'
