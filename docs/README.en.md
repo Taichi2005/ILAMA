@@ -6,11 +6,11 @@
 
 ILAMA is an unofficial Windows desktop media library for Iwara likes and playlists, plus posts from creators you follow or support on Fantia and pixivFANBOX. Search by creator, tag or a note you wrote, and pick up supported videos where you left off.
 
-**[Download ILAMA 16.5 for Windows x64 (ZIP)](https://github.com/Taichi2005/ILAMA/releases/download/v16.5/ILAMA-16.5-Windows-x64.zip)** · [Release notes and checksums](https://github.com/Taichi2005/ILAMA/releases/tag/v16.5)
+**[Download ILAMA 16.6 for Windows x64 (ZIP)](https://github.com/Taichi2005/ILAMA/releases/download/v16.6/ILAMA-16.6-Windows-x64.zip)** · [Release notes and checksums](https://github.com/Taichi2005/ILAMA/releases/tag/v16.6)
 
-> **Local fix candidate 16.6:** Fixes a native toolbar background bleed-through that could appear during background sync. [Reproduction and verification](OVERLAY-FIX.md) (Japanese). The download above still points to published 16.5.
+> **Fixed in 16.6:** A background-sync page could show through the native tab strip and toolbar until sync finished. Background readers and the native controls now have separate visual layers. Sync operations, timing and saved data formats are unchanged. [Reproduction and verification](OVERLAY-FIX.md) (Japanese).
 
-**New in 16.5:** ILAMA’s interface supports Japanese, English, Simplified Chinese, Traditional Chinese and Korean. See [Interface language](I18N.md). You’ll need Windows x64, .NET Framework 4.8 and the [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). The Windows app is not code-signed. FFmpeg is optional and used for clip or audio exports.
+**Interface languages (since 16.5):** ILAMA’s interface supports Japanese, English, Simplified Chinese, Traditional Chinese and Korean. See [Interface language](I18N.md). You’ll need Windows x64, .NET Framework 4.8 and the [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). The Windows app is not code-signed. FFmpeg is optional and used for clip or audio exports.
 
 > Connected sites may display adult content, and some age-confirmation prompts can advance automatically. Use a service only if you meet its age, regional and other eligibility requirements, and follow its terms. View only material you are authorized to access. Permission to view a work does not by itself mean you may save it.
 
@@ -53,7 +53,7 @@ Scroll down in **Support & following** or **Following** to see more of the recor
 
 ## Documentation and verification
 
-16.5’s language and layout checks used isolated synthetic data. The update’s behavior on live external services was not re-tested. Compatibility with those services may change independently of ILAMA.
+16.6 reproduces and fixes the native toolbar bleed-through using isolated synthetic WebView2 pages; layout, tab transitions, resize, background processing and five-language regression tests were verified. The update’s behavior on live external services was not re-tested. Compatibility with those services may change independently of ILAMA.
 
 **More documentation (mostly Japanese):** [Interface language](I18N.md) · [Verification](VERIFICATION.md) · [User guide](GUIDE.md) · [Data and privacy](PRIVACY.md) · [Release archive](RELEASES.md) · [Build and test](BUILD.md) · [Report a problem](CONTRIBUTING.md).
 

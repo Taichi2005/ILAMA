@@ -27,7 +27,7 @@
 Get-ChildItem ./dist
 ```
 
-`scripts/build.ps1` が表示する **App** がビルド直後の実行ファイル、**ZIP** が配布物です。16.6 修正候補の出力例は `dist/ILAMA-16.6-Windows-x64.zip` です。アプリを起動する場合は ZIP を別フォルダーに展開してから実行します。同名の配布 ZIP は次のビルドで置き換わります。
+`scripts/build.ps1` が表示する **App** がビルド直後の実行ファイル、**ZIP** が配布物です。16.6 の出力例は `dist/ILAMA-16.6-Windows-x64.zip` です。アプリを起動する場合は ZIP を別フォルダーに展開してから実行します。同名の配布 ZIP は次のビルドで置き換わります。
 
 ### SDK をあらかじめ用意する場合
 
@@ -62,6 +62,9 @@ CE932A5FC2E49A050839434EEC3D31F8FF0B7CB8E2FFCC79CB541B256F4B1F2B
 | `node qa/circle-rate.cjs` | 通信間隔、制限時の期限、再起動、閲覧優先、再試行、停止とオフ設定 |
 | `pwsh ./qa/i18n-native.ps1`（16.5 以降） | C# と共通言語辞書、対応言語の検出、選択の検証と再起動後の保存反映を合成プロファイルで確認 |
 | `python qa/i18n-independent.py`（16.5 以降） | 隔離した Playwright で5言語のUI、動的文言、画面幅、外部通信拒否を確認 |
+| `pwsh ./qa/overlay-shell.ps1 -App <EXE>`（16.6 以降） | 非表示 WPF の上部操作帯・背景配置を合成色で確認 |
+| `pwsh ./qa/overlay-native.ps1 -App <EXE>`（16.6 以降） | 隔離した実 WebView2 の背景同期と操作帯の分離、5言語、状態遷移を確認 |
+| `python qa/ui-overlay.py`（16.6 以降） | 合成 Web UI の通知、進行表示、リサイズ・画面遷移を確認 |
 | `./scripts/check.ps1` | 既存3件、`qa/i18n-catalog.cjs` の辞書整合、UI JavaScript の構文検査 |
 | `python qa/circle-scroll.py`（任意） | Python 版 Playwright と Microsoft Edge を使い、支援・フォロー動画とフォロー中の自動表示を検査。外部通信は遮断し、テスト専用の一覧を使用 |
 

@@ -2,9 +2,9 @@
 
 [日本語](../README.md) · [English](README.en.md) · **简体中文** · [繁體中文](START.zh-Hant.md) · [한국어](START.ko.md)
 
-ILAMA 是一款非官方的 Windows 媒体库应用，用于整理 Iwara 的点赞、播放列表，以及 Fantia 和 pixivFANBOX 的关注与赞助创作者投稿。16.5 支持五种应用界面语言。
+ILAMA 是一款非官方的 Windows 媒体库应用，用于整理 Iwara 的点赞、播放列表，以及 Fantia 和 pixivFANBOX 的关注与赞助创作者投稿。自 16.5 起支持五种应用界面语言。16.6 修复了后台同步期间网页内容透过顶部原生标签栏和工具栏的问题，不改变同步处理或资料保存格式。[修复与验证](OVERLAY-FIX.md)（日语）。
 
-**[下载 Windows x64 版 16.5（ZIP）](https://github.com/Taichi2005/ILAMA/releases/download/v16.5/ILAMA-16.5-Windows-x64.zip)** · [发布说明](https://github.com/Taichi2005/ILAMA/releases/tag/v16.5) · [SHA-256 校验值](https://github.com/Taichi2005/ILAMA/releases/download/v16.5/SHA256SUMS.txt)
+**[下载 Windows x64 版 16.6（ZIP）](https://github.com/Taichi2005/ILAMA/releases/download/v16.6/ILAMA-16.6-Windows-x64.zip)** · [发布说明](https://github.com/Taichi2005/ILAMA/releases/tag/v16.6) · [SHA-256 校验值](https://github.com/Taichi2005/ILAMA/releases/download/v16.6/SHA256SUMS.txt)
 
 运行环境：Windows x64、.NET Framework 4.8 和 [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)。Windows 版未进行代码签名。仅导出视频片段或音频时需要 FFmpeg。
 
@@ -27,6 +27,6 @@ ILAMA 是一款非官方的 Windows 媒体库应用，用于整理 Iwara 的点�
 
 资料库、笔记、播放位置和内置浏览器资料保存在 `%LOCALAPPDATA%\LumaDesktop`。推荐排序在本机处理；登录、同步、搜索、缩略图和筛选规则更新可能产生外部通信。投稿列表同步不等于下载视频。请勿在公开问题中上传账户信息、Cookie、私人链接或浏览器资料。
 
-16.5 的语言与界面验证使用隔离的合成数据，未重新测试真实服务的登录、同步或播放。ILAMA 不从属于这些服务，其本体许可证尚未指定。
+16.6 使用隔离的合成数据复现并验证了此显示问题，以及五种语言的界面回归。未重新测试真实服务的登录、同步或播放。ILAMA 不从属于这些服务，其本体许可证尚未指定。
 
 [五种语言的界面](SCREENS.md#language) · [语言设置](I18N.md) · [隐私说明](PRIVACY.md) · [操作指南](GUIDE.md) · [第三方组件](THIRD_PARTY.md)

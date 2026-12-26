@@ -4,16 +4,16 @@
 ILAMA（イラマ）は、Iwara のいいね・プレイリストと Fantia・pixivFANBOX の投稿を整理する、5言語対応の非公式 Windows メディアライブラリです。</p>
 
 <p align="center">
-  <a href="https://github.com/Taichi2005/ILAMA/releases/download/v16.5/ILAMA-16.5-Windows-x64.zip"><strong>↓ Windows x64 版をダウンロード（v16.5 / ZIP）</strong></a><br>
-  <a href="https://github.com/Taichi2005/ILAMA/releases/tag/v16.5">更新内容・チェックサム</a> · <a href="#start">初めて使う</a> · <a href="docs/SCREENS.md">画面で見る</a> · <a href="docs/GUIDE.md">操作ガイド</a>
+  <a href="https://github.com/Taichi2005/ILAMA/releases/download/v16.6/ILAMA-16.6-Windows-x64.zip"><strong>↓ Windows x64 版をダウンロード（v16.6 / ZIP）</strong></a><br>
+  <a href="https://github.com/Taichi2005/ILAMA/releases/tag/v16.6">更新内容・チェックサム</a> · <a href="#start">初めて使う</a> · <a href="docs/SCREENS.md">画面で見る</a> · <a href="docs/GUIDE.md">操作ガイド</a>
 </p>
 <p align="center">
   <strong>日本語</strong> · <a href="docs/README.en.md" lang="en">English</a> · <a href="docs/START.zh-Hans.md" lang="zh-Hans">简体中文</a> · <a href="docs/START.zh-Hant.md" lang="zh-Hant">繁體中文</a> · <a href="docs/START.ko.md" lang="ko">한국어</a>
 </p>
 
-> **修正候補 16.6：** バックグラウンド同期中に上部ツールバーへ外部ページが透ける現象を修正しました。[修正・検証の案内](docs/OVERLAY-FIX.md)。このページの公開ダウンロードリンクは正式版16.5です。
+> **16.6 の修正：** バックグラウンドの投稿同期中に、上部のタブ列・操作バーの背後から別ページが透ける現象を修正しました。同期処理の内容や待機時間、保存データの形式は変更していません。[再現・修正・検証の結果](docs/OVERLAY-FIX.md)。
 
-> **16.5 の新機能：5つの表示言語**　日本語・English・简体中文・繁體中文・한국어。[切り替え手順](docs/I18N.md) · [各言語の画面を見る](docs/SCREENS.md#language)。
+> **5つの表示言語（16.5 から継続）**　日本語・English・简体中文・繁體中文・한국어。[切り替え手順](docs/I18N.md) · [各言語の画面を見る](docs/SCREENS.md#language)。
 
 > **利用前に**　接続先には成人向けコンテンツがあり、一部の年齢確認画面は自動で進む場合があります。各サービスの年齢・地域・利用条件を満たし、閲覧権限がある範囲のみご利用ください。閲覧できることと、保存が許可されていることは別です。
 
@@ -28,7 +28,7 @@ ILAMA（イラマ）は、Iwara のいいね・プレイリストと Fantia・pi
 
 **動作環境：** Windows x64、.NET Framework 4.8、[Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)。配布されている Windows 版は未署名です。
 
-1. **ZIP を展開する。** [v16.5 の配布ページ](https://github.com/Taichi2005/ILAMA/releases/tag/v16.5)の **Assets** から `ILAMA-16.5-Windows-x64.zip` を選び、右クリックして「すべて展開」します。「Source code」はアプリではありません。
+1. **ZIP を展開する。** [v16.6 の配布ページ](https://github.com/Taichi2005/ILAMA/releases/tag/v16.6)の **Assets** から `ILAMA-16.6-Windows-x64.zip` を選び、右クリックして「すべて展開」します。「Source code」はアプリではありません。
 2. **起動する。** 展開先の `ILAMA` フォルダーで `ILAMA.exe` を開きます。DLL と `ui` フォルダーは一緒に置いてください。
 3. **表示言語を選ぶ。** 必要なら「設定」→「表示言語（再起動後に反映）」で言語を指定し、保存を確認してから通知領域の ILAMA も完全終了し、開き直します。
 4. **使いたい一覧を選ぶ。** ログインは内蔵ブラウザで行います。普段使っているブラウザのログイン状態は引き継ぎません。
@@ -41,10 +41,10 @@ ILAMA（イラマ）は、Iwara のいいね・プレイリストと Fantia・pi
 <details>
 <summary>ZIP の SHA-256 を確認する／旧版から更新する</summary>
 
-ダウンロード先で次を実行し、表示された値を同じ Release の [SHA256SUMS.txt](https://github.com/Taichi2005/ILAMA/releases/download/v16.5/SHA256SUMS.txt) にある Windows ZIP の行と照合してください。この照合で分かるのは、取得した ZIP が配布元の記録と一致するかどうかです。
+ダウンロード先で次を実行し、表示された値を同じ Release の [SHA256SUMS.txt](https://github.com/Taichi2005/ILAMA/releases/download/v16.6/SHA256SUMS.txt) にある Windows ZIP の行と照合してください。この照合で分かるのは、取得した ZIP が配布元の記録と一致するかどうかです。
 
 ```powershell
-Get-FileHash .\ILAMA-16.5-Windows-x64.zip -Algorithm SHA256
+Get-FileHash .\ILAMA-16.6-Windows-x64.zip -Algorithm SHA256
 ```
 
 更新するときは通知領域の ILAMA も終了し、新しいフォルダーに展開します。同じ Windows ユーザーならライブラリと設定の保存先は共通です。メモを消したり、全件を再取得したりする必要はありません。
@@ -89,7 +89,7 @@ Get-FileHash .\ILAMA-16.5-Windows-x64.zip -Algorithm SHA256
 
 ## 検証と資料
 
-16.5 の表示言語と画面レイアウトは、外部通信を遮断した合成データで5言語×4条件を確認しました。実サービスでのログイン・同期・再生の再検証は行っていません。[検証の範囲と結果](docs/VERIFICATION.md)
+16.6 では、合成データで上部背景の透過と時間経過後の消失を再現し、修正後の実 WebView2、画面切り替え・幅変更、5言語の WPF レイアウトと既存 UI の回帰を確認しました。実サービスでのログイン・同期・再生の再検証は行っていません。[検証の範囲と結果](docs/VERIFICATION.md)
 
 - **使う：** [操作ガイド](docs/GUIDE.md) · [図解：5つの画面](docs/SCREENS.md) · [過去の配布物](docs/RELEASES.md)
 - **開発する：** [C# / WPF / WebView2 の設計とソース構成](docs/ARCHITECTURE.md) · [ビルドとテスト](docs/BUILD.md) · [検証の範囲と結果](docs/VERIFICATION.md)
