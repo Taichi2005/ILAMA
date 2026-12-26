@@ -332,6 +332,7 @@ partial class Luma {
         int i=page.Kind;var v=page.View;var nav=page.Nav;
         var env=home.CoreWebView2.Environment;
         await v.EnsureCoreWebView2Async(env);
+        if(closed||!pages.Contains(page))return;
         var w=v.CoreWebView2;
         w.Settings.IsWebMessageEnabled=false;w.Settings.AreHostObjectsAllowed=false;
         w.Settings.AreDefaultScriptDialogsEnabled=false;
@@ -354,12 +355,10 @@ partial class Luma {
             }
             w.NewWindowRequested+=(s,e)=>{
                 e.Handled=true;
-                if(!e.IsUserInitiated||!CurrentReader(i,v)||Intercept(i,e.Uri,true))return;
-                string uri=e.Uri;int visit=nav.Visit;
-                Dispatcher.BeginInvoke(new Action(()=>{
-                    if(!closed&&activePage==page&&nav.Visit==visit)NewPage(i,uri,page.Group);
-                }));
+                if(e.IsUserInitiated)OpenDirectoryPopup(page,w,e.Uri,false);
             };
+            AttachLinkMenu(w,()=>CurrentReader(i,v)?page:null,uri=>DirectoryPopupEligible(i,uri),
+                (source,uri,background)=>OpenDirectoryPopup(source,w,uri,background));
             bool attempted=false;
             string requested="";
             w.NavigationStarting+=(s,e)=>{
@@ -368,7 +367,10 @@ partial class Luma {
                 bool history=ArticleUrl(i,e.Uri)&&!e.IsRedirected&&
                     (e.NavigationKind==CoreWebView2NavigationKind.BackOrForward||e.NavigationKind==CoreWebView2NavigationKind.Reload);
                 bool moved=e.IsRedirected&&ArticleUrl(i,requested)&&ArticleUrl(i,e.Uri);
-                e.Cancel=visible?!history&&!moved&&Intercept(i,e.Uri,e.IsUserInitiated):next==null||next.Host!=tabHosts[i];
+                // Do not let a new background list bypass the ordinary article
+                // interception by redirecting into a detail route before selection.
+                e.Cancel=visible?!history&&!moved&&Intercept(i,e.Uri,e.IsUserInitiated):
+                    next==null||next.Host!=tabHosts[i]||page.BackgroundOpen&&DetailPath(i,next);
                 RecordRoute(page,visible?Intent.None:Intent.Hidden,e.Cancel?Place.Denied:Place.Browse,next);
                 if(e.Cancel)return;
                 if(nav.RecoverArticle!=e.Uri||history)nav.RecoverArticle="";

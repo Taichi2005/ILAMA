@@ -39,3 +39,11 @@ p,footer{color:var(--muted)}footer{justify-content:space-between;margin:50px 0 2
 #close{float:right;padding:3px 12px}li{margin-bottom:12px}ol{padding-left:22px}li a{display:inline;color:var(--pink)}
 .popup{width:325px;padding:21px}.popup button{width:100%;margin-top:10px}.popup small{display:block;letter-spacing:0;color:var(--muted);margin:12px 0;font-weight:400}.popup label{font-size:13px}
 @media(max-width:800px){.bar{flex-wrap:wrap;height:auto;padding-top:12px}nav{order:4;width:100%;margin:0;height:50px}.logo{margin-right:auto}.heading{flex-wrap:wrap;margin-top:24px}.tools{flex-wrap:wrap}.tools input{flex-basis:100%}.tools select{flex:1;max-width:45%;padding:8px 3px;font-size:12px}nav button{padding:6px}article button{opacity:1}}
+
+/* The tab-opening preference saves immediately, independent of connection settings. */
+#network .cachePrefs.tabFocusPrefs{padding-top:9px}
+#network .cachePrefs.tabFocusPrefs label{display:grid;grid-template-columns:16px minmax(0,1fr);align-items:start;justify-content:start;gap:8px;margin:0 0 6px;cursor:pointer}
+#network .cachePrefs.tabFocusPrefs label input{margin:2px 0 0;cursor:pointer}
+#network .tabFocusPrefs label span{line-height:1.5;overflow-wrap:anywhere}
+#network #focusNewTabsHint{margin:0 0 5px;line-height:1.6;overflow-wrap:anywhere}
+#network #focusNewTabsStatus{min-height:1.4em;margin:0;line-height:1.45;font-size:12px;color:#bdc0cf;overflow-wrap:anywhere}

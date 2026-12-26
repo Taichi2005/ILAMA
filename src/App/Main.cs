@@ -31,7 +31,7 @@ partial class Luma {
     }
     void Post(object data){if(!closed)home.CoreWebView2.PostWebMessageAsJson(json.Serialize(data));}
     Luma(){
-        site=primarySite=idlePlayer;LoadPageTheme();BuildShell();ConfigureOverlayFixtureWindow();ConfigureTabDesignFixtureWindow();
+        site=primarySite=idlePlayer;LoadPageTheme();BuildShell();ConfigureOverlayFixtureWindow();ConfigureTabDesignFixtureWindow();ConfigureNewTabFocusFixtureWindow();
 
         playerBack=Btn(IlamaLanguage.T("← 戻る"),()=>GoHistory(false));
         playerForward=Btn(IlamaLanguage.T("進む →"),()=>GoHistory(true));
@@ -71,6 +71,7 @@ partial class Luma {
             try{
                 Directory.CreateDirectory(folder);
                 script=File.ReadAllText(Path.Combine(assets,"scan.js"));
+                LoadNewTabFocusPreference();
                 var settings=Options();
                 if(IlamaLanguage.Isolated)settings=new CoreWebView2EnvironmentOptions("--disable-background-networking --proxy-server=http://127.0.0.1:9 --proxy-bypass-list=luma.invalid");
                 var env=await CoreWebView2Environment.CreateAsync(null,Path.Combine(folder,"browser"),settings);
@@ -102,7 +103,8 @@ partial class Luma {
                         if(a.IsSuccess)Post(new {version=typeof(Luma).Assembly.GetName().Version.ToString(2)});
                     };
                     home.Source=new Uri(local);
-                    if(TabDesignFixtureRequested)await RunTabDesignFixture(env);
+                    if(NewTabFocusFixtureRequested)await RunNewTabFocusFixture(env);
+                    else if(TabDesignFixtureRequested)await RunTabDesignFixture(env);
                     else if(OverlayFixtureRequested)await RunOverlayFixture(env);
                     return;
                 }
@@ -145,6 +147,7 @@ partial class Luma {
         metric.Text="";
     }
     void Command(string cmd){
+        if(NewTabFocusCommand(cmd))return;
         if(cmd.StartsWith("language:",StringComparison.Ordinal)){
             string requested=cmd.Substring(9);
             bool ok=IlamaLanguage.SavePreference(requested);
@@ -256,10 +259,11 @@ partial class Luma {
             if(site.CoreWebView2!=w||!site.IsVisible){a.Cancel=!Safe(a.Uri);return;}
             if(Safe(a.Uri)&&KeyOf(a.Uri)!="")BeginStartup(a.Uri,false);
             if(!Safe(a.Uri)){a.Cancel=true;status.Text=IlamaLanguage.T("Iwara.tv のみ表示できます");}};
-        w.NewWindowRequested+=(o,a)=>{a.Handled=true;if(a.IsUserInitiated&&site.IsVisible&&site.CoreWebView2==w&&Safe(a.Uri)){
-            string dest=a.Uri;var source=activePage;
-            Dispatcher.BeginInvoke(new Action(()=>{if(!closed&&activePage==source&&source!=null)NewPage(OfficialTab,dest,source.Group);}));
-        }};
+        w.NewWindowRequested+=(o,a)=>{a.Handled=true;if(a.IsUserInitiated&&site.IsVisible&&site.CoreWebView2==w&&Safe(a.Uri))
+            OpenOfficialPopup(activePage,w,a.Uri,false);
+        };
+        AttachLinkMenu(w,()=>site.IsVisible&&site.CoreWebView2==w?activePage:null,Safe,
+            (source,dest,background)=>OpenOfficialPopup(source,w,dest,background));
         w.HistoryChanged+=(o,a)=>{if(!closed&&site.CoreWebView2==w)HistoryState();};
         w.SourceChanged+=(o,a)=>{
             if(site.CoreWebView2!=w||!site.IsVisible)return;

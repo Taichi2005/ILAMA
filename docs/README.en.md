@@ -8,7 +8,7 @@ ILAMA is an unofficial Windows desktop media library for Iwara likes and playlis
 
 **[Download ILAMA 16.6 for Windows x64 (ZIP)](https://github.com/Taichi2005/ILAMA/releases/download/v16.6/ILAMA-16.6-Windows-x64.zip)** · [Release notes and checksums](https://github.com/Taichi2005/ILAMA/releases/tag/v16.6)
 
-> **Local candidate 16.7:** A more compact native tab strip with coordinated spacing and a close-button hit area spanning the tab interior. [Tab design and verification](TAB-DESIGN.md) (Japanese). Published download links still point to 16.6.
+> **Local candidate 16.8:** Choose whether links explicitly opened in a new window from the context menu switch to a new ILAMA tab or open in the background. The default retains the previous behavior. [Setting and verification](NEW-TAB-FOCUS.md) · [Compact tab strip introduced in the 16.7 candidate](TAB-DESIGN.md) (Japanese). Published download links still point to 16.6.
 
 > **Fixed in 16.6:** A background-sync page could show through the native tab strip and toolbar until sync finished. Background readers and the native controls now have separate visual layers. Sync operations, timing and saved data formats are unchanged. [Reproduction and verification](OVERLAY-FIX.md) (Japanese).
 

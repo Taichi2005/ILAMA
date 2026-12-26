@@ -4,6 +4,57 @@ let viewFilter=''
 let editing,shuffleOrder=null
 const tagList=x=>[...new Set([...(x.labels||[]),...x.tags])]
 function toast(msg){$('toast').textContent=msg;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,3500)}
+// This preference is saved independently of the network settings.
+let focusNewTabsSaved=true,focusNewTabsReady=false,focusNewTabsPending='',focusNewTabsTimer
+function focusNewTabsStatus(message){$('focusNewTabsStatus').textContent=globalThis.t(message)}
+function finishFocusNewTabsRequest(){
+  const operation=focusNewTabsPending
+  clearTimeout(focusNewTabsTimer);focusNewTabsPending=''
+  return operation
+}
+function beginFocusNewTabsRequest(operation){
+  focusNewTabsPending=operation;$('focusNewTabs').disabled=true
+  focusNewTabsStatus(operation==='read'?'設定を読み込んでいます…':'保存しています…')
+  focusNewTabsTimer=setTimeout(()=>{
+    finishFocusNewTabsRequest();focusNewTabsReady=false
+    $('focusNewTabs').checked=focusNewTabsSaved
+    focusNewTabsStatus('設定を読み込めませんでした。')
+  },6000)
+}
+function readFocusNewTabs(){
+  if(focusNewTabsPending)return
+  beginFocusNewTabsRequest('read')
+  try{send('newTabFocus:get')}
+  catch{
+    finishFocusNewTabsRequest();focusNewTabsReady=false
+    $("focusNewTabs").checked=focusNewTabsSaved
+    focusNewTabsStatus('設定を読み込めませんでした。')
+  }
+}
+function receiveFocusNewTabs(d){
+  const operation=finishFocusNewTabsRequest()
+  const checkbox=$('focusNewTabs')
+  if(d.newTabFocusRead!==true||typeof d.newTabFocusEnabled!=='boolean'){
+    focusNewTabsReady=false;checkbox.checked=focusNewTabsSaved;checkbox.disabled=true
+    focusNewTabsStatus('設定を読み込めませんでした。');return
+  }
+  focusNewTabsSaved=d.newTabFocusEnabled;focusNewTabsReady=true
+  checkbox.checked=focusNewTabsSaved;checkbox.disabled=false
+  if(operation==='save'||d.newTabFocusSaved===true)
+    focusNewTabsStatus(d.newTabFocusSaved===true?'設定を保存しました。変更はすぐ反映されます。':'設定を保存できませんでした。')
+  else focusNewTabsStatus('')
+}
+$('focusNewTabs').onchange=()=>{
+  const checkbox=$('focusNewTabs')
+  if(!focusNewTabsReady||focusNewTabsPending){checkbox.checked=focusNewTabsSaved;return}
+  if(checkbox.checked===focusNewTabsSaved)return
+  beginFocusNewTabsRequest('save')
+  try{send('newTabFocus:'+(checkbox.checked?'on':'off'))}
+  catch{
+    finishFocusNewTabsRequest();checkbox.checked=focusNewTabsSaved;checkbox.disabled=false
+    focusNewTabsStatus('設定を保存できませんでした。')
+  }
+}
 function persist(changes,remove=false){
   globalThis.bumpRecommendations?.()
   const tx=db.transaction('works','readwrite'),store=tx.objectStore('works')
@@ -63,6 +114,7 @@ function merge(data){
 chrome.webview.addEventListener('message',e=>{
   const d=e.data
   if(d?.languageState)return // i18n.js handles the preference acknowledgement.
+  if(d?.newTabFocusState){receiveFocusNewTabs(d);return}
   if(d.circleObserved){circle.observed(d);return}
   if(d.circleTraffic){circle.traffic(d);return}
   if(d.circle){circle.receive(d);return}
@@ -296,7 +348,7 @@ $('newWebTab').onclick=()=>send('newTab')
 $('site').onclick=()=>send('site')
 $('start').onclick=$('sync').onclick
 $('official').onclick=$('alt').onclick=()=>send('official')
-$('options').onclick=()=>{$('network').showModal();send('info')}
+$('options').onclick=()=>{$('network').showModal();readFocusNewTabs();send('info')}
 $('parkNow').onclick=()=>send('park')
 $('saveConfig').onclick=()=>send('config:'+JSON.stringify({tray:$('resident').checked,noUpdates:!$('autoRules').checked,allowAds:!$('shield').checked,size:Number($('capacity').value),sharp:$('startQuality').value==='sharp',windowed:!$('expandVideo').checked,proxy:proxies().join('\n')}))
 $('batch').onclick=()=>{
