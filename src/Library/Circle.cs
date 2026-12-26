@@ -90,7 +90,7 @@ partial class Luma {
         var view=new WebView2CompositionControl{Focusable=false,IsHitTestVisible=false};
         Action<object> emit=data=>{if(!closed&&!ct.IsCancellationRequested)Post(new {circle=service,ticket=ticket,data=data});};
         try{
-            rootView.Children.Insert(0,view);
+            AttachBackgroundReader(view);
             var env=home.CoreWebView2.Environment;
             await view.EnsureCoreWebView2Async(env);
             var w=view.CoreWebView2;
@@ -154,7 +154,7 @@ partial class Luma {
         catch(InvalidDataException ex){emit(new {error=ex.Message});}
         catch(Exception){emit(new {error="network"});}
         finally{
-            rootView.Children.Remove(view);view.Dispose();
+            DetachBackgroundReader(view);view.Dispose();
         }
     }
 }

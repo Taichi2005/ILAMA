@@ -131,8 +131,7 @@ partial class Luma {
         }catch{if(ticket==tabTicket&&hostedPlayer==f)TabHint(IlamaLanguage.T("動画内の ▶ を押して再生してください"));}
     }
     void BuildDirectoryBar(){
-        DockPanel.SetDock(tabBar,Dock.Top);
-        frame.Children.Add(tabBar);ShowPart(tabBar,false);
+        chromeHost.Children.Add(tabBar);ShowPart(tabBar,false);
         tabBar.Children.Add(tabActions);
         readerDark=TabButton(IlamaLanguage.T("ダーク"),()=>TogglePageTheme(false));
         frameToggle=TabButton(IlamaLanguage.T("▶ / Ⅱ 動画"),ControlHosted,true);frameToggle.ToolTip=IlamaLanguage.T("埋め込み動画を再生・一時停止");ShowPart(frameToggle,false);

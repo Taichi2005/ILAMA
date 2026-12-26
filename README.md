@@ -11,6 +11,8 @@ ILAMA（イラマ）は、Iwara のいいね・プレイリストと Fantia・pi
   <strong>日本語</strong> · <a href="docs/README.en.md" lang="en">English</a> · <a href="docs/START.zh-Hans.md" lang="zh-Hans">简体中文</a> · <a href="docs/START.zh-Hant.md" lang="zh-Hant">繁體中文</a> · <a href="docs/START.ko.md" lang="ko">한국어</a>
 </p>
 
+> **修正候補 16.6：** バックグラウンド同期中に上部ツールバーへ外部ページが透ける現象を修正しました。[修正・検証の案内](docs/OVERLAY-FIX.md)。このページの公開ダウンロードリンクは正式版16.5です。
+
 > **16.5 の新機能：5つの表示言語**　日本語・English・简体中文・繁體中文・한국어。[切り替え手順](docs/I18N.md) · [各言語の画面を見る](docs/SCREENS.md#language)。
 
 > **利用前に**　接続先には成人向けコンテンツがあり、一部の年齢確認画面は自動で進む場合があります。各サービスの年齢・地域・利用条件を満たし、閲覧権限がある範囲のみご利用ください。閲覧できることと、保存が許可されていることは別です。

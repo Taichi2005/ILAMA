@@ -16,6 +16,10 @@ partial class Luma : Window {
     WebView2CompositionControl site;
     readonly DispatcherTimer tick=new DispatcherTimer{Interval=TimeSpan.FromMilliseconds(950)};
     readonly Grid views=new Grid();
+    // Browser chrome owns an opaque, independently measured top band.
+    // Chromium descendants can only occupy the clipped content viewport.
+    readonly StackPanel chromeHost=new StackPanel{Background=Ink("#13141A"),ClipToBounds=true};
+    readonly Grid backgroundReaders=new Grid{ClipToBounds=true,Opacity=0,Focusable=false,IsHitTestVisible=false};
     readonly StackPanel bar=new StackPanel();
     readonly StackPanel splash=new StackPanel{
         VerticalAlignment=VerticalAlignment.Center,HorizontalAlignment=HorizontalAlignment.Center};
@@ -80,6 +84,18 @@ partial class Luma : Window {
         actions.Children.Add(b);
         return b;
     }
+    // Background readers stay loaded at the content size, but never paint
+    // or handle input and are not siblings underneath the native toolbar.
+    void AttachBackgroundReader(WebView2CompositionControl view){
+        if(view==null)throw new ArgumentNullException("view");
+        if(view.Parent==backgroundReaders)return;
+        if(view.Parent!=null)throw new InvalidOperationException("Background reader already has a parent.");
+        view.Focusable=false;view.IsHitTestVisible=false;
+        backgroundReaders.Children.Add(view);
+    }
+    void DetachBackgroundReader(WebView2CompositionControl view){
+        if(view!=null&&view.Parent==backgroundReaders)backgroundReaders.Children.Remove(view);
+    }
     void BuildShell(){
         Title="ILAMA";
         UseLayoutRounding=true;
@@ -111,16 +127,19 @@ partial class Luma : Window {
         Background=Ink("#13141A");Foreground=Brushes.White;
         Language=System.Windows.Markup.XmlLanguage.GetLanguage(IlamaLanguage.Current);
         FontFamily=new FontFamily(IlamaLanguage.Current=="zh-Hans"?"Microsoft YaHei UI":IlamaLanguage.Current=="zh-Hant"?"Microsoft JhengHei UI":IlamaLanguage.Current=="ko"?"Malgun Gothic":IlamaLanguage.Current=="en"?"Segoe UI":"Yu Gothic UI");FontSize=14;
+        rootView.Background=Ink("#13141A");rootView.ClipToBounds=true;
+        frame.Background=Ink("#13141A");frame.ClipToBounds=true;
         Content=rootView;rootView.Children.Add(frame);
+        DockPanel.SetDock(chromeHost,Dock.Top);Panel.SetZIndex(chromeHost,10);
+        frame.Children.Add(chromeHost);
         BuildTabDeck();
-        DockPanel.SetDock(bar,Dock.Top);
         bar.Margin=new Thickness(10,7,10,4);
         bar.Children.Add(actions);
         var info=new DockPanel();
         metric.Foreground=Ink("#86DEC9");
         DockPanel.SetDock(metric,Dock.Right);
         info.Children.Add(metric);info.Children.Add(status);
-        bar.Children.Add(info);frame.Children.Add(bar);
+        bar.Children.Add(info);chromeHost.Children.Add(bar);
         BuildDirectoryBar();PrepareLinks(frame);InstallCinema(frame);
 
         views.Background=Ink("#13141A");
@@ -128,6 +147,9 @@ partial class Luma : Window {
         frame.Children.Add(clipped);
         var viewport=new Grid{ClipToBounds=true};
         clipped.Children.Add(views);views.Children.Add(viewport);
+        Panel.SetZIndex(backgroundReaders,-10);
+        KeyboardNavigation.SetTabNavigation(backgroundReaders,KeyboardNavigationMode.None);
+        viewport.Children.Add(backgroundReaders);
         Panel.SetZIndex(transport,5);
         viewport.Children.Add(searchView);ShowPart(searchView,false);viewport.Children.Add(transfer);ShowPart(transfer,false);viewport.Children.Add(feed);viewport.Children.Add(home);viewport.Children.Add(site);viewport.Children.Add(tabSurface);ShowPart(tabSurface,false);viewport.Children.Add(splash);
         ShowPart(bar,false);ShowPart(site,false);ShowPart(feed,false);

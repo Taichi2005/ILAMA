@@ -8,6 +8,8 @@ ILAMA is an unofficial Windows desktop media library for Iwara likes and playlis
 
 **[Download ILAMA 16.5 for Windows x64 (ZIP)](https://github.com/Taichi2005/ILAMA/releases/download/v16.5/ILAMA-16.5-Windows-x64.zip)** · [Release notes and checksums](https://github.com/Taichi2005/ILAMA/releases/tag/v16.5)
 
+> **Local fix candidate 16.6:** Fixes a native toolbar background bleed-through that could appear during background sync. [Reproduction and verification](OVERLAY-FIX.md) (Japanese). The download above still points to published 16.5.
+
 **New in 16.5:** ILAMA’s interface supports Japanese, English, Simplified Chinese, Traditional Chinese and Korean. See [Interface language](I18N.md). You’ll need Windows x64, .NET Framework 4.8 and the [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). The Windows app is not code-signed. FFmpeg is optional and used for clip or audio exports.
 
 > Connected sites may display adult content, and some age-confirmation prompts can advance automatically. Use a service only if you meet its age, regional and other eligibility requirements, and follow its terms. View only material you are authorized to access. Permission to view a work does not by itself mean you may save it.

@@ -72,8 +72,7 @@ partial class Luma {
     }
     void BuildTabDeck(){
         LoadSets();
-        DockPanel.SetDock(tabDeck,Dock.Top);
-        frame.Children.Add(tabDeck);
+        chromeHost.Children.Add(tabDeck);
         libraryTab=StripButton(IlamaLanguage.T("⌂  ライブラリ"),()=>ShowSite(false),IlamaLanguage.T("ライブラリを表示　Ctrl+1"));
         plusTab=StripButton("＋",()=>NewMenu(plusTab,null),IlamaLanguage.T("新しいタブ　Ctrl+T"));
         plusTab.FontSize=17;plusTab.Padding=new Thickness(9,2,9,2);
