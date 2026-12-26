@@ -1,104 +1,99 @@
 <p align="center"><img src="docs/ilama.png" width="72" height="72" alt=""></p>
 <h1 align="center">ILAMA</h1>
-<p align="center"><strong>作品名を忘れても、作者や自分のメモから見つけ直せる。</strong><br>
-ILAMA（イラマ）は、Iwara のいいね・プレイリストと Fantia・pixivFANBOX の投稿を整理する、5言語対応の非公式 Windows メディアライブラリです。</p>
+<p align="center"><strong>Find a work again, even when you can’t remember its title.</strong><br>
+An unofficial Windows desktop media library for Iwara likes and playlists, plus posts from creators you follow or support on Fantia and pixivFANBOX.</p>
 
 <p align="center">
-  <a href="https://github.com/Taichi2005/ILAMA/releases/download/v16.8/ILAMA-16.8-Windows-x64.zip"><strong>↓ Windows x64 版をダウンロード（v16.8 / ZIP）</strong></a><br>
-  <a href="https://github.com/Taichi2005/ILAMA/releases/tag/v16.8">更新内容・チェックサム</a> · <a href="#start">初めて使う</a> · <a href="docs/SCREENS.md">画面で見る</a> · <a href="docs/GUIDE.md">操作ガイド</a>
+  <strong>English</strong> · <a href="docs/README.ja.md" lang="ja">日本語</a> · <a href="docs/START.zh-Hans.md" lang="zh-Hans">简体中文</a> · <a href="docs/START.zh-Hant.md" lang="zh-Hant">繁體中文</a> · <a href="docs/START.ko.md" lang="ko">한국어</a>
 </p>
+
 <p align="center">
-  <strong>日本語</strong> · <a href="docs/README.en.md" lang="en">English</a> · <a href="docs/START.zh-Hans.md" lang="zh-Hans">简体中文</a> · <a href="docs/START.zh-Hant.md" lang="zh-Hant">繁體中文</a> · <a href="docs/START.ko.md" lang="ko">한국어</a>
+  <a href="https://github.com/Taichi2005/ILAMA/releases/download/v16.9/ILAMA-16.9-Windows-x64.zip"><strong>↓ Download ILAMA 16.9 for Windows x64 (ZIP)</strong></a><br>
+  <a href="https://github.com/Taichi2005/ILAMA/releases/tag/v16.9">Release notes</a> · <a href="https://github.com/Taichi2005/ILAMA/releases/download/v16.9/SHA256SUMS.txt">SHA-256 checksums</a> · <a href="#start">Get started</a> · <a href="docs/SCREENS.md">Screenshots</a> · <a href="docs/GUIDE.md">User guide</a>
 </p>
 
-> **16.9 のローカル候補：** タブ列の **タブをまとめる** を押すたび、読み込みやバックグラウンド同期を待たず通常の対象タブが日時別のリストに自動保存され、閉じます。名前や保存設定は不要です。ライブラリの「まとめたタブ」で履歴を見返し、リスト単位の一括復元・個別復元ができます。復元しても履歴は残り、不要な項目だけ削除できます。ページの状態・入力内容は保存しません。秘密情報を含むと判定したURL等は対象外、保存に失敗した場合は閉じません。旧名前付きグループも維持します。[使い方・検証](docs/TAB-STASH.md)。公開ダウンロード先は正式16.8のままです。
+Find works by creator, tag or a note you wrote, and pick up supported videos where you left off. ILAMA’s interface is available in five languages.
 
-> **16.8 の新機能：** ライブラリ画面の **設定 → 右クリックで開く新しいタブへ切り替える**（初期値オン）をオフにすると、右クリックの「リンクを新しいウィンドウで開く」で対象の新しい ILAMA タブが背景で読み込まれ、元のタブの選択・フォーカス・スクロール位置を維持します。変更は即時保存され、再起動は不要です。対応する WebView2 の標準メニュー操作が対象で、通常のポップアップやログイン・確認画面には適用されません。[設定と検証](docs/NEW-TAB-FOCUS.md)。
+> **New in 16.9 — Saved tabs:** Click **Save tabs** to automatically save the URLs and titles of eligible open tabs in a new dated list and close them, without waiting for pages to finish loading or unrelated background sync. No names or save options are needed. Open **Saved tabs** to restore an entire list or individual tabs. The history remains after restoring, and saving tabs again creates a new dated list. Page state and form input are not saved. Ineligible tabs and tabs that could not be saved remain open. [Saved tabs guide](docs/TAB-STASH.md) (Japanese).
+
+> **Since 16.8:** In **Settings → Switch to new tabs opened via right-click**, the option is on by default. Turn it off to load an eligible new ILAMA tab in the background while retaining the current tab, focus and scroll position. This applies to the supported WebView2 context-menu command **Open link in new window**, not to ordinary pop-ups, sign-in or confirmation screens. Changes are saved immediately without a restart. [Setting and verification](docs/NEW-TAB-FOCUS.md) (Japanese).
 >
-> **コンパクトなタブ列：** 16.7 で開発したデザインも 16.8 に収録しました。タブ全体の高さ・幅・余白を見直し、タイトル文字のサイズを保ちながら閲覧領域を広げています。×はタブ内側の全高で操作できます。[デザインと検証](docs/TAB-DESIGN.md)。
+> **More compact tabs:** 16.8 also includes the tab strip design developed in 16.7, with reduced height, widths and spacing. Titles retain their font size, and the close button's hit area spans the full inner height of the tab. [Design and verification](docs/TAB-DESIGN.md) (Japanese).
 
-> **16.6 の修正：** バックグラウンドの投稿同期中に、上部のタブ列・操作バーの背後から別ページが透ける現象を修正しました。同期処理の内容や待機時間、保存データの形式は変更していません。[再現・修正・検証の結果](docs/OVERLAY-FIX.md)。
+> **Fixed in 16.6:** A background-sync page could show through the native tab strip and toolbar until sync finished. Background readers and the native controls now have separate visual layers. Sync operations, timing and saved data formats are unchanged. [Reproduction and verification](docs/OVERLAY-FIX.md) (Japanese).
 
-> **5つの表示言語（16.5 から継続）**　日本語・English・简体中文・繁體中文・한국어。[切り替え手順](docs/I18N.md) · [各言語の画面を見る](docs/SCREENS.md#language)。
+**Interface languages (since 16.5):** ILAMA’s interface supports Japanese, English, Simplified Chinese, Traditional Chinese and Korean. See [Interface language](docs/I18N.md). You’ll need Windows x64, .NET Framework 4.8 and the [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). The Windows app is not code-signed. FFmpeg is optional and used for clip or audio exports.
 
-> **利用前に**　接続先には成人向けコンテンツがあり、一部の年齢確認画面は自動で進む場合があります。各サービスの年齢・地域・利用条件を満たし、閲覧権限がある範囲のみご利用ください。閲覧できることと、保存が許可されていることは別です。
+> Connected sites may display adult content, and some age-confirmation prompts can advance automatically. Use a service only if you meet its age, regional and other eligibility requirements, and follow its terms. View only material you are authorized to access. Permission to view a work does not by itself mean you may save it.
 
-![Iwara のいいね一覧。作者・タグの絞り込みと、各作品の星や再生位置が並ぶ](docs/screens/library.png)
+![English library interface in ILAMA 16.5, shown with synthetic test data](docs/screens/i18n/en-library.png)
 
-左の作品の「1:31 まで再生」は、前に見ていた位置。隣の作品の ★ は「あとで見る」の目印です。
-
-*16.4 で撮影した操作例です。作品・作者・サムネイルは架空です。*　[ほかの画面を見る →](docs/SCREENS.md)
+*Synthetic data only; no live external service was contacted for this screenshot.* [See all five language interfaces](docs/SCREENS.md#language).
 
 <a name="start"></a>
-## 最初のライブラリを開く
+## Open your first library
 
-**動作環境：** Windows x64、.NET Framework 4.8、[Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)。配布されている Windows 版は未署名です。
+1. **Extract the Windows ZIP.** Select **Extract All**, open the extracted `ILAMA` folder and run `ILAMA.exe`. Keep the DLLs and the `ui` folder alongside it. GitHub’s **Source code** ZIP is not the Windows app.
+2. **Choose your display language.** Open **Settings** (設定) → **Display language (applies after restart)** (表示言語（再起動後に反映）). Select a language, confirm the save, fully exit ILAMA, including its notification-area icon if present, and reopen it.
+3. **Choose a service.** Sign in using ILAMA’s built-in browser. It doesn’t share the session from your usual browser.
 
-1. **ZIP を展開する。** [v16.8 の配布ページ](https://github.com/Taichi2005/ILAMA/releases/tag/v16.8)の **Assets** から `ILAMA-16.8-Windows-x64.zip` を選び、右クリックして「すべて展開」します。「Source code」はアプリではありません。
-2. **起動する。** 展開先の `ILAMA` フォルダーで `ILAMA.exe` を開きます。DLL と `ui` フォルダーは一緒に置いてください。
-3. **表示言語を選ぶ。** 必要なら「設定」→「表示言語（再起動後に反映）」で言語を指定し、保存を確認してから通知領域の ILAMA も完全終了し、開き直します。
-4. **使いたい一覧を選ぶ。** ログインは内蔵ブラウザで行います。普段使っているブラウザのログイン状態は引き継ぎません。
-
-| 最初に見たいもの | 画面で選ぶ項目 |
+| To see… | Select these controls (English interface) |
 | --- | --- |
-| **Iwara のいいね** | **公式のいいね** でログイン → **ライブラリ** → **いいねを読み込む**。次回からは **いいねを更新**。 |
-| **Fantia・FANBOX の投稿** | **支援・フォロー動画** → 使うサービスにログイン → **差分更新**。取得した投稿を作者やタイトルから探せます。 |
+| **Iwara likes** | **Official likes** → sign in → **Library** → **Load likes** or **Import likes** (if shown). Next time, choose **Refresh likes**. |
+| **Fantia or FANBOX posts** | **Support & following** → sign in to the service you use → **Sync changes**. |
+
+If an existing local data folder has no saved language preference, ILAMA starts in Japanese. New profiles use a supported Windows display language, falling back to English. External websites, work and creator names, tags, personal notes and previously saved records retain their original text. Some site overlays and Windows-provided dialogs may use the original or system language. Missing interface translations fall back to Japanese.
+
+**Updating?** Quit the old version, including its icon in the Windows notification area. Extract the new ZIP to a new folder. Your library and settings use the same data location for the same Windows user; you don’t need to delete or reimport them.
 
 <details>
-<summary>ZIP の SHA-256 を確認する／旧版から更新する</summary>
+<summary>Verify the downloaded ZIP (SHA-256)</summary>
 
-ダウンロード先で次を実行し、表示された値を同じ Release の [SHA256SUMS.txt](https://github.com/Taichi2005/ILAMA/releases/download/v16.8/SHA256SUMS.txt) にある Windows ZIP の行と照合してください。この照合で分かるのは、取得した ZIP が配布元の記録と一致するかどうかです。
+In PowerShell, run the following command in the download folder. Compare the resulting hash with the Windows ZIP entry in [SHA256SUMS.txt](https://github.com/Taichi2005/ILAMA/releases/download/v16.9/SHA256SUMS.txt). A matching hash confirms that the ZIP matches the publisher’s recorded hash; it is not a code signature.
 
 ```powershell
-Get-FileHash .\ILAMA-16.8-Windows-x64.zip -Algorithm SHA256
+Get-FileHash .\ILAMA-16.9-Windows-x64.zip -Algorithm SHA256
 ```
 
-更新するときは通知領域の ILAMA も終了し、新しいフォルダーに展開します。同じ Windows ユーザーならライブラリと設定の保存先は共通です。メモを消したり、全件を再取得したりする必要はありません。
-
 </details>
 
-## 5言語の表示インターフェース
+## Save and restore tabs
 
-![16.5 の英語版設定。表示言語を選択する項目](docs/screens/i18n/en-settings.png)
+1. **Save tabs:** Choose **Save tabs** in the tab strip or on the **Saved tabs** page. After a successful bulk save, **Saved tabs** opens automatically. For a single tab, right-click it and choose **Save this tab**.
+2. **View history:** Open **Saved tabs** in the library. Every successful save creates a separate list with its date, time and tab count. Viewing the history alone does not close tabs. Search by title or URL.
+3. **Restore:** Select **Restore all** for a list, or select a title to reopen an individual tab. Saved entries remain after restoring or restarting. If the same saved entry is already open, ILAMA selects its existing tab; separate tabs with the same URL, or the same URL in different saved lists, remain independent.
+4. **Manage history:** Remove an entry or a whole list with confirmation, without closing open tabs. Existing named groups remain available through the secondary list menu.
 
-*外部通信を遮断して取得した合成データの検証画面です。*
+For each saved tab, ILAMA stores its URL and title alongside list metadata on this PC. Page state, browsing history, scroll position and form input are not saved; save important input first. Authentication screens, URLs identified as containing sensitive information, and views without an eligible reopening URL are excluded. If history cannot be saved, tabs remain open. [How saved tabs work and how they were tested](docs/TAB-STASH.md) (Japanese).
 
-- 新規環境では OS の表示言語を判定し、非対応言語の場合は英語を選びます。従来の保存先があり言語設定が未登録の場合は日本語で起動します。
-- 作品名・作者・タグ・メモ、過去の記録、外部ページは原文のままです。Windows 標準ダイアログの一部は OS の言語に従い、未翻訳のアプリ文言は日本語に戻ります。
-- [5言語のライブラリ・設定画面](docs/SCREENS.md#language) · [言語の切り替えと対応範囲](docs/I18N.md)
+## Find and organize your works
 
-## 作品の見つけ方、残し方
-
-| したいこと | ILAMA でできること |
+| Control | What it does |
 | --- | --- |
-| **以前見た作品を探す** | 作者やタグで絞り込み、カードの「•••」からマイタグやメモを追加。作品の ☆ は「あとで見る」、作者の ☆ は「フォロー中」の先頭に固定する目印です。 |
-| **前に見ていた場所へ戻る** | 「再生途中」から対応する動画を続きから再生。いくつかのページを一緒に開いておきたいときは、タブをグループにまとめられます。 |
-| **支援先から動画を探す** | 「動画あり」は対応する添付・埋め込みを確認した投稿。「推定候補」はタイトルやタグなどからの推測です。見当たらない作品は「全投稿」でも探せます。 |
-| **まだ知らない作品に出会う** | 「あなた向け」では PC 内で計算した推薦理由を表示。「横断検索」では Iwara 公式と4つの掲載サイトのうち、選んだ検索先に問い合わせます。 |
+| **Watch later** / **My tags & notes** | Select ☆ on a work to add it to Watch Later. Open **•••** to add your own tags or notes. A star on a **creator** card pins that creator instead. |
+| **In progress** | Find works you started watching; supported players can resume from the recorded position. |
+| **Saved tabs** | Save eligible open tabs into dated lists, find them again by title or URL, and restore individual tabs or a list. |
+| **Video detected** / **Estimated** | A supported video attachment or embed was detected, or the post is only a *likely* match. Neither status grants access to the post. **All posts** shows all fetched post types, including non-video posts. |
+| **List only** | Fetch the list without automatically checking individual post details. List and thumbnail requests can still occur. |
+| **Recommendations** | See recommendations and the reasons behind them, calculated on this PC. |
+| **Cross-site search** | Sends your query to the selected external search sources, rather than searching only local data. |
 
-**自動スクロール表示（16.4 から継続）：**「支援・フォロー動画」と「フォロー中」では、下に進むと**取得済み**の続きが並びます。スクロールで取得範囲は変わりません。[画面の件数表示の読み方](docs/SCREENS.md#posts) · [変更履歴](docs/CHANGELOG.md)
+Scroll down in **Support & following** or **Following** to see more of the records already fetched. It does not expand the sync range. For Fantia and FANBOX the default list range is all posts; automated video checks default to the most recent 30 days.
 
-## 使う前に知っておきたいこと
+## Where your data goes
 
-- **保存先と通信：** ライブラリ、メモ、再生位置、内蔵ブラウザのデータは `%LOCALAPPDATA%\LumaDesktop` に保存されます。推薦順位の計算は PC 内ですが、ログイン・同期・作品や画像の表示・フィルター更新などでは外部に接続します。横断検索では選択した検索先に検索語を送ります。
-- **共有 PC：** 同じ Windows ユーザーで Iwara のアカウントを切り替えると、手元の一覧が混在する場合があります。ライブラリの消去だけではログアウトも出力ファイルの削除も行われません。[保存先・通信・消去の違い](docs/PRIVACY.md)
-- **再生と書き出し：** 投稿一覧の同期では動画本体を保存しません。閲覧権限・配信元の制限に従い、保存が許可された作品だけを書き出してください。区間・音声を書き出す場合のみ、別途 FFmpeg が必要です。
+- **On this PC:** Library data, notes, playback positions and the built-in browser profile are stored under `%LOCALAPPDATA%\LumaDesktop`. Recommendation ranking runs on this PC.
+- **Saved tabs:** The history is stored under `%LOCALAPPDATA%\LumaDesktop\tab-stash.json`; the previous backup may also remain. Removing an entry from the history does not securely erase browser history or backup copies.
+- **Outside this PC:** Sign-in, sync, browsing, thumbnails and filter updates can contact external services. Cross-site search sends your query to the sources you select. If a service rate-limits requests (HTTP 429), wait until the displayed retry time.
+- **On a shared PC:** Iwara records from different accounts may mix under one Windows user. Clearing the library does not sign you out, clear the browser cache or delete exported files. Don’t post your browser profile, cookies, private URLs or account details in a public issue.
+- **Media files:** Syncing a post list saves information about posts, not the videos themselves. ILAMA does not unlock restricted posts or pay for access. Export only where the applicable rights and service rules permit it. FFmpeg is optional and needed for clip or audio exports.
 
-<details>
-<summary>困ったとき：一覧が少ない／更新が待機している</summary>
+## Documentation and verification
 
-**一覧が少ない：** まず絞り込みと取得範囲を確認してください。支援先の投稿一覧の範囲と、個別に動画の有無を調べる範囲は別です。初期設定では一覧は全件、動画の詳細判定は直近30日です。
+16.9 passed 106 conditions using the real WPF / WebView2 app in an isolated synthetic test profile: 53 for saved tabs and 52 regression conditions for earlier features in the main suite, plus one additional re-save case using the same app code in a separate isolated harness. The synthetic Home UI also passed 20 language / viewport / DPR combinations. Background operation tests use simulated busy flags, not live service sync. Live service sign-in, sync, playback, real media file saves and physical OS DPI changes were not re-tested. Final context-menu verification used real events triggered by synthetic CDP input rather than physical mouse clicks. [Scope and results](docs/VERIFICATION.md) (Japanese).
 
-**更新が待機中：** アクセス制限（HTTP 429）が出たら、再起動や再取得を繰り返さず、表示された再試行時刻までお待ちください。制限の解除や支払いをアプリが行うことはありません。
+16.8 was verified using isolated synthetic pages in WebView2, including background tab loading, saved settings across restarts, the compact tab strip and the 16.6 toolbar bleed-through fix. Final context-menu verification used real WebView2 events and command selection triggered by synthetic CDP input, rather than physical mouse clicks. Live service sign-in, sync and playback were not re-tested. Compatibility with those services may change independently of ILAMA.
 
-</details>
+**More documentation (mostly Japanese):** [Interface language](docs/I18N.md) · [Verification](docs/VERIFICATION.md) · [User guide](docs/GUIDE.md) · [Screenshots](docs/SCREENS.md) · [Data and privacy](docs/PRIVACY.md) · [Release archive](docs/RELEASES.md) · [Architecture](docs/ARCHITECTURE.md) · [Build and test](docs/BUILD.md) · [Changelog](docs/CHANGELOG.md) · [Report a problem](docs/CONTRIBUTING.md).
 
-## 検証と資料
-
-16.8 は、隔離した合成ページで実 WebView2 の新しい背景タブと設定保存・再起動、コンパクトなタブ列および16.6の上部背景透過修正の回帰を確認しました。最終版の右クリックメニュー検証は CDP による合成入力から発生した実イベントとコマンド選択の検査です（物理クリックの試験とは区別しています）。実サービスでのログイン・同期・再生は再検証していません。[検証の範囲と結果](docs/VERIFICATION.md)
-
-- **使う：** [操作ガイド](docs/GUIDE.md) · [図解：5つの画面](docs/SCREENS.md) · [過去の配布物](docs/RELEASES.md)
-- **開発する：** [C# / WPF / WebView2 の設計とソース構成](docs/ARCHITECTURE.md) · [ビルドとテスト](docs/BUILD.md) · [検証の範囲と結果](docs/VERIFICATION.md)
-- **報告する：** [不具合の報告方法](docs/CONTRIBUTING.md)。実在の作品 URL、アカウント情報、ブラウザのプロファイルは添付しないでください。
-
-ILAMA は各サービスの運営元とは関係ありません。**ILAMA 本体のライセンスは未指定**です。[外部コンポーネントと権利表記](docs/THIRD_PARTY.md)
+ILAMA is not affiliated with the services it supports. The project does not specify a license for ILAMA itself. See the [third-party notices](docs/THIRD_PARTY.md) for its dependencies.

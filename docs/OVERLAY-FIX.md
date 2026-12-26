@@ -38,4 +38,4 @@
 
 **公式 GitHub 配布：** [v16.6 リリース](https://github.com/Taichi2005/ILAMA/releases/tag/v16.6)。
 
-[README](../README.md) · [言語設定](I18N.md) · [検証一覧](VERIFICATION.md)
+[README](README.ja.md) · [言語設定](I18N.md) · [検証一覧](VERIFICATION.md)

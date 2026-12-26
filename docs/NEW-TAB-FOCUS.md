@@ -33,4 +33,4 @@
 
 [16.8 の配布ページ](https://github.com/Taichi2005/ILAMA/releases/tag/v16.8)。実サービスのログイン・同期・再生は今回再検証していません。
 
-[README](../README.md) · [操作ガイド](GUIDE.md) · [保存先・通信](PRIVACY.md)
+[README](README.ja.md) · [操作ガイド](GUIDE.md) · [保存先・通信](PRIVACY.md)

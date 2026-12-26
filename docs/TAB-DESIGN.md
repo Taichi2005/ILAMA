@@ -43,4 +43,4 @@ DIP は Windows の表示倍率に応じて拡大される論理ピクセルで�
 
 この改善は16.7の未公開開発候補を経て16.8に収録しています。16.7の独立した公開配布はありません。[16.8の配布ページ](https://github.com/Taichi2005/ILAMA/releases/tag/v16.8)。
 
-[README](../README.md) · [16.6 の表示修正](OVERLAY-FIX.md) · [検証手順](VERIFICATION.md)
+[README](README.ja.md) · [16.6 の表示修正](OVERLAY-FIX.md) · [検証手順](VERIFICATION.md)

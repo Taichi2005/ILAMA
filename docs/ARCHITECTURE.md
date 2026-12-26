@@ -1,6 +1,6 @@
 # 設計とソース案内
 
-[README](../README.md) ・ [データの扱い](PRIVACY.md) ・ [検証](VERIFICATION.md)
+[README](README.ja.md) ・ [データの扱い](PRIVACY.md) ・ [検証](VERIFICATION.md)
 
 ILAMA は Windows の WPF アプリです。C# がウインドウ、ブラウザ、外部通信との接点、再生、書き出しを担当し、HTML・CSS・JavaScript がライブラリ、検索、推薦、ローカル保存を担当します。起動時に Python や Node.js のサーバーを立ち上げる構成はありません。
 
