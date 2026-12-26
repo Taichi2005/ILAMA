@@ -97,6 +97,10 @@ partial class Luma {
             File.AppendAllText(TabFixtureLog,json.Serialize(new{stage,baseline=TabDesignBaselineRequested,language=IlamaLanguage.Current,
                 width=rootView.ActualWidth,height=rootView.ActualHeight,deck=FixtureBounds(tabDeck),
                 active=activePage==null?0:activePage.Sequence,order=pages.Select(p=>p.Sequence).ToArray(),chips,
+                controls=new{library=FixtureBounds(libraryTab),plus=FixtureBounds(plusTab),groups=FixtureBounds(groupMenu),
+                    list=FixtureBounds(tabMenu),left=FixtureBounds(leftTabs),right=FixtureBounds(rightTabs)},
+                groupHeaders=strip.Children.OfType<Button>().Select(b=>FixtureBounds(b)).ToArray(),
+                scroll=FixtureBounds(tabScroll),scrollOffset=tabScroll.HorizontalOffset,scrollViewport=tabScroll.ViewportWidth,
                 blockedRequests=overlayFixtureBlocked})+Environment.NewLine);
         }catch(Exception ex){
             File.AppendAllText(TabFixtureLog,json.Serialize(new{stage="error",message=ex.GetType().Name+": "+ex.Message})+Environment.NewLine);

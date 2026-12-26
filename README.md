@@ -11,7 +11,7 @@ ILAMA（イラマ）は、Iwara のいいね・プレイリストと Fantia・pi
   <strong>日本語</strong> · <a href="docs/README.en.md" lang="en">English</a> · <a href="docs/START.zh-Hans.md" lang="zh-Hans">简体中文</a> · <a href="docs/START.zh-Hant.md" lang="zh-Hant">繁體中文</a> · <a href="docs/START.ko.md" lang="ko">한국어</a>
 </p>
 
-> **16.7のローカル候補：** タブの閉じるボタンを控えめなデザインにし、操作領域を維持しました。[変更と検証](docs/TAB-DESIGN.md)。公開配布リンクは正式版16.6です。
+> **16.7のローカル候補：** タブ列全体をコンパクトに。長いタイトルは省略表示し、閉じるボタンはタブ内の高さを使って押しやすくしています。[変更と検証](docs/TAB-DESIGN.md)。公開配布リンクは正式版16.6です。
 
 > **16.6 の修正：** バックグラウンドの投稿同期中に、上部のタブ列・操作バーの背後から別ページが透ける現象を修正しました。同期処理の内容や待機時間、保存データの形式は変更していません。[再現・修正・検証の結果](docs/OVERLAY-FIX.md)。
 

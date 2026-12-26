@@ -62,13 +62,17 @@ partial class Luma {
     FrameworkElement selectedChip;
     readonly ScrollViewer tabScroll=new ScrollViewer{VerticalScrollBarVisibility=ScrollBarVisibility.Disabled,HorizontalScrollBarVisibility=ScrollBarVisibility.Hidden,Focusable=false};
     Button plusTab,groupMenu,tabMenu,libraryTab;
-    // Keep the 34 DIP caption row, but separate the small close glyph
-    // from its comfortable hit target. These widths also drive FitTabs().
-    const double TabCloseTarget=28,TabCloseGlyph=13,TabCloseTrailing=3;
-    const double TabMinWidth=144,TabMaxWidth=218;
-    // Caption padding (8) + caption margin (4) + tab border (2) + tab margin (4).
-    const double TabFixedWidth=TabCloseTarget+TabCloseTrailing+18;
+    // A compact 29 DIP inner row gives a 32 DIP chip and 34 DIP slot.
+    // The close target fills the inner row; its glyph remains a separate size.
+    const double TabInnerHeight=29,TabCloseTarget=TabInnerHeight,TabCloseGlyph=13;
+    const double TabMinWidth=136,TabMaxWidth=196,TabScrollWidth=26;
+    // Caption padding (6 + 3) + tab border (2) + tab horizontal margin (2).
+    const double TabFixedWidth=TabCloseTarget+13;
     double TabLayoutFixedWidth {get{return TabDesignBaselineRequested?54:TabFixedWidth;}}
+    double TabLayoutMinWidth {get{return TabDesignBaselineRequested?144:TabMinWidth;}}
+    double TabLayoutMaxWidth {get{return TabDesignBaselineRequested?218:TabMaxWidth;}}
+    // Two scroll buttons, each with a one-DIP margin on both sides.
+    double TabLayoutScrollPairWidth {get{return TabDesignBaselineRequested?68:2*(TabScrollWidth+2);}}
     readonly string[] groupColors={"#FFACC5","#85DBC6","#A9BFFF","#FAC78E","#CDB0FF","#9BD7F8"};
     string GroupColor(TabGroup group){return group==null?"#777D93":groupColors[group.Color%groupColors.Length];}
     Button StripButton(string label,Action click,string tip,bool active=false){
@@ -76,6 +80,15 @@ partial class Luma {
         b.ToolTip=tip;b.FontSize=13;b.Padding=new Thickness(10,6,10,6);
         b.Margin=new Thickness(2,1,2,1);b.MinHeight=30;
         return b;
+    }
+    // Compact only the tab-strip controls, not the shared menus or the
+    // browser/player toolbar buttons. Keep a 13 DIP label at every locale.
+    void CompactTabChrome(Button button){
+        if(TabDesignBaselineRequested)return;
+        button.Height=button.MinHeight=30;
+        button.Padding=new Thickness(8,3,8,3);
+        button.Margin=new Thickness(1);
+        button.VerticalAlignment=VerticalAlignment.Center;
     }
     // Test-only reference style. The baseline flag is restricted to the
     // isolated synthetic fixture, never a user's regular tab strip.
@@ -91,10 +104,10 @@ partial class Luma {
     Button TabCloseButton(PageTab page,bool selected){
         if(TabDesignBaselineRequested)return LegacyTabCloseButton(page,selected);
         var button=StripButton("",()=>ClosePage(page),IlamaLanguage.T("タブを閉じる　Ctrl+W"));
-        button.Width=button.Height=button.MinWidth=button.MinHeight=TabCloseTarget;
-        button.Margin=new Thickness(0,0,TabCloseTrailing,0);
-        button.Padding=new Thickness(0);
-        button.VerticalAlignment=VerticalAlignment.Center;
+        button.Width=button.MinWidth=TabCloseTarget;
+        button.MinHeight=TabInnerHeight;button.Height=Double.NaN;
+        button.Margin=new Thickness(0);button.Padding=new Thickness(0);
+        button.VerticalAlignment=VerticalAlignment.Stretch;
         button.Background=Brushes.Transparent;
         // A style setter (not a local Foreground value) lets the template
         // triggers brighten the glyph on hover and press.
@@ -112,7 +125,7 @@ partial class Luma {
         glyph.SetBinding(System.Windows.Shapes.Shape.StrokeProperty,new System.Windows.Data.Binding("Foreground"){Source=button});
         button.Content=glyph;
         System.Windows.Automation.AutomationProperties.SetName(button,IlamaLanguage.T("タブを閉じる"));
-        // A transparent, rectangular root preserves the full 28 DIP hit area.
+        // A transparent, rectangular root preserves the full row-height hit area.
         // Only the inset rounded surface is painted for interaction states.
         var template=new ControlTemplate(typeof(Button));
         var hit=new FrameworkElementFactory(typeof(Grid));
@@ -145,12 +158,14 @@ partial class Luma {
     }
     void BuildTabDeck(){
         LoadSets();
+        if(!TabDesignBaselineRequested)tabDeck.Margin=new Thickness(8,3,8,1);
         chromeHost.Children.Add(tabDeck);
         libraryTab=StripButton(IlamaLanguage.T("⌂  ライブラリ"),()=>ShowSite(false),IlamaLanguage.T("ライブラリを表示　Ctrl+1"));
         plusTab=StripButton("＋",()=>NewMenu(plusTab,null),IlamaLanguage.T("新しいタブ　Ctrl+T"));
         plusTab.FontSize=17;plusTab.Padding=new Thickness(9,2,9,2);
         groupMenu=StripButton(IlamaLanguage.T("グループ ▾"),()=>GroupsMenu(groupMenu),IlamaLanguage.T("グループを作成・整理　Ctrl+Shift+G"));
         tabMenu=StripButton(IlamaLanguage.T("一覧"),()=>AllMenu(),IlamaLanguage.T("タブ検索、閉じたタブの復元、ブラウザ診断"));
+        CompactTabChrome(libraryTab);CompactTabChrome(tabMenu);CompactTabChrome(groupMenu);CompactTabChrome(plusTab);
         tabDeck.Children.Add(libraryTab);
         foreach(var b in new[]{tabMenu,groupMenu,plusTab}){
             DockPanel.SetDock(b,Dock.Right);tabDeck.Children.Add(b);
@@ -221,8 +236,8 @@ partial class Luma {
                 header.Foreground=Ink(GroupColor(group));
                 header.Background=Ink(activePage!=null&&activePage.Group==group?"#333345":"#20212C");
                 header.MouseRightButtonUp+=(s,e)=>{e.Handled=true;EditGroupMenu(header,group);};
-                header.Tag=group;
-                header.Content=new TextBlock{Text=header.Content.ToString(),MaxWidth=159,TextTrimming=TextTrimming.CharacterEllipsis};
+                header.Tag=group;CompactTabChrome(header);
+                header.Content=new TextBlock{Text=header.Content.ToString(),MaxWidth=TabDesignBaselineRequested?159:144,TextTrimming=TextTrimming.CharacterEllipsis};
                 header.ToolTip=IlamaLanguage.T("{0}　・　ドラッグでグループを並べ替え、右クリックで編集",group.Name);
                 WireDrag(header,null,group);
                 strip.Children.Add(header);
@@ -230,11 +245,16 @@ partial class Luma {
             }
             foreach(var page in members){
                 bool on=page==activePage;
+                bool legacy=TabDesignBaselineRequested;
                 var row=new DockPanel();
-                var box=new Border{Tag=page,Background=Ink(on?"#483040":"#21232E"),CornerRadius=new CornerRadius(7),Margin=new Thickness(2,1,2,1),BorderThickness=new Thickness(1,1,1,2),
+                var box=new Border{Tag=page,Background=Ink(on?"#483040":"#21232E"),CornerRadius=new CornerRadius(legacy?7:6),
+                    Margin=legacy?new Thickness(2,1,2,1):new Thickness(1),BorderThickness=new Thickness(1,1,1,2),
                     BorderBrush=Ink(group!=null?GroupColor(group):on?"#FFABC0":"#303342"),Child=row};
                 var b=StripButton("",()=>ActivatePage(page),"");
-                b.Background=Brushes.Transparent;b.Padding=new Thickness(6,4,2,4);b.MinHeight=34;
+                b.Background=Brushes.Transparent;
+                b.Padding=legacy?new Thickness(6,4,2,4):new Thickness(6,2,3,2);
+                b.MinHeight=legacy?34:TabInnerHeight;
+                if(!legacy)b.Margin=new Thickness(0);
                 b.Foreground=Ink(on?"#FFE0EA":"#C2C6D6");
                 var caption=page.Caption=new TextBlock{Width=192-TabLayoutFixedWidth,FontWeight=on?FontWeights.SemiBold:FontWeights.Normal,TextTrimming=TextTrimming.CharacterEllipsis};
                 b.Content=caption;BindCaption(page);

@@ -72,7 +72,7 @@ partial class Luma {
     Button ScrollButton(bool right){
         var b=StripButton("",()=>tabScroll.ScrollToHorizontalOffset(tabScroll.HorizontalOffset+(right?1:-1)*Math.Max(120,tabScroll.ViewportWidth*.72)),right?IlamaLanguage.T("右のタブを表示"):IlamaLanguage.T("左のタブを表示"));
         b.Content=LineIcon(right?"M 1,1 L 7,7 1,13":"M 7,1 L 1,7 7,13",15);
-        b.Width=30;b.Padding=new Thickness(0);
+        CompactTabChrome(b);b.Width=TabDesignBaselineRequested?30:TabScrollWidth;b.Padding=new Thickness(0);
         DockPanel.SetDock(b,right?Dock.Right:Dock.Left);tabDeck.Children.Add(b);
         ShowPart(b,false);return b;
     }
@@ -94,13 +94,13 @@ partial class Luma {
     void FitTabs(){
         if(leftTabs==null)return;
         var tabs=strip.Children.OfType<Border>().ToList();
-        double width=tabScroll.ActualWidth+(leftTabs.Visibility==Visibility.Visible?68:0);
+        double width=tabScroll.ActualWidth+(leftTabs.Visibility==Visibility.Visible?TabLayoutScrollPairWidth:0);
         foreach(var h in strip.Children.OfType<Button>()){
             h.Measure(new Size(double.PositiveInfinity,double.PositiveInfinity));width-=h.DesiredSize.Width;
         }
-        bool overflow=width<tabs.Count*TabMinWidth;
+        bool overflow=width<tabs.Count*TabLayoutMinWidth;
         ShowPart(leftTabs,overflow);ShowPart(rightTabs,overflow);
-        double size=Math.Min(TabMaxWidth,Math.Max(TabMinWidth,Math.Floor(width/Math.Max(1,tabs.Count))));
+        double size=Math.Min(TabLayoutMaxWidth,Math.Max(TabLayoutMinWidth,Math.Floor(width/Math.Max(1,tabs.Count))));
         foreach(var box in tabs)((PageTab)box.Tag).Caption.Width=size-TabLayoutFixedWidth;
         RevealSelected();
     }
