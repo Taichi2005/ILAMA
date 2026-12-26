@@ -39,12 +39,17 @@ partial class Luma {
         public int total=-1,pages,duplicates,unavailable,missingCards;
         public bool finished;
         public string error="";
+        public int httpStatus;
         public readonly HashSet<string> ids=new HashSet<string>();
         public string Summary(){
-            return type+" "+ids.Count+" / "+(total<0?"未確認":total.ToString())+" 件"+
-                (duplicates>0?"（重複 "+duplicates+"）":"")+(unavailable>0?"（ID 不明 "+unavailable+"）":"")+
+            return IlamaLanguage.T("{0} {1} / {2} 件",type,ids.Count,total<0?IlamaLanguage.T("未確認"):total.ToString())+
+                (duplicates>0?IlamaLanguage.T("（重複 {0}）",duplicates):"")+(unavailable>0?IlamaLanguage.T("（ID 不明 {0}）",unavailable):"")+
                 (error!=""?"　"+error:"");
         }
+    }
+    sealed class FavoriteHttpException : Exception {
+        public readonly int StatusCode;
+        public FavoriteHttpException(int statusCode,string message):base(message){StatusCode=statusCode;}
     }
     string expectedPath,commitId;
     int expectedPage;
@@ -66,7 +71,7 @@ partial class Luma {
                 if(response!=target||responseReading==target||target.Task.IsCompleted||closed||cancel)return;
             }
             if(statusCode!=200){
-                target.TrySetException(new InvalidDataException(statusCode==401?"ログイン状態を確認してください":statusCode==403?"閲覧できません（403）。公開範囲や接続を確認してください":statusCode==429?"アクセス集中。時間を置いてください":"公式の応答エラー "+statusCode));return;
+                target.TrySetException(new FavoriteHttpException(statusCode,statusCode==401?IlamaLanguage.T("ログイン状態を確認してください"):statusCode==403?IlamaLanguage.T("閲覧できません（403）。公開範囲や接続を確認してください"):statusCode==429?IlamaLanguage.T("アクセス集中。時間を置いてください"):IlamaLanguage.T("公式の応答エラー {0}",statusCode)));return;
             }
             responseReading=target;
             using(var stream=await args.Response.GetContentAsync())
@@ -75,10 +80,10 @@ partial class Luma {
                 if(target!=response)return;
                 if(result==null||result.page!=expectedPage||!result.count.HasValue||result.count<0||
                    !result.limit.HasValue||result.limit<=0||result.results==null||result.results.Length>result.limit)
-                    throw new InvalidDataException("ページ番号または件数が一致しません");
+                    throw new InvalidDataException(IlamaLanguage.T("ページ番号または件数が一致しません"));
                 target.TrySetResult(result);
             }
-        }catch(Exception ex){target.TrySetException(ex is InvalidDataException?ex:new InvalidDataException("一覧の形式を確認できません"));}
+        }catch(Exception ex){target.TrySetException(ex is InvalidDataException||ex is FavoriteHttpException?ex:new InvalidDataException(IlamaLanguage.T("一覧の形式を確認できません")));}
     }
     async Task<FavoritePage> FetchPage(string route,int page){
         await YieldToVideo();
@@ -103,7 +108,7 @@ partial class Luma {
         try{
             Post(new {kind="like",bulk=true,baseTime=order,rows=entries,receipt=commitId,verify=verify});
             await Task.WhenAny(pending.Task,Task.Delay(15000));
-            if(!pending.Task.IsCompleted||!pending.Task.Result)throw new InvalidDataException("保存結果を確認できません");
+            if(!pending.Task.IsCompleted||!pending.Task.Result)throw new InvalidDataException(IlamaLanguage.T("保存結果を確認できません"));
         }finally{commitId=null;committed=null;}
     }
     async Task ReadFavorites(string type,bool firstOnly,FavoriteReport report,int pages=0){
@@ -112,14 +117,14 @@ partial class Luma {
         long order=DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
         try{
             for(int page=0;!cancel&&!closed;page++){
-                string label=report.type+"　"+(page+1)+(limit>0?" / "+((report.total-1)/limit+1):"")+" ページ";
-                Post(new {sync=true,progress=label+"を確認中　保存確認済み "+report.ids.Count+" 件"});
+                string label=IlamaLanguage.T("{0}　{1} ページ",report.type,(page+1)+(limit>0?" / "+((report.total-1)/limit+1):""));
+                Post(new {sync=true,progress=IlamaLanguage.T("{0}を確認中　保存確認済み {1} 件",label,report.ids.Count)});
                 FavoritePage data=null;
                 for(int attempt=0;attempt<2;attempt++){
                     try{data=await FetchPage(route,page);break;}
                     catch(TimeoutException){
                         if(attempt!=0)throw;
-                        Post(new {sync=true,progress=label+"を再試行中…"});
+                        Post(new {sync=true,progress=IlamaLanguage.T("{0}を再試行中…",label)});
                         feed.Stop();
                     }
                     await Task.Delay(1000);
@@ -127,9 +132,9 @@ partial class Luma {
                 }
                 if(cancel||closed)return;
                 if(page==0){report.total=data.count.Value;limit=data.limit.Value;}
-                if(data.count!=report.total||data.limit!=limit)throw new InvalidDataException("更新中に公式件数が変わりました。再更新してください");
+                if(data.count!=report.total||data.limit!=limit)throw new InvalidDataException(IlamaLanguage.T("更新中に公式件数が変わりました。再更新してください"));
                 int expected=Math.Min(limit,report.total-page*limit);
-                if(data.results.Length!=expected)throw new InvalidDataException("公式のページ件数が一致しません");
+                if(data.results.Length!=expected)throw new InvalidDataException(IlamaLanguage.T("公式のページ件数が一致しません"));
                 var ids=new HashSet<string>();
                 var works=new List<Work>();
                 foreach(var entry in data.results){
@@ -170,29 +175,30 @@ partial class Luma {
                 }
                 if(!cancel&&!closed)await Task.Delay(750);
             }
-        }catch(TimeoutException){report.error="応答待ちが終了しました";}
+        }catch(TimeoutException){report.error=IlamaLanguage.T("応答待ちが終了しました");}
         catch(OperationCanceledException){}
+        catch(FavoriteHttpException ex){report.httpStatus=ex.StatusCode;report.error=ex.Message;}
         catch(InvalidDataException ex){report.error=ex.Message;}
-        catch{report.error="一覧の取得に失敗しました";}
+        catch{report.error=IlamaLanguage.T("一覧の取得に失敗しました");}
     }
     async void SyncFavorites(string scope,bool firstOnly=false,int videoPages=0,int imagePages=0){
-        if(running){Post(new {note="現在の更新をお待ちください"});return;}
+        if(running){Post(new {note=IlamaLanguage.T("現在の更新をお待ちください")});return;}
         running=true;cancel=false;
         var reports=new List<FavoriteReport>();
         try{
             foreach(var type in new[]{"video","image"}){
                 if(cancel||closed)break;
                 if(scope!="both"&&type!=scope)continue;
-                var r=new FavoriteReport{type=type=="video"?"動画":"画像"};
+                var r=new FavoriteReport{type=type=="video"?IlamaLanguage.T("動画"):IlamaLanguage.T("画像")};
                 reports.Add(r);
                 await ReadFavorites(type,firstOnly,r,type=="video"?videoPages:imagePages);
-                if(r.error.Contains("アクセス集中")||r.error.Contains("ログイン")||r.error.Contains("403"))break;
+                if(r.httpStatus==429||r.httpStatus==401||r.httpStatus==403)break;
             }
         }finally{
             running=false;
             if(!closed){
                 bool complete=!cancel&&reports.Count==(scope=="both"?2:1)&&reports.All(r=>r.finished);
-                string title=cancel?"停止":firstOnly?"先頭のみ":complete?"照合完了":(videoPages+imagePages>0&&reports.All(x=>x.error==""))?"指定範囲":"未完了";
+                string title=cancel?IlamaLanguage.T("停止"):firstOnly?IlamaLanguage.T("先頭のみ"):complete?IlamaLanguage.T("照合完了"):(videoPages+imagePages>0&&reports.All(x=>x.error==""))?IlamaLanguage.T("指定範囲"):IlamaLanguage.T("未完了");
                 string summary=title+"　"+String.Join("　",reports.Select(r=>r.Summary()));
                 Post(new {sync=false,progress=summary,destination="like",audit=scope=="both"&&videoPages+imagePages==0,verified=complete});
             }

@@ -12,16 +12,16 @@ partial class Luma {
         b.Padding=new Thickness(11,5,11,5);
     }
     void StyleHistory(Button back,Button forward,Button reload){
-        back.ToolTip="前のページへ　Alt + ←";
-        forward.ToolTip="次のページへ　Alt + →";
+        back.ToolTip=IlamaLanguage.T("前のページへ　Alt + ←");
+        forward.ToolTip=IlamaLanguage.T("次のページへ　Alt + →");
         foreach(var button in new[]{back,forward}){
             button.FontWeight=FontWeights.SemiBold;
             button.IsEnabled=false;
             ToolTipService.SetShowOnDisabled(button,true);
         }
-        reload.ToolTip="再読み込み　F5 / Ctrl + R";
+        reload.ToolTip=IlamaLanguage.T("再読み込み　F5 / Ctrl + R");
         reload.Content=LineIcon("M 15,6 A 7,7 0 1 0 15.5,12 M 15,1.7 L 15,6.2 10.5,6.2",18);
-        System.Windows.Automation.AutomationProperties.SetName(reload,"再読み込み");
+        System.Windows.Automation.AutomationProperties.SetName(reload,IlamaLanguage.T("再読み込み"));
     }
     System.Windows.Shapes.Path LineIcon(string path,double size){
         return new System.Windows.Shapes.Path{Data=Geometry.Parse(path),Stretch=Stretch.Uniform,
@@ -30,10 +30,10 @@ partial class Luma {
     }
     void IwaraMenu(){
         var panel=MenuAt(moreIwara);Heading(panel,"Iwara");
-        Option(panel,"いいねした動画",()=>Navigate(root+"favorites/videos"));
-        Option(panel,"いいねした画像",()=>Navigate(root+"favorites/images"));
-        Option(panel,"候補に追加",()=>Scan(true));
-        if(saveVideo.Visibility==Visibility.Visible)Option(panel,"外部で開く ↗",External);
+        Option(panel,IlamaLanguage.T("いいねした動画"),()=>Navigate(root+"favorites/videos"));
+        Option(panel,IlamaLanguage.T("いいねした画像"),()=>Navigate(root+"favorites/images"));
+        Option(panel,IlamaLanguage.T("候補に追加"),()=>Scan(true));
+        if(saveVideo.Visibility==Visibility.Visible)Option(panel,IlamaLanguage.T("外部で開く ↗"),External);
     }
     void HistoryState(){
         if(activePage==null||activePage.Kind!=OfficialTab)return;
@@ -70,7 +70,7 @@ partial class Luma {
     bool draggingNow;
     readonly System.Windows.Threading.DispatcherTimer dragClock=new System.Windows.Threading.DispatcherTimer{Interval=TimeSpan.FromMilliseconds(60)};
     Button ScrollButton(bool right){
-        var b=StripButton("",()=>tabScroll.ScrollToHorizontalOffset(tabScroll.HorizontalOffset+(right?1:-1)*Math.Max(120,tabScroll.ViewportWidth*.72)),right?"右のタブを表示":"左のタブを表示");
+        var b=StripButton("",()=>tabScroll.ScrollToHorizontalOffset(tabScroll.HorizontalOffset+(right?1:-1)*Math.Max(120,tabScroll.ViewportWidth*.72)),right?IlamaLanguage.T("右のタブを表示"):IlamaLanguage.T("左のタブを表示"));
         b.Content=LineIcon(right?"M 1,1 L 7,7 1,13":"M 7,1 L 1,7 7,13",15);
         b.Width=30;b.Padding=new Thickness(0);
         DockPanel.SetDock(b,right?Dock.Right:Dock.Left);tabDeck.Children.Add(b);

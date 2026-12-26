@@ -33,7 +33,7 @@ partial class Luma {
         desired=active;
         // 12.4 and 12.5 can still own the shared environment with its old default.
         // Keep the current browser flags until the user closes those releases.
-        if(!File.Exists(f)&&OlderDesktopRunning())active=new Settings{size=1536,proxy=""};
+        if(!IlamaLanguage.Isolated&&!File.Exists(f)&&OlderDesktopRunning())active=new Settings{size=1536,proxy=""};
         return BrowserOptions();
     }
     static bool OlderDesktopRunning(){
@@ -53,13 +53,13 @@ partial class Luma {
     }
     void Configure(string raw){
         var opt=json.Deserialize<Settings>(raw);
-        if(!Valid(opt)){Post(new {note="重複なしで最大20件です。1行に1件、方式・ホスト・ポートを確認してください。"});return;}
+        if(!Valid(opt)){Post(new {note=IlamaLanguage.T("重複なしで最大20件です。1行に1件、方式・ホスト・ポートを確認してください。")});return;}
         string path=Path.Combine(folder,"options.json"),staging=path+"."+Guid.NewGuid().ToString("N")+".tmp";
         try{
             File.WriteAllText(staging,json.Serialize(opt));
             if(File.Exists(path))File.Replace(staging,path,null);else File.Move(staging,path);
             desired=opt;
-        }catch{Post(new {note="設定を保存できませんでした。空き容量をご確認ください"});return;}
+        }catch{Post(new {note=IlamaLanguage.T("設定を保存できませんでした。空き容量をご確認ください")});return;}
         finally{try{if(File.Exists(staging))File.Delete(staging);}catch{}}
         Post(new {saved=true});
     }
@@ -158,7 +158,7 @@ partial class Luma {
                 string type=headers.GetHeader("Content-Type").Split(';')[0].Trim().ToLowerInvariant();
                 string cache=headers.Contains("Cache-Control")?headers.GetHeader("Cache-Control").ToLowerInvariant():"";
                 var age=Regex.Match(cache,@"\bmax-age=(\d+)");
-                policy=age.Success?"max-age "+age.Groups[1].Value+" 秒":"有効期間の指定なし";
+                policy=age.Success?IlamaLanguage.T("max-age {0} 秒",age.Groups[1].Value):IlamaLanguage.T("有効期間の指定なし");
                 int seconds,length=0;
                 if(!Regex.IsMatch(type,"^image/(jpeg|png|webp|avif|gif)$")||Regex.IsMatch(cache,"private|no-cache|no-store|must-revalidate")||
                   !age.Success||!Int32.TryParse(age.Groups[1].Value,out seconds)||seconds<60||headers.Contains("Set-Cookie")||
@@ -236,7 +236,7 @@ partial class Luma {
             bool found=result=="true";
             if(!site.IsVisible||url!=site.Source.AbsoluteUri)return;
             if(play)queuedPlay=!found&&!queuedPlay;
-            status.Text=found?(play?"切り替え中…":"先読みを要求しました"):queuedPlay?"準備ができ次第、再生します":"プレイヤーを読み込み中です";
+            status.Text=found?(play?IlamaLanguage.T("切り替え中…"):IlamaLanguage.T("先読みを要求しました")):queuedPlay?IlamaLanguage.T("準備ができ次第、再生します"):IlamaLanguage.T("プレイヤーを読み込み中です");
         }catch{}
     }
     async Task ObserveVideo(string url){
@@ -288,10 +288,10 @@ partial class Luma {
     }
     async void Resume(){
         try{
-            if(site.Source==null||KeyOf(site.Source.AbsoluteUri)!=lastVideo||resumeAt<=0){status.Text="保存した再生位置がありません";return;}
+            if(site.Source==null||KeyOf(site.Source.AbsoluteUri)!=lastVideo||resumeAt<=0){status.Text=IlamaLanguage.T("保存した再生位置がありません");return;}
             if(await CheckPrompt())return;
             string result=await site.ExecuteScriptAsync("(()=>{if("+confirmation+")return false;const v="+primaryVideo+";if(!v||!(v.duration>"+resumeAt+"))return false;v.currentTime="+resumeAt+";v.play().catch(()=>v.dataset.lumaFailed='1');return true})()");
-            if(result!="true")status.Text="プレイヤーの準備ができてからお試しください";
+            if(result!="true")status.Text=IlamaLanguage.T("プレイヤーの準備ができてからお試しください");
         }catch{}
     }
 }

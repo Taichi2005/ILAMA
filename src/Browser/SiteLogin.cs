@@ -33,18 +33,18 @@ partial class Luma {
         if(activePage!=page||closed)return;
         Uri address;
         string host=WebPage(w.Source,out address)?address.Host:new Uri(page.Address).Host;
-        if(!ok){TabHint(host+"　・　ページを開けませんでした。再読み込みをお試しください");return;}
+        if(!ok){TabHint(IlamaLanguage.T("{0}　・　ページを開けませんでした。再読み込みをお試しください",host));return;}
         if(page.Nav.BlockedHint!=""){TabHint(page.Nav.BlockedHint);return;}
         switch(page.Nav.Current){
-            case Place.Account:TabHint(host+"　・　ログイン後は「作品に戻る」");break;
-            case Place.Club:TabHint(host+"　・　ファンクラブ");break;
-            case Place.Browse:TabHint(host+"　・　サイト内を閲覧中");break;
-            default:TabHint(host+"　・　配信元のページ");break;
+            case Place.Account:TabHint(IlamaLanguage.T("{0}　・　ログイン後は「作品に戻る」",host));break;
+            case Place.Club:TabHint(IlamaLanguage.T("{0}　・　ファンクラブ",host));break;
+            case Place.Browse:TabHint(IlamaLanguage.T("{0}　・　サイト内を閲覧中",host));break;
+            default:TabHint(IlamaLanguage.T("{0}　・　配信元のページ",host));break;
         }
     }
     void Refused(PageTab page,Uri to){
-        var label=to==null?"対象外のリンク":to.Host;
-        page.Nav.BlockedHint=(page.Login?"ログイン中の移動":"ページ移動")+"を停止しました　・　移動先 "+label+"　・　「一覧」からブラウザ診断を開けます";
+        var label=to==null?IlamaLanguage.T("対象外のリンク"):to.Host;
+        page.Nav.BlockedHint=page.Login?IlamaLanguage.T("ログイン中の移動を停止しました　・　移動先 {0}　・　「一覧」からブラウザ診断を開けます",label):IlamaLanguage.T("ページ移動を停止しました　・　移動先 {0}　・　「一覧」からブラウザ診断を開けます",label);
         if(activePage==page&&!closed)TabHint(page.Nav.BlockedHint);
     }
     static Uri WebAddress(string value){
@@ -101,7 +101,7 @@ partial class Luma {
             page.Embed=null;
             if(to.Host=="fantia.jp"&&to.AbsolutePath=="/age_confirmation/confirm")nav.Age=true;
             if(visible){
-                ShowPart(frameToggle,false);TabHint(to.Host+"　・　読み込み中…");
+                ShowPart(frameToggle,false);TabHint(IlamaLanguage.T("{0}　・　読み込み中…",to.Host));
             }
         };
         w.NavigationCompleted+=(s,e)=>{

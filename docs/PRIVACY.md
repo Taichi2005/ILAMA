@@ -12,6 +12,7 @@
 | `covers\` | 保存対象になったサムネイル |
 | `positions\` | 再生位置のデータ |
 | `options.json` | 通信、キャッシュなどの設定 |
+| `language.txt` | 16.5 開発候補の表示言語の選択。ログイン・作品・メモの内容は変更しません |
 | `tab-groups.json` | 手動保存したタブグループ。URL に検索条件などが含まれる場合あり |
 | `original-sites.txt` | サイト別の表示設定 |
 | `easylist.txt` | 取得済みのフィルター情報 |

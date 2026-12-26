@@ -57,7 +57,7 @@ partial class Luma {
     }
     RuleSet rules=new RuleSet();
     bool updating,writingRules;
-    string ruleState="内蔵フィルター";
+    string ruleState=IlamaLanguage.T("内蔵フィルター");
     DateTime nextUpdate;
     readonly DispatcherTimer updateClock=new DispatcherTimer{Interval=TimeSpan.FromMinutes(5)};
     string RuleFile {get{return Path.Combine(folder,"easylist.txt");}}
@@ -66,7 +66,7 @@ partial class Luma {
         if(!closed)Post(new {filterState=text,filterBusy=updating});
     }
     string RuleLabel(){
-        return rules.version==0?"内蔵フィルター":"EasyList "+rules.domains.Count.ToString("N0")+" 件 ・ "+File.GetLastWriteTime(RuleFile).ToString("M/d HH:mm");
+        return rules.version==0?IlamaLanguage.T("内蔵フィルター"):IlamaLanguage.T("EasyList {0} 件 ・ {1}",rules.domains.Count.ToString("N0",IlamaLanguage.Culture),File.GetLastWriteTime(RuleFile).ToString(IlamaLanguage.Current=="ja"?"M/d HH:mm":"g",IlamaLanguage.Culture));
     }
     async Task LoadRules(){
         if(active.allowAds||active.noUpdates)return;
@@ -81,7 +81,7 @@ partial class Luma {
                 nextUpdate=File.GetLastWriteTimeUtc(path).AddDays(4);
                 if(nextUpdate>DateTime.UtcNow.AddDays(4))nextUpdate=DateTime.MinValue;
             }
-        }catch{ruleState="保存データを再確認します";}
+        }catch{ruleState=IlamaLanguage.T("保存データを再確認します");}
     }
     async void ScheduleRules(){
         if(active.allowAds||active.noUpdates)return;
@@ -94,7 +94,7 @@ partial class Luma {
         if(closed||updating||active.allowAds||active.noUpdates)return;
         if(!manual&&(DateTime.UtcNow<nextUpdate||site.IsVisible||saving||pendingSave))return;
         updating=true;
-        RuleStatus("更新を確認中…");
+        RuleStatus(IlamaLanguage.T("更新を確認中…"));
         Post(new {fetchRules=true});
     }
     async void ReceiveRules(string data){
@@ -109,7 +109,7 @@ partial class Luma {
             ruleState=RuleLabel();
         }catch{
             nextUpdate=DateTime.UtcNow.AddHours(1);
-            ruleState="更新できませんでした。"+(rules.version==0?"内蔵版":"前回のリスト")+"を使用中";
+            ruleState=rules.version==0?IlamaLanguage.T("更新できませんでした。内蔵版を使用中"):IlamaLanguage.T("更新できませんでした。前回のリストを使用中");
         }finally{
             updating=writingRules=false;RuleStatus(ruleState);
         }

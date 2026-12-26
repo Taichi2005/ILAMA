@@ -52,7 +52,7 @@ partial class Luma{
     readonly StackPanel transport=new StackPanel{Margin=new Thickness(10,3,10,7)};
     readonly TextBlock readout=new TextBlock{Foreground=Ink("#95E5D5"),VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(8,0,0,0),TextTrimming=TextTrimming.CharacterEllipsis};
     readonly Slider timeline=new Slider{IsMoveToPointEnabled=true,Margin=new Thickness(4,0,4,4)};
-    readonly Slider volume=new Slider{IsMoveToPointEnabled=true,Width=76,Maximum=1,VerticalAlignment=VerticalAlignment.Center,ToolTip="音量"};
+    readonly Slider volume=new Slider{IsMoveToPointEnabled=true,Width=76,Maximum=1,VerticalAlignment=VerticalAlignment.Center,ToolTip=IlamaLanguage.T("音量")};
     Button enhance,playScreen;
     readonly Button[] modes=new Button[3];
     int level=1,session;
@@ -85,7 +85,7 @@ partial class Luma{
     }
     void InstallCinema(DockPanel frame){
         PreviewMouseMove+=(o,a)=>{if(floating){mouseAt=DateTime.UtcNow;ShowPart(transport,true);}};
-        timeline.ToolTip="再生位置  ・  ← → で5秒移動";
+        timeline.ToolTip=IlamaLanguage.T("再生位置  ・  ← → で5秒移動");
 
         rootView.Children.Add(clickArea);
         ShowPart(clickArea,false);
@@ -100,16 +100,16 @@ partial class Luma{
         transport.Children.Add(timeline);
         var row=new WrapPanel();transport.Children.Add(row);
         playScreen=Small(row,"▶",()=>ControlScreen("v.paused?v.play().catch(()=>{}):v.pause()"));playScreen.Width=42;
-        Small(row,"−10 秒",()=>ControlScreen("v.currentTime=Math.max(0,v.currentTime-10)"));
-        Small(row,"＋10 秒",()=>ControlScreen("v.currentTime=Math.min(v.duration,v.currentTime+10)"));
-        Small(row,"音量",()=>ControlScreen("v.muted=!v.muted")).ToolTip="ミュート切替";row.Children.Add(volume);
+        Small(row,IlamaLanguage.T("−10 秒"),()=>ControlScreen("v.currentTime=Math.max(0,v.currentTime-10)"));
+        Small(row,IlamaLanguage.T("＋10 秒"),()=>ControlScreen("v.currentTime=Math.min(v.duration,v.currentTime+10)"));
+        Small(row,IlamaLanguage.T("音量"),()=>ControlScreen("v.muted=!v.muted")).ToolTip=IlamaLanguage.T("ミュート切替");row.Children.Add(volume);
         for(int i=0;i<3;i++){
             int n=i;
-            modes[i]=Small(row,new[]{"標準","自然","くっきり"}[i],()=>Mode(n));
+            modes[i]=Small(row,new[]{IlamaLanguage.T("標準"),IlamaLanguage.T("自然"),IlamaLanguage.T("くっきり")}[i],()=>Mode(n));
         }
-        modes[0].ToolTip="通常の拡大と比較";modes[1].ToolTip="なめらかな補間と弱めの輪郭補正";modes[2].ToolTip="線画や低画質の映像向け";
-        Small(row,"全画面",()=>FullScreen(!fullScreen)).ToolTip="F11 で切替 ・ Esc で解除";
-        Small(row,"× 戻る",EndCinema,true);row.Children.Add(readout);
+        modes[0].ToolTip=IlamaLanguage.T("通常の拡大と比較");modes[1].ToolTip=IlamaLanguage.T("なめらかな補間と弱めの輪郭補正");modes[2].ToolTip=IlamaLanguage.T("線画や低画質の映像向け");
+        Small(row,IlamaLanguage.T("全画面"),()=>FullScreen(!fullScreen)).ToolTip=IlamaLanguage.T("F11 で切替 ・ Esc で解除");
+        Small(row,IlamaLanguage.T("× 戻る"),EndCinema,true);row.Children.Add(readout);
         timeline.ValueChanged+=(o,a)=>{if(!adjusting)ControlScreen("v.currentTime="+Number(a.NewValue));};
         volume.ValueChanged+=(o,a)=>{if(!adjusting)ControlScreen("v.muted=false;v.volume="+Number(a.NewValue));};
         sample.Tick+=(o,a)=>SampleFrame();
@@ -144,14 +144,14 @@ partial class Luma{
             if(scaleEffect==null&&RenderCapability.IsPixelShaderVersionSupported(3,0))
                 scaleEffect=new Upscaler(Path.Combine(assets,"scale.ps"));
             theaterScript=File.ReadAllText(Path.Combine(assets,"theater.js"));
-            if(fullScreen){status.Text="全画面を解除してから高画質を選んでください";return;}
+            if(fullScreen){status.Text=IlamaLanguage.T("全画面を解除してから高画質を選んでください");return;}
             CloseLinks();session++;screen=localFile?home:site;
             ShowPart(tabDeck,false);ShowPart(bar,false);ShowPart(transport,true);ShowPart(clickArea,true);
             modes[1].IsEnabled=modes[2].IsEnabled=scaleEffect!=null;
             firstFrame=true;
             Mode(scaleEffect==null?0:desired.sharp?2:1);
             sample.Start();
-        }catch{EndCinema();MessageBox.Show(this,"高画質表示を初期化できませんでした。");}
+        }catch{EndCinema();MessageBox.Show(this,IlamaLanguage.T("高画質表示を初期化できませんでした。"));}
     }
     void EndCinema(){
         if(screen==null)return;
@@ -172,8 +172,8 @@ partial class Luma{
             if(f==null||f.width<1||f.height<1||f.dw<1||f.dh<1){
                 bool localFile=screen==home;
                 EndCinema();
-                if(localFile)Post(new{note="映像が表示されてからお試しください"});
-                else status.Text="全画面を解除し、映像の準備ができたらお試しください";
+                if(localFile)Post(new{note=IlamaLanguage.T("映像が表示されてからお試しください")});
+                else status.Text=IlamaLanguage.T("全画面を解除し、映像の準備ができたらお試しください");
                 return;
             }
             if(firstFrame){
@@ -193,9 +193,9 @@ partial class Luma{
             if(!timeline.IsMouseCaptureWithin)timeline.Value=f.pos;
             if(!volume.IsMouseCaptureWithin)volume.Value=f.volume;
             playScreen.Content=f.playing?"Ⅱ":"▶";
-            readout.Text=Clock((int)f.pos)+" / "+Clock((int)f.duration)+"   •   "+f.vh+"p → "+f.dh+"p"+(scaleEffect==null?"  標準のみ":"");
-            readout.ToolTip=f.vw+" × "+f.vh+" → "+f.dw+" × "+f.dh+"　欠落 "+f.drops+" / "+f.frames;
-        }catch{if(id==session){EndCinema();status.Text="高画質表示を終了しました";}}
+            readout.Text=Clock((int)f.pos)+" / "+Clock((int)f.duration)+"   •   "+f.vh+"p → "+f.dh+"p"+(scaleEffect==null?IlamaLanguage.T("  標準のみ"):"");
+            readout.ToolTip=IlamaLanguage.T("{0} × {1} → {2} × {3}　欠落 {4} / {5}",f.vw,f.vh,f.dw,f.dh,f.drops,f.frames);
+        }catch{if(id==session){EndCinema();status.Text=IlamaLanguage.T("高画質表示を終了しました");}}
         finally{adjusting=false;polling=false;}
     }
 }

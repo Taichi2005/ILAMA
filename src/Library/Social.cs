@@ -28,7 +28,7 @@ partial class Luma {
         if(i<0)return;
         queue.index=i;
         prevList.IsEnabled=i>0;nextList.IsEnabled=i+1<queue.keys.Length;
-        nextList.Content=(i+1)+" / "+queue.keys.Length+"　次へ ▶";
+        nextList.Content=IlamaLanguage.T("{0} / {1}　次へ ▶",i+1,queue.keys.Length);
     }
     void StepQueue(int offset){
         if(queue==null)return;
@@ -79,7 +79,7 @@ partial class Luma {
         if(!new[]{"trending","popularity","date","views","likes"}.Contains(q.sort)||
             !Regex.IsMatch(q.date??"",@"\A(?:20[0-9]{2}(?:-(?:[1-9]|1[012]))?)?\z")||
             (q.tags??"").Length>900||(q.tags??"").Split(',').Any(t=>t.Length>80||t.Any(Char.IsControl)))
-            throw new InvalidDataException("並び順・年月・タグを確認してください");
+            throw new InvalidDataException(IlamaLanguage.T("並び順・年月・タグを確認してください"));
         return "videos?sort="+q.sort+(String.IsNullOrEmpty(q.date)?"":"&date="+q.date)+
             (String.IsNullOrEmpty(q.tags)?"":"&tags="+Uri.EscapeDataString(q.tags));
     }
@@ -111,7 +111,7 @@ partial class Luma {
                 await Task.Delay(2500);
                 if(socialReply!=target||socialReplyReading==target||target.Task.IsCompleted||closed||cancel)return;
             }
-            if(code!=200)throw new InvalidDataException(code==429?"アクセスが集中しています。時間を置いてください":code==401?"公式サイトのログイン状態をご確認ください":code==403?"閲覧できません（403）。公開範囲や接続を確認してください":"一覧を取得できませんでした（"+code+"）");
+            if(code!=200)throw new InvalidDataException(code==429?IlamaLanguage.T("アクセスが集中しています。時間を置いてください"):code==401?IlamaLanguage.T("公式サイトのログイン状態をご確認ください"):code==403?IlamaLanguage.T("閲覧できません（403）。公開範囲や接続を確認してください"):IlamaLanguage.T("一覧を取得できませんでした（{0}）",code));
             socialReplyReading=target;
             using(var stream=await e.Response.GetContentAsync())
             using(var reader=new StreamReader(stream)){
@@ -119,12 +119,12 @@ partial class Luma {
                 if(target!=socialReply)return;
                 if(result==null||result.results==null||!result.count.HasValue||result.count<0||result.page!=socialPage||
                     !result.limit.HasValue||result.limit<=0||result.results.Length>result.limit)
-                    throw new InvalidDataException("公式の件数とページ番号を確認できません");
+                    throw new InvalidDataException(IlamaLanguage.T("公式の件数とページ番号を確認できません"));
                 target.TrySetResult(result);
             }
         }catch(System.Runtime.InteropServices.COMException){
             // The SPA cancels its first request during filter changes. Wait for the matching retry.
-        }catch(Exception ex){target.TrySetException(ex is InvalidDataException?ex:new InvalidDataException("公式の一覧を読み取れませんでした"));}
+        }catch(Exception ex){target.TrySetException(ex is InvalidDataException?ex:new InvalidDataException(IlamaLanguage.T("公式の一覧を読み取れませんでした")));}
     }
     static string[] TagIds(object values){
         var list=values as System.Collections.IEnumerable;
@@ -158,7 +158,7 @@ partial class Luma {
             string handle=json.Deserialize<string>(await feed.ExecuteScriptAsync(@"(()=>{if(!location.pathname.startsWith('/subscriptions'))return '';return document.querySelector('.userDropdownContent a[href$=""/playlists""]')?.pathname.split('/')[2]||''})()"));
             if(GoodHandle(handle))return handle;
         }
-        throw new InvalidDataException("プロフィールを取得できません。接続と公式サイトの表示を確認してください");
+        throw new InvalidDataException(IlamaLanguage.T("プロフィールを取得できません。接続と公式サイトの表示を確認してください"));
     }
     async Task<bool> ClickPage(int page){
         return await feed.ExecuteScriptAsync(@"(()=>{let n=[...document.querySelectorAll('.pagination__item')].find(x=>x.innerText.trim()==='"+(page+1)+@"'&&!x.classList.contains('pagination__item--disabled'));if(!n)return false;n.click();return true})()")=="true";
@@ -180,7 +180,7 @@ partial class Luma {
                 await Task.Delay(240);
                 if(i==18&&page>0&&q.kind!="chart"&&!signal.Task.IsCompleted)await ClickPage(page);
             }
-            if(!signal.Task.IsCompleted)throw new InvalidDataException("一覧の応答がタイムアウトしました。時間を置いて再試行してください");
+            if(!signal.Task.IsCompleted)throw new InvalidDataException(IlamaLanguage.T("一覧の応答がタイムアウトしました。時間を置いて再試行してください"));
             var reply=await signal.Task;previousRoute=route;previousPage=page;return reply;
         }finally{socialReply=null;socialReplyReading=null;}
     }
@@ -208,14 +208,14 @@ partial class Luma {
         }
     }
     async void SyncSocial(string raw){
-        if(running){Post(new {social="error",message="更新が終わってからもう一度お試しください"});return;}
+        if(running){Post(new {social="error",message=IlamaLanguage.T("更新が終わってからもう一度お試しください")});return;}
         running=true;cancel=false;
         try{
             var q=json.Deserialize<SocialQuery>(raw);
             if(q==null||!new[]{"following","playlists","videos","images","posts","playlist","chart"}.Contains(q.kind)||
-               q.pages<0||q.pages>1000||q.page<0||q.page>100000||!String.IsNullOrEmpty(q.author)&&!GoodHandle(q.author)||q.kind=="playlist"&&!GoodId(q.list))throw new InvalidDataException("一覧を選択してください");
+               q.pages<0||q.pages>1000||q.page<0||q.page>100000||!String.IsNullOrEmpty(q.author)&&!GoodHandle(q.author)||q.kind=="playlist"&&!GoodId(q.list))throw new InvalidDataException(IlamaLanguage.T("一覧を選択してください"));
             bool full=q.kind=="following"||q.kind=="playlists"||q.kind=="playlist";
-            Post(new {social="progress",message=full?"プロフィールと一覧を確認中…":"新着を読み込み中…"});
+            Post(new {social="progress",message=full?IlamaLanguage.T("プロフィールと一覧を確認中…"):IlamaLanguage.T("新着を読み込み中…")});
             string route;
             bool chart=q.kind=="chart";
             if(chart)route=ChartRoute(q);
@@ -233,14 +233,14 @@ partial class Luma {
                 var data=await SocialFetch(q,route,n,n>q.page&&!chart);
                 if(count<0){count=data.count.Value;limit=data.limit.Value;}
                 if(limit!=data.limit||full&&(count!=data.count||data.results.Length!=Math.Min(limit,Math.Max(0,count-n*limit))))
-                    throw new InvalidDataException("一覧の件数が変わりました。再更新してください");
+                    throw new InvalidDataException(IlamaLanguage.T("一覧の件数が変わりました。再更新してください"));
                 var items=data.results.Select((r,i)=>{
                     var item=Describe(r,chart?"videos":q.kind);
                     if(item!=null&&chart)item.rank=n*limit+i+1;
                     return item;
                 }).Where(x=>x!=null&&ids.Add(x.id)).ToList();
                 if(items.Count!=data.results.Length&&(!chart||items.Count==0))
-                    throw new InvalidDataException("ページに重複または不明な項目があります。再度更新してください");
+                    throw new InvalidDataException(IlamaLanguage.T("ページに重複または不明な項目があります。再度更新してください"));
                 await AddPictures(items,q.kind);
                 // Transfer bounded blocks so long ranges do not exceed WebView message limits.
                 if(all.Count+items.Count>512){
@@ -250,18 +250,18 @@ partial class Luma {
                 all.AddRange(items);
                 if(cancel||closed)throw new OperationCanceledException();
                 bool more=(long)(n+1)*limit<data.count.Value;
-                if(more&&data.results.Length!=limit)throw new InvalidDataException("ページに欠落があります。再更新してください");
+                if(more&&data.results.Length!=limit)throw new InvalidDataException(IlamaLanguage.T("ページに欠落があります。再更新してください"));
                 if(!more||span>0&&n-q.page+1>=span){
-                    if(full&&q.page==0&&!more&&count!=ids.Count)throw new InvalidDataException("公式 "+count+" 件のうち "+ids.Count+" 件を確認。前回の一覧を保持しました");
+                    if(full&&q.page==0&&!more&&count!=ids.Count)throw new InvalidDataException(IlamaLanguage.T("公式 {0} 件のうち {1} 件を確認。前回の一覧を保持しました",count,ids.Count));
                     Post(new {social="data",query=q,items=all,more=more,endPage=n,pageSize=limit,total=full?count:-1,official=root+route});
                     return;
                 }
                 if(chart&&n==0)Post(new {social="preview",query=q,items=items,pageSize=limit});
-                Post(new {social="progress",message=ids.Count+" 件取得　"+(n+2)+" ページ目を読み込み中…"});
+                Post(new {social="progress",message=IlamaLanguage.T("{0} 件取得　{1} ページ目を読み込み中…",ids.Count,n+2)});
                 await Task.Delay(600);
             }
         }catch(Exception ex){
-            if(!closed)Post(new {social="error",message=cancel?"更新を停止しました":ex is InvalidDataException?ex.Message:"更新できませんでした。再試行してください"});
+            if(!closed)Post(new {social="error",message=cancel?IlamaLanguage.T("更新を停止しました"):ex is InvalidDataException?ex.Message:IlamaLanguage.T("更新できませんでした。再試行してください")});
         }finally{running=false;}
     }
 }

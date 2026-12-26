@@ -127,38 +127,38 @@ partial class Luma {
             if(!HostedPage()||ticket!=tabTicket||hostedPlayer!=f)return;
             var state=await f.ExecuteScriptAsync("(()=>{if(!("+hostedOrigin+"))return 0;const v=document.querySelector('video');return !v||v.paused?0:v.readyState<2?1:v.muted?2:3})()");
             if(ticket==tabTicket&&hostedPlayer==f)
-                TabHint(action=="\"pause\""?"一時停止":state=="3"?"動画を再生中":state=="2"?"消音で再生中　動画内の音量ボタンで音を出せます":state=="1"?"動画を読み込み中":"動画内の ▶ を押して再生してください");
-        }catch{if(ticket==tabTicket&&hostedPlayer==f)TabHint("動画内の ▶ を押して再生してください");}
+                TabHint(action=="\"pause\""?IlamaLanguage.T("一時停止"):state=="3"?IlamaLanguage.T("動画を再生中"):state=="2"?IlamaLanguage.T("消音で再生中　動画内の音量ボタンで音を出せます"):state=="1"?IlamaLanguage.T("動画を読み込み中"):IlamaLanguage.T("動画内の ▶ を押して再生してください"));
+        }catch{if(ticket==tabTicket&&hostedPlayer==f)TabHint(IlamaLanguage.T("動画内の ▶ を押して再生してください"));}
     }
     void BuildDirectoryBar(){
         DockPanel.SetDock(tabBar,Dock.Top);
         frame.Children.Add(tabBar);ShowPart(tabBar,false);
         tabBar.Children.Add(tabActions);
-        readerDark=TabButton("ダーク",()=>TogglePageTheme(false));
-        frameToggle=TabButton("▶ / Ⅱ 動画",ControlHosted,true);frameToggle.ToolTip="埋め込み動画を再生・一時停止";ShowPart(frameToggle,false);
-        tabOutside=TabButton("既定ブラウザ ↗",()=>OpenCatalogLink(inClub&&PlansUrl!=""?PlansUrl:watchUrl));ShowPart(tabOutside,false);
+        readerDark=TabButton(IlamaLanguage.T("ダーク"),()=>TogglePageTheme(false));
+        frameToggle=TabButton(IlamaLanguage.T("▶ / Ⅱ 動画"),ControlHosted,true);frameToggle.ToolTip=IlamaLanguage.T("埋め込み動画を再生・一時停止");ShowPart(frameToggle,false);
+        tabOutside=TabButton(IlamaLanguage.T("既定ブラウザ ↗"),()=>OpenCatalogLink(inClub&&PlansUrl!=""?PlansUrl:watchUrl));ShowPart(tabOutside,false);
         tabBar.Children.Add(tabInfo);
         tabInfo.Margin=new Thickness(5,4,5,1);
-        tabBack=TabButton("← 戻る",()=>GoHistory(false));
-        tabForward=TabButton("進む →",()=>GoHistory(true));
-        tabHome=TabButton("ホーム",()=>{if(tabIndex>=0&&tabIndex<4)OpenTab(tabIndex,TabRoot(tabIndex));});
-        tabShortcut=TabButton("タグ",()=>{
+        tabBack=TabButton(IlamaLanguage.T("← 戻る"),()=>GoHistory(false));
+        tabForward=TabButton(IlamaLanguage.T("進む →"),()=>GoHistory(true));
+        tabHome=TabButton(IlamaLanguage.T("ホーム"),()=>{if(tabIndex>=0&&tabIndex<4)OpenTab(tabIndex,TabRoot(tabIndex));});
+        tabShortcut=TabButton(IlamaLanguage.T("タグ"),()=>{
             if(tabIndex==2||tabIndex==1)OpenTab(tabIndex,TabRoot(tabIndex)+"tags");
             else if(tabIndex==3)OpenTab(3,TabRoot(3)+"detailed-search/");
         });
-        var reload=TabButton("再読込",()=>{
+        var reload=TabButton(IlamaLanguage.T("再読込"),()=>{
             if(tabIndex==4&&(InSubpage||servicePage)){readers[4].CoreWebView2.Reload();return;}
             if(tabIndex>=0)OpenTab(tabIndex,null,true);
         });
-        tabCancel=TabButton("中止",()=>{AbortJump();TabHint("移動を中止しました");});
-        tabRetry=TabButton("再試行",()=>{
+        tabCancel=TabButton(IlamaLanguage.T("中止"),()=>{AbortJump();TabHint(IlamaLanguage.T("移動を中止しました"));});
+        tabRetry=TabButton(IlamaLanguage.T("再試行"),()=>{
             if(jumpUrl!="")ResolveTile(jumpUrl);
             else if(tabIndex==3&&CurrentArticle()!="")ResolveTile(CurrentArticle());
         });
-        plansButton=TabButton("プラン一覧",OpenPlans);ShowPart(plansButton,false);
-        workButton=TabButton("作品に戻る",ReturnToWork);ShowPart(workButton,false);
-        rankButton=TabButton("ランキング",()=>OpenTab(3,TabRoot(3)+"ranking/"));ShowPart(rankButton,false);
-        tabOriginal=TabButton("掲載記事を表示",OpenArticle);
+        plansButton=TabButton(IlamaLanguage.T("プラン一覧"),OpenPlans);ShowPart(plansButton,false);
+        workButton=TabButton(IlamaLanguage.T("作品に戻る"),ReturnToWork);ShowPart(workButton,false);
+        rankButton=TabButton(IlamaLanguage.T("ランキング"),()=>OpenTab(3,TabRoot(3)+"ranking/"));ShowPart(rankButton,false);
+        tabOriginal=TabButton(IlamaLanguage.T("掲載記事を表示"),OpenArticle);
         StyleHistory(tabBack,tabForward,reload);
         tabActions.Children.Clear();
         foreach(var b in new[]{tabBack,tabForward,reload,tabHome,tabShortcut,rankButton,tabCancel,tabRetry,workButton,plansButton,tabOriginal,frameToggle,readerDark,tabOutside}){
@@ -201,16 +201,16 @@ partial class Luma {
         articlePass=url;
         activePage.Nav.RecoverArticle=recover&&tabIndex==3?url:"";
         try{
-            TabHint("掲載記事を開いています…");
+            TabHint(IlamaLanguage.T("掲載記事を開いています…"));
             readers[tabIndex].CoreWebView2.Navigate(url);
         }catch{
             articlePass="";activePage.Nav.RecoverArticle="";jumpUrl=url;
-            TabHint("記事を開けませんでした。再試行できます");
+            TabHint(IlamaLanguage.T("記事を開けませんでした。再試行できます"));
         }
     }
     string ReadyHint(int i,string address){
-        return ArticleUrl(i,address)&&(i!=3||DetailPath(i,new Uri(address))||openedSlugs.Contains(address))?"掲載記事を表示中　・　記事内で作品を選べます":
-            tabHosts[i]+"　・　作品をクリックすると再生先へ移動します";
+        return ArticleUrl(i,address)&&(i!=3||DetailPath(i,new Uri(address))||openedSlugs.Contains(address))?IlamaLanguage.T("掲載記事を表示中　・　記事内で作品を選べます"):
+            IlamaLanguage.T("{0}　・　作品をクリックすると再生先へ移動します",tabHosts[i]);
     }
 
     bool TabCommand(string cmd){
@@ -236,13 +236,13 @@ partial class Luma {
         ShowPart(workButton,external&&servicePage);
         ShowPart(rankButton,tabIndex==3);
         ShowPart(plansButton,OnFantiaPost()||external&&clubId!=""&&signingIn);
-        tabBack.Content=external&&InSubpage?"← 作品に戻る":"← 戻る";
+        tabBack.Content=external&&InSubpage?IlamaLanguage.T("← 作品に戻る"):IlamaLanguage.T("← 戻る");
         ShowPart(tabOutside,external);ShowPart(tabHome,!external);ShowPart(tabForward,true);
         ShowPart(tabShortcut,tabIndex>0&&tabIndex<4);
-        tabShortcut.Content=tabIndex==3?"詳細検索":"タグ一覧";
+        tabShortcut.Content=tabIndex==3?IlamaLanguage.T("詳細検索"):IlamaLanguage.T("タグ一覧");
         ShowPart(tabCancel,resolving);
         bool onArticle=jumpUrl==""&&CurrentArticle()!="";
-        tabRetry.Content=onArticle?"配信元を開く":"再試行";
+        tabRetry.Content=onArticle?IlamaLanguage.T("配信元を開く"):IlamaLanguage.T("再試行");
         ShowPart(tabRetry,!resolving&&(jumpUrl!=""||onArticle));
         ShowPart(tabOriginal,jumpUrl!=""||external&&ArticleUrl(returnIndex,sourceArticle));
         var v=tabIndex<0?null:readers[tabIndex];
@@ -320,14 +320,14 @@ partial class Luma {
         return true;
     }
     async void RetryList(int i,CoreWebView2 w,string target,int visit,int ticket,int code){
-        TabHint(tabNames[i]+"　・　サーバー応答エラー "+code+"　6秒後に一度だけ再試行します");
+        TabHint(IlamaLanguage.T("{0}　・　サーバー応答エラー {1}　6秒後に一度だけ再試行します",tabNames[i],code));
         await Task.Delay(6000);
         if(closed||tabIndex!=i||ticket!=tabTicket||activePage==null||visit!=activePage.Nav.Visit||resolving||jumpUrl!="")return;
         try{
             if(w.Source!=target)return;
             activePage.Nav.Retry=target;
             w.Navigate(target);
-        }catch{activePage.Nav.Retry="";TabHint("再読込してください");}
+        }catch{activePage.Nav.Retry="";TabHint(IlamaLanguage.T("再読込してください"));}
     }
     async Task CreateReader(PageTab page){
         int i=page.Kind;var v=page.View;var nav=page.Nav;
@@ -375,7 +375,7 @@ partial class Luma {
                 if(nav.RecoverArticle!=e.Uri||history)nav.RecoverArticle="";
                 nav.Visit++;nav.Number=e.NavigationId;
                 requested=e.Uri;attempted=nav.Retry==requested;nav.Retry="";
-                if(visible){AbortJump();TabHint(tabHosts[i]+"　・　読み込み中…");}
+                if(visible){AbortJump();TabHint(IlamaLanguage.T("{0}　・　読み込み中…",tabHosts[i]));}
             };
             w.NavigationCompleted+=(s,e)=>{
                 if(closed||e.NavigationId!=nav.Number||e.WebErrorStatus==CoreWebView2WebErrorStatus.OperationCanceled)return;
@@ -386,7 +386,7 @@ partial class Luma {
                     requested==w.Source&&requested==TabRoot(i)){
                     RetryList(i,w,requested,nav.Visit,tabTicket,e.HttpStatusCode);return;
                 }
-                TabHint(ok?ReadyHint(i,w.Source):tabHosts[i]+"　・　読み込みに失敗しました "+(e.HttpStatusCode>0?"  HTTP "+e.HttpStatusCode:"")+"　再読込してください");
+                TabHint(ok?ReadyHint(i,w.Source):IlamaLanguage.T("{0}　・　読み込みに失敗しました {1}　再読込してください",tabHosts[i],e.HttpStatusCode>0?"  HTTP "+e.HttpStatusCode:""));
             };
         }
         w.HistoryChanged+=(s,e)=>{if(CurrentReader(i,v))TabHint(tabInfo.Text);};
@@ -414,34 +414,34 @@ partial class Luma {
                selection!=jumpId||resolving||address!=w.Source)return;
             var links=json.Deserialize<string[]>(jsonLinks);
             if(links==null||links.Length==0||links.Length>32||links.Any(x=>x==null||x.Length>1800))return;
-            NoteRoute(page,"掲載記事のボタンを再確認");
+            NoteRoute(page,IlamaLanguage.T("掲載記事のボタンを再確認"));
             ResolveTile(address,links);
-        }catch(Exception){if(!closed&&pages.Contains(page))NoteRoute(page,"掲載記事のボタンを確認できませんでした");}
+        }catch(Exception){if(!closed&&pages.Contains(page))NoteRoute(page,IlamaLanguage.T("掲載記事のボタンを確認できませんでした"));}
     }
     void ResolveTile(string url,string[] buttons=null){
         if(!ArticleUrl(tabIndex,url)||!KnownPage(url))return;
         activePage.Nav.RecoverArticle="";
         AbortJump();jumpUrl=url;resolving=true;
-        TabHint("再生先を確認しています…");
+        TabHint(IlamaLanguage.T("再生先を確認しています…"));
         WaitForArticle(jumpId);
         Post(new {tabLookup=jumpId,index=tabIndex,path=new Uri(url).AbsolutePath,buttons=buttons});
     }
     async void WaitForArticle(int id){
         await Task.Delay(5500);
         if(closed||id!=jumpId||!resolving)return;
-        TabHint("配信元の応答を待っています…");
+        TabHint(IlamaLanguage.T("配信元の応答を待っています…"));
         await Task.Delay(65000);
         if(closed||id!=jumpId||!resolving)return;
         if(ArticleUrl(tabIndex,jumpUrl)){LoadArticle(true);return;}
         string pending=jumpUrl;AbortJump();jumpUrl=pending;
-        TabHint("時間内に応答がありません。再試行できます");
+        TabHint(IlamaLanguage.T("時間内に応答がありません。再試行できます"));
     }
     void ReadDirect(int id,int code,string body,string canonical=null){
         if(id!=jumpId||!resolving)return;
         if(code!=200||String.IsNullOrEmpty(body)){
             resolving=false;
             if(code!=429&&ArticleUrl(tabIndex,jumpUrl)){LoadArticle(true);return;}
-            TabHint(code==429?"アクセス集中　時間を置いて再試行してください":"掲載記事を取得できませんでした"+(code>0?"  HTTP "+code:""));
+            TabHint(code==429?IlamaLanguage.T("アクセス集中　時間を置いて再試行してください"):IlamaLanguage.T("掲載記事を取得できませんでした{0}",code>0?"  HTTP "+code:""));
             return;
         }
         Post(new {tabLookup=id,index=tabIndex,path=new Uri(jumpUrl).AbsolutePath,canonical=canonical,html=body});
@@ -455,7 +455,7 @@ partial class Luma {
         bool iwara=r.url!=null&&Regex.IsMatch(r.url,@"\Ahttps://www\.iwara\.tv/video/[A-Za-z0-9_-]{3,100}\z");
         if(r.count!=1||!iwara&&!OutsideVideo(r.url)){
             if(ArticleUrl(tabIndex,jumpUrl)){LoadArticle(r.count==0);return;}
-            TabHint(r.count>1?"配信先が複数あります。掲載記事で選択してください":"再生先を特定できません。掲載記事を確認してください");return;
+            TabHint(r.count>1?IlamaLanguage.T("配信先が複数あります。掲載記事で選択してください"):IlamaLanguage.T("再生先を特定できません。掲載記事を確認してください"));return;
         }
         int origin=tabIndex;
         if(iwara){
@@ -463,7 +463,7 @@ partial class Luma {
             Navigate(r.url);
             sourceArticle=article;sourceVideo=KeyOf(r.url);
             ShowPart(playerArticle,ArticleUrl(origin,article));
-            returnIndex=origin;tabReturn.Content="掲載元へ";tabReturn.ToolTip=tabNames[origin];ShowPart(tabReturn,true);
+            returnIndex=origin;tabReturn.Content=IlamaLanguage.T("掲載元へ");tabReturn.ToolTip=tabNames[origin];ShowPart(tabReturn,true);
             Post(new {catalogOpened=r.url});
         }else OpenTab(4,r.url);
     }

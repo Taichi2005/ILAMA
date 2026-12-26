@@ -21,7 +21,7 @@ $('localPlayerFile').onchange=()=>{
   $('movie').play().catch(()=>{})
   $('localPlayerFile').value=''
 }
-$('movie').onerror=()=>{if(localUrl)$('movieText').textContent='このコーデックを再生できません。別の形式を選んでください。'}
+$('movie').onerror=()=>{if(localUrl)$('movieText').textContent=globalThis.t("このコーデックを再生できません。別の形式を選んでください。")}
 $('exports').onclick=openExport
 $('chooseFile').onclick=()=>send('pick')
 $('openFolder').onclick=()=>send('openFolder')
@@ -33,9 +33,9 @@ function showQuality(d){
   qualityBusy=!!d.loadingQuality
   $('qualities').replaceChildren()
   $('saveTitle').textContent=d.videoTitle||''
-  $('qualityInfo').textContent=d.qualityError||(qualityBusy?'保存できる画質を確認中…':'元画質は配信元のオリジナルです。区間・音声でも選択した画質の全編を一時取得します。')
+  $('qualityInfo').textContent=d.qualityError||(qualityBusy?globalThis.t("保存できる画質を確認中…"):globalThis.t("元画質は配信元のオリジナルです。区間・音声でも選択した画質の全編を一時取得します。"))
   for(const q of d.qualities||[]){
-    const button=make('button',q.label==='Source'?'元画質':q.label)
+    const button=make('button',q.label==='Source'?globalThis.t("元画質"):q.label)
     if(q.bytes)button.append(make('small',(q.bytes/1048576).toFixed(1)+' MB'))
     button.dataset.key=q.id
     button.onclick=()=>{selectedQuality=q.id;exportView()}
@@ -55,7 +55,7 @@ function exportView(){
   const file=sourceMode==='file'
   $('fileInput').hidden=!file
   $('fromSite').hidden=file
-  $('localName').textContent=localName||'ファイル未選択'
+  $('localName').textContent=localName||globalThis.t("ファイル未選択")
   $('interval').hidden=exportKind!=='clip'
   $('markIn').hidden=$('markOut').hidden=file
   $('sourceSwitch').querySelectorAll('button').forEach(b=>{b.classList.toggle('chosen',b.dataset.source===sourceMode);b.disabled=exportBusy||(b.dataset.source==='site'&&!$('saveDialog').dataset.hasSite)})
@@ -68,7 +68,7 @@ function exportView(){
     b.disabled=exportBusy
     b.setAttribute('aria-pressed',String(b.dataset.key===selectedQuality))
   }
-  $('goExport').textContent=exportBusy?'処理中…':'保存する'
+  $('goExport').textContent=exportBusy?globalThis.t("処理中…"):globalThis.t("保存する")
   $('chooseFile').disabled=exportBusy
   $('abortExport').hidden=!exportBusy
   $('taskDot').hidden=!exportBusy
@@ -82,10 +82,10 @@ $('goExport').onclick=()=>{
   let start=0,end=0
   if(exportKind==='clip'){
     start=parseClock($('cutIn').value);end=parseClock($('cutOut').value)
-    if(!Number.isFinite(start)||!Number.isFinite(end)||start>=end||end>359999){$('saveMessage').textContent='開始より後の終了時刻を 分:秒 または 時:分:秒 で指定してください。';return}
+    if(!Number.isFinite(start)||!Number.isFinite(end)||start>=end||end>359999){$('saveMessage').textContent=globalThis.t("開始より後の終了時刻を 分:秒 または 時:分:秒 で指定してください。");return}
   }
-  if(sourceMode==='site'&&exportKind==='clip'&&duration&&end>duration+1){$('saveMessage').textContent='終了時刻が動画の長さを超えています。';return}
-  exportBusy=true;$('exportProgress').hidden=false;$('exportProgress').removeAttribute('value');exportView();$('saveMessage').textContent='準備しています…'
+  if(sourceMode==='site'&&exportKind==='clip'&&duration&&end>duration+1){$('saveMessage').textContent=globalThis.t("終了時刻が動画の長さを超えています。");return}
+  exportBusy=true;$('exportProgress').hidden=false;$('exportProgress').removeAttribute('value');exportView();$('saveMessage').textContent=globalThis.t("準備しています…")
   send('export:'+JSON.stringify({quality:selectedQuality,mode:exportKind,start,end,official:sourceMode==='site'}))
 }
 function receiveExport(d){
@@ -105,7 +105,7 @@ function receiveExport(d){
     exportBusy=d.busy
     $('saveDialog').dataset.hasSite=d.hasSite?'yes':''
     $('savePath').textContent=d.output
-    $('atTime').textContent='現在 '+clockText(position)+'　／　'+(duration?clockText(duration):'読込中')
+    $('atTime').textContent=globalThis.t("現在 {0}　／　{1}",(clockText(position)),(duration?clockText(duration):globalThis.t("読込中")))
     exportView()
     if(!$('saveDialog').open)$('saveDialog').showModal()
   }else if(d.chosen){
@@ -126,7 +126,7 @@ function proxies(){
   $('proxyCount').textContent=items.length+' / 20'
   const duplicate=new Set(items.map(x=>x.toLowerCase())).size!==items.length
   $('saveConfig').disabled=items.length>20||duplicate
-  $('proxyWarning').textContent=items.length>20?'20件以内にしてください。':duplicate?'重複した接続先があります。':''
+  $('proxyWarning').textContent=items.length>20?globalThis.t("20件以内にしてください。"):duplicate?globalThis.t("重複した接続先があります。"):''
   return items
 }
 $('proxy').oninput=proxies
@@ -135,7 +135,7 @@ $('filtersBtn').onclick=()=>{
   const expanded=$('moreFilters').hidden
   $('moreFilters').hidden=!expanded
   $('filtersBtn').setAttribute('aria-expanded',expanded)
-  $('filtersBtn').textContent=expanded?'絞り込みを閉じる':'絞り込み'
+  $('filtersBtn').textContent=expanded?globalThis.t("絞り込みを閉じる"):globalThis.t("絞り込み")
 }
 
 $('cinema').onclick=()=>send('cinema')

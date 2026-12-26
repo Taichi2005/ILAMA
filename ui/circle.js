@@ -1,4 +1,5 @@
 const circle=(()=>{
+ const circleText=globalThis.t||((key,...args)=>key.replace(/\{(\d+)\}/g,(part,i)=>i<args.length?String(args[i]):part))
  const sites={fantia:'Fantia',fanbox:'FANBOX'}
  const roots={fantia:'https://fantia.jp/',fanbox:'https://www.fanbox.cc/'}
  const keys=Object.keys(sites)
@@ -16,10 +17,10 @@ const circle=(()=>{
  const automatic=()=>localStorage.getItem('circle.auto')!=='off'
  let visited=false,timer
  const pace=circleRate(localStorage),until=pace.until
- const clock=t=>new Date(t).toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit',second:'2-digit'})
+ const clock=t=>new Date(t).toLocaleTimeString((globalThis.uiLocale?.()||"ja-JP"),{hour:'2-digit',minute:'2-digit',second:'2-digit'})
  const remaining=k=>{
    const t=until(k),date=new Date(t)
-   return (date.toDateString()===new Date().toDateString()?'':(date.getMonth()+1)+'/'+date.getDate()+' ')+clock(t)
+   return (date.toDateString()===new Date().toDateString()?'':date.toLocaleDateString((globalThis.uiLocale?.()||'ja-JP'),{month:'numeric',day:'numeric'})+' ')+clock(t)
  }
  const paused=s=>['limit','wait','cooldown'].includes(s.error)
  const waiting=k=>paused(state[k])&&until(k)>Date.now()
@@ -52,7 +53,7 @@ const circle=(()=>{
  }
  function clear(){
    stop()
-   for(const k of keys){state[k]=fresh();Promise.all([circleStore.write(k,null,[],true),circleStore.write(k+'-recent',null,[],true)]).catch(()=>toast('保存した一覧を削除できませんでした'))}
+   for(const k of keys){state[k]=fresh();Promise.all([circleStore.write(k,null,[],true),circleStore.write(k+'-recent',null,[],true)]).catch(()=>toast(circleText("保存した一覧を削除できませんでした")))}
    author='';view='all';mode='quick';sort='recent';pages=0
    for(const k of ['circle.pages','circle.auto','circle.enabled'])localStorage.removeItem(k)
    for(const k of keys)localStorage.removeItem('circle.policy.'+k)
@@ -105,7 +106,7 @@ const circle=(()=>{
      if((s.todo?.includes(x)||s.batch?.includes(id))&&circleDue(x,s.policy))s.queueSize=Math.max(s.details,s.queueSize-1)
      globalThis.bumpRecommendations?.()
      update()
-   }).catch(()=>toast('閲覧した投稿の判定を保存できませんでした'))
+   }).catch(()=>toast(circleText("閲覧した投稿の判定を保存できませんでした")))
  }
  function receive({circle:k,ticket,data:d}){
    if(!keys.includes(k)||ticket!==state[k].ticket||!state[k].busy)return
@@ -142,7 +143,7 @@ const circle=(()=>{
  }
  function progress(){
    $('circleProgress').hidden=!(busy()||keys.some(waiting))||active()
-   if(!$('circleProgress').hidden)$('circleReturn').textContent='支援・フォロー動画　'+keys.map(k=>sites[k]+' '+(waiting(k)?remaining(k)+' まで休止':state[k].error?'要確認':state[k].queueSize&&state[k].busy?'動画判定 '+state[k].details+' / '+state[k].queueSize:state[k].saved+' 件保存')).join('　')+'　→'
+   if(!$('circleProgress').hidden)$('circleReturn').textContent=circleText("支援・フォロー動画　{0}　→",(keys.map(k=>sites[k]+' '+(waiting(k)?circleText("{0} まで休止",(remaining(k))):state[k].error?circleText("要確認"):state[k].queueSize&&state[k].busy?circleText("動画判定 {0} / {1}",(state[k].details),(state[k].queueSize)):circleText("{0} 件保存",(state[k].saved)))).join('　')))
  }
  function update(){
    $('circleCount').textContent=all().filter(video).length||''
@@ -154,7 +155,7 @@ const circle=(()=>{
  setTimeout(()=>{
    if(!visited&&!globalThis.skipStartup&&localStorage.getItem('circle.enabled')&&automatic())sync()
  },2200)
- const errors={wait:'通信を一時停止',cooldown:'動画判定を一時停止',storage:'保存できませんでした。空き容量を確認してください',denied:'サイトからアクセスが拒否されました',login:'ログインを確認してください',network:'通信を確認してください',structure:'一覧または投稿の確認が未完了です',limit:'しばらくして再試行してください',stopped:'途中で停止'}
+ const errors={wait:circleText("通信を一時停止"),cooldown:circleText("動画判定を一時停止"),storage:circleText("保存できませんでした。空き容量を確認してください"),denied:circleText("サイトからアクセスが拒否されました"),login:circleText("ログインを確認してください"),network:circleText("通信を確認してください"),structure:circleText("一覧または投稿の確認が未完了です"),limit:circleText("しばらくして再試行してください"),stopped:circleText("途中で停止")}
  function select(label,values,value,fn){
    const b=make('select');b.setAttribute('aria-label',label)
    for(const [k,v] of values)b.add(new Option(v,k))
@@ -164,56 +165,56 @@ const circle=(()=>{
    const h=$('socialHead'),tools=$('socialTools')
    if(!$('circleBar')){
      const bar=make('div','','socialTitle');bar.id='circleBar'
-     const title=make('div');title.append(make('h1','支援・フォロー動画'))
-     const range=select('サイトごとの取得ページ数',ranges.map(n=>[n,n?'各 '+n+' ページ':'全件']),pages,v=>{pages=+v;localStorage.setItem('circle.pages',v);sync()})
-     range.id='circleRange';range.title='全件は参加中・フォロー中の作者を個別に確認します。ページ指定では新着一覧から取得します。'
-     const syncButton=action('差分更新',()=>busy()?stop():sync(),'primary');syncButton.id='circleSync'
-     const rescan=action('再照合',()=>sync('all',true));rescan.id='circleScan';rescan.title='指定範囲の全投稿を再確認します。削除やプラン変更を反映するときに使います'
+     const title=make('div');title.append(make('h1',circleText("支援・フォロー動画")))
+     const range=select(circleText("サイトごとの取得ページ数"),ranges.map(n=>[n,n?circleText("各 {0} ページ",(n)):circleText("全件")]),pages,v=>{pages=+v;localStorage.setItem('circle.pages',v);sync()})
+     range.id='circleRange';range.title=circleText("全件は参加中・フォロー中の作者を個別に確認します。ページ指定では新着一覧から取得します。")
+     const syncButton=action(circleText("差分更新"),()=>busy()?stop():sync(),'primary');syncButton.id='circleSync'
+     const rescan=action(circleText("再照合"),()=>sync('all',true));rescan.id='circleScan';rescan.title=circleText("指定範囲の全投稿を再確認します。削除やプラン変更を反映するときに使います")
      const auto=action('',()=>{localStorage.setItem('circle.auto',automatic()?'off':'on');draw()});auto.id='circleAuto'
      bar.append(title,range,auto,rescan,syncButton)
      const panel=make('div','','circleSites')
      for(const k of keys){
        const line=make('div','','circleSource '+k),note=make('span');note.id='cs-'+k;note.setAttribute('role','status')
-       const open=action('公式へ ↗',()=>send('newPage:'+roots[k]));open.id='circleOpen-'+k;open.title=sites[k]+' を内蔵ブラウザで開く'
-       const retry=action('再試行',()=>sync(k));retry.id='retry-'+k
-       const scope=select(sites[k]+'の自動動画判定',[['all','全件判定'],['recent','直近30日'],['index','一覧のみ']],policy(k),value=>{
+       const open=action(circleText("公式へ ↗"),()=>send('newPage:'+roots[k]));open.id='circleOpen-'+k;open.title=circleText("{0} を内蔵ブラウザで開く",(sites[k]))
+       const retry=action(circleText("再試行"),()=>sync(k));retry.id='retry-'+k
+       const scope=select(circleText("{0}の自動動画判定",(sites[k])),[['all',circleText("全件判定")],['recent',circleText("直近30日")],['index',circleText("一覧のみ")]],policy(k),value=>{
          localStorage.setItem('circle.policy.'+k,value)
          const s=state[k]
          s.policy=value
          if(!s.busy&&value!=='index'&&!waiting(k))sync(k)
        })
-       scope.id='circlePolicy-'+k;scope.title='自動で詳細を確認する範囲です。一覧と確認済みの結果は残ります。変更は次の処理単位から反映します。'
+       scope.id='circlePolicy-'+k;scope.title=circleText("自動で詳細を確認する範囲です。一覧と確認済みの結果は残ります。変更は次の処理単位から反映します。")
        line.append(make('b',sites[k]),note,scope,retry,open);panel.append(line)
      }
      h.replaceChildren(bar,panel)
      tools.replaceChildren()
-     for(const [k,name] of Object.entries({all:'すべて',...sites})){
+     for(const [k,name] of Object.entries({all:circleText("すべて"),...sites})){
        const b=action(name,()=>{view=k;author='';community.limit=48;draw()});b.id='view-'+k;tools.append(b)
      }
-     const type=select('投稿の種類',[['quick','動画＋推定候補'],['video','動画あり'],['possible','候補・限定を含む'],['all','全投稿']],mode,v=>mode=v)
+     const type=select(circleText("投稿の種類"),[['quick',circleText("動画＋推定候補")],['video',circleText("動画あり")],['possible',circleText("候補・限定を含む")],['all',circleText("全投稿")]],mode,v=>mode=v)
      type.id='circleMode'
-     const by=select('投稿者',[],'',v=>author=v);by.id='circleAuthor'
-     const order=select('並び順',[['recent','新着順'],['old','古い順'],['name','作者順']],sort,v=>sort=v)
+     const by=select(circleText("投稿者"),[],'',v=>author=v);by.id='circleAuthor'
+     const order=select(circleText("並び順"),[['recent',circleText("新着順")],['old',circleText("古い順")],['name',circleText("作者順")]],sort,v=>sort=v)
      order.id='circleOrder'
-     const rec=action('おすすめで見る →',()=>{switchMode('mix');$('recSource').value=view==='all'?'circle':'circle:'+view;render()})
+     const rec=action(circleText("おすすめで見る →"),()=>{switchMode('mix');$('recSource').value=view==='all'?'circle':'circle:'+view;render()})
      rec.id='circleRec';tools.append(type,by,order,rec)
      const msg=make('div','','circleSummary');msg.id='circleSummary';tools.append(msg)
    }
-   $('circleSync').textContent=busy()?'取得を停止':'差分更新'
+   $('circleSync').textContent=busy()?circleText("取得を停止"):circleText("差分更新")
    $('circleRange').disabled=$('circleScan').disabled=busy()
-   $('circleAuto').textContent='起動時更新 '+(automatic()?'ON':'OFF')
+   $('circleAuto').textContent=circleText("起動時更新 {0}",(automatic()?'ON':'OFF'))
    $('circleAuto').setAttribute('aria-pressed',automatic())
    for(const k of keys){
      const s=state[k],a=[...s.rows.values()],unknown=a.filter(x=>x.kind==='unknown'||x.kind==='pending').length
-     const info=a.filter(video).length+' 件の動画投稿'
+     const info=circleText("{0} 件の動画投稿",(a.filter(video).length))
      const note=$('cs-'+k)
-     note.textContent=waiting(k)?(s.saved?s.saved+' 件保存 · ':'')+remaining(k)+(automatic()?' に自動再試行':' まで休止'):s.error?(errors[s.error]||errors.network)+(s.saved?' · '+s.saved+' 件保存':'')+(unknown?' · 未確認 '+unknown+' 件':''):s.busy?s.viewing?'閲覧中のため待機':s.retry?'通信を再試行中 · '+s.saved+' 件保存':s.queueSize?s.details+' / '+s.queueSize+' 件の動画判定 · '+s.saved+' 件保存'+(s.next>Date.now()?' · 次回 '+clock(s.next):''):s.checked?
-       (s.authors&&s.author?s.author+' / '+s.authors+' 人 · ':'')+s.page+' ページ · '+s.saved+' 件保存 · '+a.filter(video).length+' 動画':'ログイン状態を確認中…':
-       s.at?info+' · '+s.saved+' 投稿'+(unknown?' · 未確認 '+unknown+' 件':'')+(s.more?' · 続きあり':' · 一覧取得済み')+' · 新規 '+s.added+' 件':'未取得'
-     note.title=s.at?new Date(s.at).toLocaleString('ja-JP')+' 時点　一覧 '+s.page+' ページ通信、詳細 '+s.details+' 件取得':''
-     $('circleOpen-'+k).textContent=s.error==='login'?'ログインへ ↗':'公式へ ↗'
+     note.textContent=waiting(k)?(s.saved?circleText("{0} 件保存 · ",(s.saved)):'')+remaining(k)+(automatic()?circleText(" に自動再試行"):circleText(" まで休止")):s.error?(errors[s.error]||errors.network)+(s.saved?circleText(" · {0} 件保存",(s.saved)):'')+(unknown?circleText(" · 未確認 {0} 件",(unknown)):''):s.busy?s.viewing?circleText("閲覧中のため待機"):s.retry?circleText("通信を再試行中 · {0} 件保存",(s.saved)):s.queueSize?circleText("{0} / {1} 件の動画判定 · {2} 件保存{3}",(s.details),(s.queueSize),(s.saved),(s.next>Date.now()?circleText(" · 次回 {0}",(clock(s.next))):'')):s.checked?
+       circleText("{0} ページ · {1} 件保存 · {2} 動画",((s.authors&&s.author?circleText("{0} / {1} 人 · ",(s.author),(s.authors)):'')+s.page),(s.saved),(a.filter(video).length)):circleText("ログイン状態を確認中…"):
+       s.at?circleText("{0} · {1} 投稿{2}{3} · 新規 {4} 件",(info),(s.saved),(unknown?circleText(" · 未確認 {0} 件",(unknown)):''),(s.more?circleText(" · 続きあり"):circleText(" · 一覧取得済み")),(s.added)):circleText("未取得")
+     note.title=s.at?circleText("{0} 時点　一覧 {1} ページ通信、詳細 {2} 件取得",(new Date(s.at).toLocaleString((globalThis.uiLocale?.()||"ja-JP"))),(s.page),(s.details)):''
+     $('circleOpen-'+k).textContent=s.error==='login'?circleText("ログインへ ↗"):circleText("公式へ ↗")
      $('retry-'+k).hidden=s.busy||!s.error||waiting(k)
-     $('retry-'+k).textContent=s.error==='stopped'?'再開':'再試行'
+     $('retry-'+k).textContent=s.error==='stopped'?circleText("再開"):circleText("再試行")
    }
  }
  function card(x,reason){
@@ -225,17 +226,17 @@ const circle=(()=>{
      const img=make('img');img.alt='';img.loading='lazy';img.decoding='async';img.referrerPolicy='no-referrer'
      img.onerror=()=>{img.remove();art.classList.add('noCover')};img.src=x.thumb;art.append(img)
    }
-   const status={video:'▶ 動画',embed:'▶ 埋め込み',locked:'閲覧制限',pending:'確認中',unknown:'未確認',other:'投稿'}
+   const status={video:circleText("▶ 動画"),embed:circleText("▶ 埋め込み"),locked:circleText("閲覧制限"),pending:circleText("確認中"),unknown:circleText("未確認"),other:circleText("投稿")}
    if(reason){
-     b.title+='\n推定候補 · '+reason
+     b.title+=circleText("\n推定候補 · {0}",(reason))
      b.dataset.guess='1'
-     status[x.kind]='推定候補'
-   }else if(['pending','unknown'].includes(x.kind))status[x.kind]='未判定'
-   art.append(badge,make('span',status[x.kind]||'投稿','circleKind'))
+     status[x.kind]=circleText("推定候補")
+   }else if(['pending','unknown'].includes(x.kind))status[x.kind]=circleText("未判定")
+   art.append(badge,make('span',status[x.kind]||circleText("投稿"),'circleKind'))
    const tail=make('div','','circleBy')
-   const group=x.group==='support'?'支援中':x.group==='follow'?'フォロー中':'参加中'
+   const group=x.group==='support'?circleText("支援中"):x.group==='follow'?circleText("フォロー中"):circleText("参加中")
    if(x.group==='support')art.append(make('span',group,'circleSupport'))
-   tail.append(make('span',x.author||'投稿者'),make('small',x.date?dateLabel(x.date):''))
+   tail.append(make('span',x.author||circleText("投稿者")),make('small',x.date?dateLabel(x.date):''))
    b.setAttribute('aria-label',sites[x.site]+' '+x.title+' '+x.author+' '+group+' '+status[x.kind])
    b.append(art,make('strong',x.title),tail)
    return b
@@ -243,7 +244,7 @@ const circle=(()=>{
  function draw(){
    stopLocalPaging()
    $('socialOpen').hidden=$('socialSync').hidden=$('feedTools').hidden=true
-   $('q').placeholder='投稿タイトル・作者・タグを検索'
+   $('q').placeholder=circleText("投稿タイトル・作者・タグを検索")
    header()
    const items=all(),group=items.filter(x=>view==='all'||x.site===view)
    const hints=circleHints(items)
@@ -251,13 +252,13 @@ const circle=(()=>{
    for(const k of ['all',...keys]){
      const b=$('view-'+k)
      b.classList.toggle('selected',k===view);b.setAttribute('aria-pressed',k===view)
-     b.textContent=(sites[k]||'すべて')+' '+items.filter(x=>(k==='all'||k===x.site)&&listed(x)).length
+     b.textContent=(sites[k]||circleText("すべて"))+' '+items.filter(x=>(k==='all'||k===x.site)&&listed(x)).length
    }
    const by=$('circleAuthor'),names=[...new Set(group.map(x=>x.author).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ja'))
    if(author&&!names.includes(author)&&!busy())author=''
    if(by.dataset.names!==JSON.stringify(names)){
      by.dataset.names=JSON.stringify(names)
-     by.replaceChildren(new Option('すべての作者',''),...names.map(n=>new Option(n,n)))
+     by.replaceChildren(new Option(circleText("すべての作者"),''),...names.map(n=>new Option(n,n)))
    }
    by.value=author;$('circleMode').value=mode;$('circleOrder').value=sort
    const terms=norm($('q').value).split(/\s+/).filter(Boolean)
@@ -265,7 +266,7 @@ const circle=(()=>{
    const selected=filtered.filter(x=>mode==='all'||listed(x)||mode==='possible'&&(x.kind==='locked'||x.kind==='unknown'||x.kind==='pending'))
    selected.sort((a,b)=>(sort==='name'?a.author.localeCompare(b.author,'ja'):0)||(sort==='old'?a.date-b.date:b.date-a.date)||a.key.localeCompare(b.key))
    const videos=filtered.filter(video).length
-   const summary=' / '+selected.length+' 件を表示　·　'+(mode==='quick'?'確認済み '+videos+' 件 · 推定候補 '+(selected.length-videos)+' 件（おすすめは確認済みのみ）':mode==='video'?'動画の添付・埋め込みを確認した投稿のみ':mode==='possible'?'限定・未確認の投稿やタイトルなどからの候補を含みます':'動画以外の投稿も含みます')+'　·　検索対象 '+group.length+' 投稿'
+   const summary=circleText(" / {0} 件を表示　·　{1}　·　検索対象 {2} 投稿",(String(selected.length)),(mode==='quick'?circleText("確認済み {0} 件 · 推定候補 {1} 件（おすすめは確認済みのみ）",(videos),(selected.length-videos)):mode==='video'?circleText("動画の添付・埋め込みを確認した投稿のみ"):mode==='possible'?circleText("限定・未確認の投稿やタイトルなどからの候補を含みます"):circleText("動画以外の投稿も含みます")),(group.length))
    const count=()=>{$('circleSummary').textContent=Math.min(community.limit,selected.length)+summary}
    count()
    const grid=$('socialGrid');grid.dataset.layout='works'
@@ -276,9 +277,9 @@ const circle=(()=>{
    })
    if(!list.length){
      const empty=make('div','','socialEmpty')
-     empty.append(make('h3',busy()?'投稿を順に確認しています…':terms.length||author?'条件に一致する投稿がありません':mode==='video'?'表示できる動画がありません':'表示できる投稿がありません'))
-     if(filtered.length>videos&&mode!=='all')empty.append(action('動画以外も含めて表示',()=>{mode='all';draw()}))
-     if(terms.length||author)empty.append(action('検索条件をクリア',()=>{$('q').value='';author='';draw()}))
+     empty.append(make('h3',busy()?circleText("投稿を順に確認しています…"):terms.length||author?circleText("条件に一致する投稿がありません"):mode==='video'?circleText("表示できる動画がありません"):circleText("表示できる投稿がありません")))
+     if(filtered.length>videos&&mode!=='all')empty.append(action(circleText("動画以外も含めて表示"),()=>{mode='all';draw()}))
+     if(terms.length||author)empty.append(action(circleText("検索条件をクリア"),()=>{$('q').value='';author='';draw()}))
      list.push(empty)
    }
    // Preserve focus and keep existing thumbnails mounted during background checks.
@@ -290,11 +291,11 @@ const circle=(()=>{
  }
  function openPost(k,id){
    const s=state[k],item=s?.rows.get(id)
-   if(!item)return toast('投稿の一覧を更新してください')
+   if(!item)return toast(circleText("投稿の一覧を更新してください"))
    item.opened=Date.now()
    globalThis.bumpRecommendations?.()
    send('newPage:'+item.url)
-   if(s.checked&&s.meta)circleStore.mark(s.store,id,item.opened).catch(()=>toast('履歴を保存できませんでした'))
+   if(s.checked&&s.meta)circleStore.mark(s.store,id,item.opened).catch(()=>toast(circleText("履歴を保存できませんでした")))
  }
  function recommendations(){
    return all().filter(video).map(x=>({

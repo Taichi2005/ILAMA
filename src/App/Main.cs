@@ -14,12 +14,13 @@ using System.Linq;
 using System.Collections.Generic;
 
 partial class Luma {
-    string folder=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"LumaDesktop");
+    string folder=IlamaLanguage.DataFolder;
     string assets=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"ui");
     string script, last="", lastVideo="", lastProgress="";
     bool busy, running, cancel, closed;
     Stopwatch navigation=new Stopwatch();
     string connection="";
+    int connectionKind;
     JavaScriptSerializer json=new JavaScriptSerializer{MaxJsonLength=16000000};
     class Snapshot {public string url{get;set;} public Dictionary<string,object>[] rows{get;set;}}
     const string root="https://www.iwara.tv/";
@@ -32,28 +33,28 @@ partial class Luma {
     Luma(){
         site=primarySite=idlePlayer;LoadPageTheme();BuildShell();
 
-        playerBack=Btn("← 戻る",()=>GoHistory(false));
-        playerForward=Btn("進む →",()=>GoHistory(true));
-        StyleHistory(playerBack,playerForward,Btn("再読込",ManualRetry));
-        Btn("ホーム",()=>Navigate(root));
-        tabReturn=Btn("一覧へ戻る",()=>OpenTab(returnIndex));ShowPart(tabReturn,false);
-        playerArticle=Btn("掲載記事を表示",OriginalFromPlayer);ShowPart(playerArticle,false);
+        playerBack=Btn(IlamaLanguage.T("← 戻る"),()=>GoHistory(false));
+        playerForward=Btn(IlamaLanguage.T("進む →"),()=>GoHistory(true));
+        StyleHistory(playerBack,playerForward,Btn(IlamaLanguage.T("再読込"),ManualRetry));
+        Btn(IlamaLanguage.T("ホーム"),()=>Navigate(root));
+        tabReturn=Btn(IlamaLanguage.T("一覧へ戻る"),()=>OpenTab(returnIndex));ShowPart(tabReturn,false);
+        playerArticle=Btn(IlamaLanguage.T("掲載記事を表示"),OriginalFromPlayer);ShowPart(playerArticle,false);
         moreIwara=Btn("Iwara  ▾",IwaraMenu);
-        moreIwara.ToolTip="いいね・候補に追加・外部ブラウザ";
-        iwaraDark=Btn("ダーク",()=>TogglePageTheme(true));ShadeLabel(iwaraDark,"iwara.tv");
-        prevList=Btn("◀ 前の作品",()=>StepQueue(-1));
-        nextList=Btn("次の作品 ▶",()=>StepQueue(1));
-        preload=Btn("先読み",()=>VideoControl(false));
-        toggle=Btn("▶ 再生",()=>VideoControl(true));
-        resume=Btn("続きから",()=>Resume());
-        toggle.Width=106;
-        enhance=Btn("✦ 高画質",()=>Cinema(false),true);
-        enhance.ToolTip="画面に合わせてアップスケール  •  標準 / 自然 / くっきり";
-        links=Btn("作者リンク",ToggleLinks);
-        links.ToolTip="概要欄の続き・完全版・支援先・SNS";
-        saveVideo=Btn("↓ 保存",()=>ExportMenu(true),true);
-        links.Width=112;
-        iwaraDark.Width=99;
+        moreIwara.ToolTip=IlamaLanguage.T("いいね・候補に追加・外部ブラウザ");
+        iwaraDark=Btn(IlamaLanguage.T("ダーク"),()=>TogglePageTheme(true));ShadeLabel(iwaraDark,"iwara.tv");
+        prevList=Btn(IlamaLanguage.T("◀ 前の作品"),()=>StepQueue(-1));
+        nextList=Btn(IlamaLanguage.T("次の作品 ▶"),()=>StepQueue(1));
+        preload=Btn(IlamaLanguage.T("先読み"),()=>VideoControl(false));
+        toggle=Btn(IlamaLanguage.T("▶ 再生"),()=>VideoControl(true));
+        resume=Btn(IlamaLanguage.T("続きから"),()=>Resume());
+        toggle.MinWidth=106;if(IlamaLanguage.Current=="ja")toggle.Width=106;
+        enhance=Btn(IlamaLanguage.T("✦ 高画質"),()=>Cinema(false),true);
+        enhance.ToolTip=IlamaLanguage.T("画面に合わせてアップスケール  •  標準 / 自然 / くっきり");
+        links=Btn(IlamaLanguage.T("作者リンク"),ToggleLinks);
+        links.ToolTip=IlamaLanguage.T("概要欄の続き・完全版・支援先・SNS");
+        saveVideo=Btn(IlamaLanguage.T("↓ 保存"),()=>ExportMenu(true),true);
+        links.MinWidth=112;if(IlamaLanguage.Current=="ja")links.Width=112;
+        iwaraDark.MinWidth=99;if(IlamaLanguage.Current=="ja")iwaraDark.Width=99;
         foreach(Button b in actions.Children.OfType<Button>())CompactTool(b);
         // Keep playback commands together when the window gets narrow.
         var playbackTools=new WrapPanel();
@@ -63,23 +64,46 @@ partial class Luma {
         actions.Children.Add(playbackTools);
         ControlsForVideo(false);
         Closing+=(s,e)=>{
-            if(saving||pendingSave){MessageBox.Show(this,"保存処理が進行中です。完了を待つか「動画の保存」で中止してください。");e.Cancel=true;return;}
-            if(ShouldPark()){e.Cancel=true;return;}
+            if(saving||pendingSave){MessageBox.Show(this,IlamaLanguage.T("保存処理が進行中です。完了を待つか「動画の保存」で中止してください。"));e.Cancel=true;return;}
+            if(!IlamaLanguage.Isolated&&ShouldPark()){e.Cancel=true;return;}
             closed=true;StopCircle();StopCatalog();cancel=true;tick.Stop();updateClock.Stop();};
         Loaded+=async(s,e)=>{
             try{
                 Directory.CreateDirectory(folder);
                 script=File.ReadAllText(Path.Combine(assets,"scan.js"));
-                var env=await CoreWebView2Environment.CreateAsync(null,Path.Combine(folder,"browser"),Options());
-                var loadRules=LoadRules();
+                var settings=Options();
+                if(IlamaLanguage.Isolated)settings=new CoreWebView2EnvironmentOptions("--disable-background-networking --proxy-server=http://127.0.0.1:9 --proxy-bypass-list=luma.invalid");
+                var env=await CoreWebView2Environment.CreateAsync(null,Path.Combine(folder,"browser"),settings);
+                Task loadRules=IlamaLanguage.Isolated?Task.FromResult(0):LoadRules();
                 await home.EnsureCoreWebView2Async(env);
                 home.CoreWebView2.SetVirtualHostNameToFolderMapping("luma.invalid",assets,CoreWebView2HostResourceAccessKind.Deny);
                 home.CoreWebView2.NavigationStarting+=(o,a)=>{a.Cancel=a.Uri!=local;};
                 home.CoreWebView2.NewWindowRequested+=(o,a)=>{a.Handled=true;};
+                // A document-created script runs before any local UI JavaScript. Values are whitelisted.
+                await home.CoreWebView2.AddScriptToExecuteOnDocumentCreatedAsync(
+                    "globalThis.ILAMA_BOOT_LOCALE="+json.Serialize(IlamaLanguage.Current)+
+                    ";globalThis.ILAMA_BOOT_PREFERENCE="+json.Serialize(IlamaLanguage.Preference)+
+                    ";globalThis.ILAMA_OFFLINE_TEST="+(IlamaLanguage.Isolated?"true":"false")+";");
+                if(IlamaLanguage.Isolated){
+                    home.CoreWebView2.AddWebResourceRequestedFilter("*",CoreWebView2WebResourceContext.All);
+                    home.CoreWebView2.WebResourceRequested+=(o,a)=>{
+                        Uri u;
+                        if(Uri.TryCreate(a.Request.Uri,UriKind.Absolute,out u)&&u.Scheme=="https"&&u.Host=="luma.invalid")return;
+                        a.Response=env.CreateWebResourceResponse(new MemoryStream(new byte[0]),403,"Offline test","Content-Type: text/plain");
+                    };
+                }
                 home.CoreWebView2.WebMessageReceived+=(o,a)=>{
                     if(a.Source!=local)return;
-                    try{Command(a.TryGetWebMessageAsString());}catch(Exception){Post(new {note="操作を完了できませんでした"});}
+                    try{Command(a.TryGetWebMessageAsString());}catch(Exception){Post(new {note=IlamaLanguage.T("操作を完了できませんでした")});}
                 };
+                if(IlamaLanguage.Isolated){
+                    home.CoreWebView2.NavigationCompleted+=(o,a)=>{
+                        ShowPart(splash,false);
+                        if(a.IsSuccess)Post(new {version=typeof(Luma).Assembly.GetName().Version.ToString(2)});
+                    };
+                    home.Source=new Uri(local);
+                    return;
+                }
                 ShowPart(site,true);
                 await site.EnsureCoreWebView2Async(env);
                 ShowPart(site,false);
@@ -110,7 +134,7 @@ partial class Luma {
             }catch(Exception ex){
                 if(closed)return;
                 readyToPark=false;
-                MessageBox.Show("WebView2 を起動できませんでした。旧版が起動中の場合は終了して再度お試しください。\n"+ex.Message);Close();}
+                MessageBox.Show(IlamaLanguage.T("WebView2 を起動できませんでした。旧版が起動中の場合は終了して再度お試しください。\n")+ex.Message);Close();}
         };
     }
     void ControlsForVideo(bool yes){
@@ -119,6 +143,18 @@ partial class Luma {
         metric.Text="";
     }
     void Command(string cmd){
+        if(cmd.StartsWith("language:",StringComparison.Ordinal)){
+            string requested=cmd.Substring(9);
+            bool ok=IlamaLanguage.SavePreference(requested);
+            Post(new {languageState=true,languagePreference=IlamaLanguage.Preference,languageCurrent=IlamaLanguage.Current,languageSaved=ok});
+            return;
+        }
+        if(IlamaLanguage.Isolated){
+            // Local UI verification never initializes remote readers or executes external commands.
+            if(cmd=="info")Info();
+            else if(cmd.StartsWith("config:",StringComparison.Ordinal))Configure(cmd.Substring(7));
+            return;
+        }
         if(commitId!=null&&(cmd=="ok:"+commitId||cmd=="fail:"+commitId)){
             committed.TrySetResult(cmd.StartsWith("ok:"));return;
         }
@@ -199,14 +235,16 @@ partial class Luma {
                 if(key!=""&&!PlaybackResource(uri,key))return;
                 int code=a.Response.StatusCode;
                 if(key!=""&&uri.Host=="api.iwara.tv"&&a.Request.Method=="GET"&&(code==404||code==410)){
-                    connection="Iwaraで作品を取得できません（"+code+"）"+(playerArticle.IsVisible?"　掲載記事を確認できます":"");
+                    connectionKind=0;
+                    connection=IlamaLanguage.T("Iwaraで作品を取得できません（{0}）",code)+(playerArticle.IsVisible?IlamaLanguage.T("　掲載記事を確認できます"):"");
                     return;
                 }
                 if((uri.Host=="api.iwara.tv"||uri.Host=="www.iwara.tv")&&(code==429||code>=500)){
-                    if(code==429)connection="アクセス集中　時間を置いて再試行";
-                    else if(!connection.StartsWith("アクセス集中")){
+                    if(code==429){connectionKind=429;connection=IlamaLanguage.T("アクセス集中　時間を置いて再試行");}
+                    else if(connectionKind!=429){
+                        connectionKind=500;
                         serverFailure=DateTime.UtcNow;
-                        connection="配信元の応答エラー "+code+(serverRetried?"　時間を置いて再試行":"　6秒後に再試行");
+                        connection=IlamaLanguage.T("配信元の応答エラー {0}",code)+(serverRetried?IlamaLanguage.T("　時間を置いて再試行"):IlamaLanguage.T("　6秒後に再試行"));
                     }
                 }
             }catch{}
@@ -215,7 +253,7 @@ partial class Luma {
             if(a.Uri=="about:blank"&&w==idlePlayer.CoreWebView2&&!pages.Any(t=>t.View==idlePlayer))return;
             if(site.CoreWebView2!=w||!site.IsVisible){a.Cancel=!Safe(a.Uri);return;}
             if(Safe(a.Uri)&&KeyOf(a.Uri)!="")BeginStartup(a.Uri,false);
-            if(!Safe(a.Uri)){a.Cancel=true;status.Text="Iwara.tv のみ表示できます";}};
+            if(!Safe(a.Uri)){a.Cancel=true;status.Text=IlamaLanguage.T("Iwara.tv のみ表示できます");}};
         w.NewWindowRequested+=(o,a)=>{a.Handled=true;if(a.IsUserInitiated&&site.IsVisible&&site.CoreWebView2==w&&Safe(a.Uri)){
             string dest=a.Uri;var source=activePage;
             Dispatcher.BeginInvoke(new Action(()=>{if(!closed&&activePage==source&&source!=null)NewPage(OfficialTab,dest,source.Group);}));
@@ -224,14 +262,14 @@ partial class Luma {
         w.SourceChanged+=(o,a)=>{
             if(site.CoreWebView2!=w||!site.IsVisible)return;
             if(screen==site)EndCinema();ResetLinks();
-            last="";lastProgress="";lastVideo="";resumeAt=0;status.Text="読み込み中…";
+            last="";lastProgress="";lastVideo="";resumeAt=0;status.Text=IlamaLanguage.T("読み込み中…");
             playerSecond=playerDuration=0;
             BeginStartup(w.Source,false);
             ShowPart(playerArticle,sourceVideo!=""&&sourceVideo==KeyOf(w.Source)&&ArticleUrl(returnIndex,sourceArticle));
-            if(pendingSave&&pendingKey!=SourceKey()){pendingSave=false;Report("別のページに移動したため保存待ちを解除しました",false);}
+            if(pendingSave&&pendingKey!=SourceKey()){pendingSave=false;Report(IlamaLanguage.T("別のページに移動したため保存待ちを解除しました"),false);}
             ControlsForVideo(Safe(w.Source)&&KeyOf(w.Source)!="");
         };
-        w.NavigationCompleted+=(o,a)=>{if(site.CoreWebView2==w&&!a.IsSuccess&&a.WebErrorStatus!=CoreWebView2WebErrorStatus.OperationCanceled)connection=status.Text="接続失敗 ・ 再読込してください";};
+        w.NavigationCompleted+=(o,a)=>{if(site.CoreWebView2==w&&!a.IsSuccess&&a.WebErrorStatus!=CoreWebView2WebErrorStatus.OperationCanceled){connectionKind=0;connection=status.Text=IlamaLanguage.T("接続失敗 ・ 再読込してください");}};
         w.ContainsFullScreenElementChanged+=(o,a)=>{if(site.CoreWebView2==w&&site.IsVisible)FullScreen(w.ContainsFullScreenElement);};
     }
     // Associate custom posters during ordinary browsing, without another request.
@@ -272,18 +310,18 @@ partial class Luma {
             Snapshot snap=json.Deserialize<Snapshot>(raw);
             if(snap==null||!Safe(snap.url)||new Uri(snap.url)!=site.Source||!site.IsVisible)return;
             int n=snap.rows.Length;
-            if(n==0){if(!player)status.Text=connection!=""?connection:"作品の読み込み待ち";return;}
+            if(n==0){if(!player)status.Text=connection!=""?connection:IlamaLanguage.T("作品の読み込み待ち");return;}
             bool liked=Regex.IsMatch(path,@"^/favorites/(videos|images)/?$");
-            if(!manual&&!liked&&!Regex.IsMatch(path,@"^/(video|image)/|^/videos/?$")){status.Text=n+" 件を検出";return;}
+            if(!manual&&!liked&&!Regex.IsMatch(path,@"^/(video|image)/|^/videos/?$")){status.Text=IlamaLanguage.T("{0} 件を検出",n);return;}
             if(raw!=last||manual){
                 Post(new {kind=liked?"like":"pool",rows=snap.rows,current=path,manual=manual});
                 last=raw;
             }
-            if(!player||manual)status.Text=n+" 件 • "+(liked?"いいねを取り込みました":"候補を取り込みました");
-        }catch(Exception){if(!closed)status.Text="ページを確認中…";}finally{busy=false;}
+            if(!player||manual)status.Text=liked?IlamaLanguage.T("{0} 件 • いいねを取り込みました",n):IlamaLanguage.T("{0} 件 • 候補を取り込みました",n);
+        }catch(Exception){if(!closed)status.Text=IlamaLanguage.T("ページを確認中…");}finally{busy=false;}
     }
     async void SyncCandidates(int max){
-        if(running){Post(new {note="現在の更新が終わるまでお待ちください"});return;}
+        if(running){Post(new {note=IlamaLanguage.T("現在の更新が終わるまでお待ちください")});return;}
         running=true;cancel=false;
         int pages=0,count=0;
         string reason="";
@@ -292,10 +330,10 @@ partial class Luma {
             var seen=new HashSet<string>();
             long start=DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
             for(int n=0;n<max;n++){
-                Post(new {sync=true,progress=(n+1)+" / "+max+" ページ目　"+count+" 件取得済み"});
+                Post(new {sync=true,progress=IlamaLanguage.T("{0} / {1} ページ目　{2} 件取得済み",n+1,max,count)});
                 var data=await SocialFetch(q,ChartRoute(q),n,false);
                 var items=data.results.Select(r=>Describe(r,"videos")).Where(x=>x!=null&&seen.Add(x.key)).ToList();
-                if(items.Count==0&&data.results.Length>0)throw new InvalidDataException("重複ページのため停止");
+                if(items.Count==0&&data.results.Length>0)throw new InvalidDataException(IlamaLanguage.T("重複ページのため停止"));
                 await AddPictures(items,"videos");
                 if(cancel||closed)break;
                 var fresh=items.Where(x=>!x.liked).ToArray();
@@ -305,10 +343,10 @@ partial class Luma {
                 await Task.Delay(600);
             }
         }catch(OperationCanceledException){}
-        catch(Exception ex){reason=ex is InvalidDataException?ex.Message:"通信が中断されました";}
+        catch(Exception ex){reason=ex is InvalidDataException?ex.Message:IlamaLanguage.T("通信が中断されました");}
         finally{
             running=false;
-            if(!closed)Post(new {sync=false,progress=(cancel?"停止　":"")+pages+" ページ・候補 "+count+" 件　"+reason});
+            if(!closed)Post(new {sync=false,progress=IlamaLanguage.T("{0}{1} ページ・候補 {2} 件　{3}",cancel?IlamaLanguage.T("停止　"):"",pages,count,reason)});
         }
     }
 }

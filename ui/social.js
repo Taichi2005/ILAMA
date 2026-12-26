@@ -12,7 +12,7 @@ const cacheReady=new Promise((resolve,reject)=>{
     t.onabort=()=>reject(t.error)
   }
 })
-cacheReady.catch(()=>toast('フォローとリストの保存領域を開けませんでした'))
+cacheReady.catch(()=>toast(globalThis.t("フォローとリストの保存領域を開けませんでした")))
 async function storeGroup(key,value){
   const storage=await cacheReady
   await new Promise((resolve,reject)=>{
@@ -59,19 +59,19 @@ function currentGroup(){
 }
 function statusSocial(text,busy=false){
   $('socialMsg').hidden=!text;$('socialInfo').textContent=text
-  $('socialStop').textContent=busy?'停止':'閉じる'
+  $('socialStop').textContent=busy?globalThis.t("停止"):globalThis.t("閉じる")
   $('socialStop').onclick=()=>busy?send('cancel'):statusSocial('')
   $('socialSync').disabled=busy;$('socialMore').disabled=busy
 }
 function fetchSocial(append=false){
   if(atlas.active()||circle.active())return
   if(feedTab())return requestFeed(community.kind)
-  if(feedJob){community.waiting=true;return toast('サブスクの更新後に読み込みます')}
+  if(feedJob){community.waiting=true;return toast(globalThis.t("サブスクの更新後に読み込みます"))}
   if(community.busy||community.list?.local)return
   community.waiting=false
-  if($('job').classList.contains('running'))return toast('一覧の更新が終わるまでお待ちください')
+  if($('job').classList.contains('running'))return toast(globalThis.t("一覧の更新が終わるまでお待ちください"))
   community.busy=true;community.request=community.ticket
-  statusSocial('公式の一覧を確認しています…',true)
+  statusSocial(globalThis.t("公式の一覧を確認しています…"),true)
   const q=currentQuery()
   community.chunks=[];community.loading=groupId(q);socialRender()
   q.page=append?(currentGroup()?.page||0)+1:0
@@ -110,10 +110,10 @@ async function socialData(d){
       await storeGroup(groupId(d.query),data)
       if(groupId(currentQuery())===groupId(d.query)){
         if(d.query.page)community.limit+=d.items.length
-        note=d.more?data.items.length+' 件を保存しました。続きがあります':d.total>=0?'公式 '+d.total+' 件と照合し、保存しました':(prev&&!changed?'新たに '+data.added+' 件を追加':data.items.length+' 件を保存しました')
+        note=d.more?globalThis.t("{0} 件を保存しました。続きがあります",(data.items.length)):d.total>=0?globalThis.t("公式 {0} 件と照合し、保存しました",(d.total)):(prev&&!changed?globalThis.t("新たに {0} 件を追加",(data.added)):globalThis.t("{0} 件を保存しました",(data.items.length)))
       }
     }
-  }catch(e){note='保存に失敗しました。前回の一覧を保持しています。'}
+  }catch(e){note=globalThis.t("保存に失敗しました。前回の一覧を保持しています。")}
   if(community.loading?.startsWith('chart:')){
     chartDraft=null;chartDisplay=''
   }
@@ -154,7 +154,7 @@ function leaveSocial(){
   $('social').hidden=true
   for(const id of ['sync','batch'])$(id).hidden=false
   for(const id of ['socialSync','socialOpen'])$(id).hidden=true
-  $('q').placeholder='作品名・作者・タグ・メモを検索'
+  $('q').placeholder=globalThis.t("作品名・作者・タグ・メモを検索")
   document.querySelectorAll('[data-social]').forEach(b=>b.classList.remove('active'))
 }
 async function openSocial(section,options={}){
@@ -187,7 +187,7 @@ function openCreator(x){
 function togglePin(x){
   const set=pins()
   if(set.has(x.uid))set.delete(x.uid);else set.add(x.uid)
-  storeGroup('pins',[...set]).then(socialRender).catch(()=>toast('ピンを保存できませんでした'))
+  storeGroup('pins',[...set]).then(socialRender).catch(()=>toast(globalThis.t("ピンを保存できませんでした")))
 }
 function portrait(x){
   const e=make('div',(x.author||x.handle||'?').slice(0,1),'portrait')
@@ -203,9 +203,9 @@ function profileTile(x,pinned){
   text.append(make('strong',x.author),make('span','@'+x.handle))
   open.append(portrait(x),text)
   const pin=action(pinned?'★':'☆',()=>togglePin(x),pinned?'pinned':'')
-  pin.title=pinned?'ピン留めを解除':'この作者を先頭にピン留め';pin.setAttribute('aria-label',pin.title)
+  pin.title=pinned?globalThis.t("ピン留めを解除"):globalThis.t("この作者を先頭にピン留め");pin.setAttribute('aria-label',pin.title)
   const line=make('div','','creatorFoot')
-  line.append(action('作品を見る',()=>detail({creator:x})),action('公式 ↗',()=>send('https://www.iwara.tv/profile/'+x.handle)))
+  line.append(action(globalThis.t("作品を見る"),()=>detail({creator:x})),action(globalThis.t("公式 ↗"),()=>send('https://www.iwara.tv/profile/'+x.handle)))
   box.append(open,pin,line);return box
 }
 function listTile(x){
@@ -214,13 +214,13 @@ function listTile(x){
   if(photo&&/^https:\/\/[\w.-]+\.iwara\.tv\//.test(photo)){
     covers.observe(b,photo)
   }
-  b.append(make('small',x.local?'このPC　／　'+x.items.length+' 件':'IWARA　／　公式'),make('strong',x.title||'プレイリスト'),make('span','開く　→'))
+  b.append(make('small',x.local?globalThis.t("このPC　／　{0} 件",(x.items.length)):globalThis.t("IWARA　／　公式")),make('strong',x.title||globalThis.t("プレイリスト")),make('span',globalThis.t("開く　→")))
   return b
 }
 function entryTile(x){
   if(x.key.startsWith('post/')){
     const entry=make('div','','postTile')
-    entry.append(action(x.author,()=>openCreator(x)),make('small',dateLabel(x.at)),make('h3',x.title||'投稿'),make('p',x.excerpt),action('投稿を開く ↗',()=>send('https://www.iwara.tv/'+x.key)))
+    entry.append(action(x.author,()=>openCreator(x)),make('small',dateLabel(x.at)),make('h3',x.title||globalThis.t("投稿")),make('p',x.excerpt),action(globalThis.t("投稿を開く ↗"),()=>send('https://www.iwara.tv/'+x.key)))
     return entry
   }
   const old=rows.get(x.key)
@@ -229,23 +229,23 @@ function entryTile(x){
   const footer=make('div','','entryFoot')
   if(community.list?.local){
     const list=currentGroup(),i=list.items.findIndex(y=>y.key===x.key)
-    for(const [symbol,delta] of [['↑',-1],['↓',1],['外す',0]]){
+    for(const [symbol,delta] of [['↑',-1],['↓',1],[globalThis.t("外す"),0]]){
       const b=action(symbol,()=>editList(list,i,delta))
       b.disabled=i+delta<0||i+delta>=list.items.length
-      b.title=delta?delta<0?'一つ前へ':'一つ後ろへ':'リストから外す'
+      b.title=delta?delta<0?globalThis.t("一つ前へ"):globalThis.t("一つ後ろへ"):globalThis.t("リストから外す")
       footer.append(b)
     }
   }else{
     footer.append(make('small',dateLabel(x.at)))
-    if(chartTab())footer.append(make('small',(x.rank?'#'+x.rank+'　':'')+'▷ '+x.views.toLocaleString()+'　♡ '+x.likes.toLocaleString(),'counts'))
+    if(chartTab())footer.append(make('small',(x.rank?'#'+x.rank+'　':'')+'▷ '+x.views.toLocaleString(globalThis.uiLocale())+'　♡ '+x.likes.toLocaleString(globalThis.uiLocale()),'counts'))
     if(x.newItem)footer.append(make('span','NEW','newBadge'))
-    if(x.handle&&!community.creator)footer.append(action('作者の作品',()=>openCreator(x)))
+    if(x.handle&&!community.creator)footer.append(action(globalThis.t("作者の作品"),()=>openCreator(x)))
   }
   el.append(footer);return el
 }
 function dateLabel(value){
   const date=new Date(value)
-  return Number.isFinite(date.getTime())?date.toLocaleDateString('ja-JP'):''
+  return Number.isFinite(date.getTime())?date.toLocaleDateString(globalThis.uiLocale()):''
 }
 function socialRender(){
   if(!globalThis.communityActive)return
@@ -262,35 +262,35 @@ function socialRender(){
   $('socialMore').disabled=s.busy
   $('socialOpen').hidden=!!local||!group?.official
   $('socialSync').hidden=!!local
-  $('socialSync').textContent=chart?'ランキングを更新':people||sets||s.list?'一覧を更新':'新着を更新'
+  $('socialSync').textContent=chart?globalThis.t("ランキングを更新"):people||sets||s.list?globalThis.t("一覧を更新"):globalThis.t("新着を更新")
   $('socialOpen').onclick=()=>{if(group?.official)send(group.official)}
-  $('q').placeholder=people?'作者名・ユーザー名で検索':sets?'リスト名で検索':'読み込んだ作品を検索'
+  $('q').placeholder=people?globalThis.t("作者名・ユーザー名で検索"):sets?globalThis.t("リスト名で検索"):globalThis.t("読み込んだ作品を検索")
   heads.replaceChildren();tools.replaceChildren();grid.replaceChildren()
-  if(s.back.length)heads.append(action('← 一覧に戻る',goBackSocial,'backSocial'))
+  if(s.back.length)heads.append(action(globalThis.t("← 一覧に戻る"),goBackSocial,'backSocial'))
   const top=make('div','','socialTitle')
   if(s.creator)top.append(portrait(s.creator))
   const block=make('div')
   if(s.creator)block.append(make('small','@'+s.creator.handle))
-  block.append(make('h1',s.creator?.author||s.list?.title||(chart?'トレンディングビデオ':people?'フォロー中':sets?'プレイリスト':'サブスクライブ')))
+  block.append(make('h1',s.creator?.author||s.list?.title||(chart?globalThis.t("トレンディングビデオ"):people?globalThis.t("フォロー中"):sets?globalThis.t("プレイリスト"):globalThis.t("サブスクライブ"))))
   top.append(block)
-  if(s.creator?.uid)top.append(action(pinned.has(s.creator.uid)?'★ ピン留め済み':'☆ ピン留め',()=>togglePin(s.creator)))
-  if(sets)top.append(action('URLから開く',()=>{$('urlError').textContent='';$('urlForm').reset();$('urlPlaylist').showModal()}),action('＋ 新規リスト',()=>listPicker(null),'primary'))
-  if(local)top.append(action('名前の変更',()=>listPicker(null,group)),action('削除',()=>deleteList(group)))
+  if(s.creator?.uid)top.append(action(pinned.has(s.creator.uid)?globalThis.t("★ ピン留め済み"):globalThis.t("☆ ピン留め"),()=>togglePin(s.creator)))
+  if(sets)top.append(action(globalThis.t("URLから開く"),()=>{$('urlError').textContent='';$('urlForm').reset();$('urlPlaylist').showModal()}),action(globalThis.t("＋ 新規リスト"),()=>listPicker(null),'primary'))
+  if(local)top.append(action(globalThis.t("名前の変更"),()=>listPicker(null,group)),action(globalThis.t("削除"),()=>deleteList(group)))
   heads.append(top)
   let items=group?.items||[]
   const summary=make('p','', 'socialSummary')
   if(sets)items=[...localLists(),...items]
-  if(chart&&items.length&&!s.busy)top.append(action('このランキングからおすすめ',chartRecommendations))
+  if(chart&&items.length&&!s.busy)top.append(action(globalThis.t("このランキングからおすすめ"),chartRecommendations))
   if(!sets&&!people&&!s.list&&!chart){
-    for(const [kind,title] of [['videos','動画'],['images','画像'],['posts','投稿']]){
+    for(const [kind,title] of [['videos',globalThis.t("動画")],['images',globalThis.t("画像")],['posts',globalThis.t("投稿")]]){
       tools.append(action(title,()=>openSocial(s.section,{kind,creator:s.creator,back:s.back}),kind===s.kind?'selected':''))
     }
   }
   if(s.list&&items.length){
     if(local||savedGroup({kind:'playlists'})?.items.some(x=>x.id===s.list.id))
-      tools.append(action('似た作品を探す',()=>switchMode('list',s.list.id)))
-    tools.append(action('▶ 先頭から開く',()=>openPlaylistItem(items[0]),'primary'))
-    if(!local)tools.append(action('このPCにコピー',()=>listPicker(null,null,items)))
+      tools.append(action(globalThis.t("似た作品を探す"),()=>switchMode('list',s.list.id)))
+    tools.append(action(globalThis.t("▶ 先頭から開く"),()=>openPlaylistItem(items[0]),'primary'))
+    if(!local)tools.append(action(globalThis.t("このPCにコピー"),()=>listPicker(null,null,items)))
   }
   function filterButton(key,text){
     const active=key==='unseen'?s.onlyUnread:s.filter===key
@@ -301,49 +301,49 @@ function socialRender(){
     },active?'selected':'')
     btn.setAttribute('aria-pressed',String(active));tools.append(btn)
   }
-  if(!sets&&!s.list&&!s.creator)filterButton('pins','★ ピン留め')
-  if(!sets&&!people&&!s.list&&q.kind!=='posts')filterButton('unseen','未閲覧')
+  if(!sets&&!s.list&&!s.creator)filterButton('pins',globalThis.t("★ ピン留め"))
+  if(!sets&&!people&&!s.list&&q.kind!=='posts')filterButton('unseen',globalThis.t("未閲覧"))
   if(!sets&&!s.list&&!chart){
-    const sort=make('select');sort.setAttribute('aria-label','並び順')
-    sort.append(new Option(people?'フォロー順':'新着順','recent'),new Option(people?'作者名順':'タイトル順','az'))
+    const sort=make('select');sort.setAttribute('aria-label',globalThis.t("並び順"))
+    sort.append(new Option(people?globalThis.t("フォロー順"):globalThis.t("新着順"),'recent'),new Option(people?globalThis.t("作者名順"):globalThis.t("タイトル順"),'az'))
     sort.value=s.sort;sort.onchange=()=>{s.sort=sort.value;socialRender()};tools.append(sort)
   }
   const words=norm($('q').value).trim().split(/\s+/)
   const shown=items.filter(x=>(s.filter!=='pins'||pinned.has(x.uid))&&(!s.onlyUnread||!rows.get(x.key)?.opened)&&words.every(w=>norm([x.author,x.title,x.handle,x.excerpt,...(x.tags||[])].join(' ')).includes(w)))
   if(s.sort==='az')shown.sort((a,b)=>(people?a.author:a.title).localeCompare(people?b.author:b.title,'ja'))
   if(people)shown.sort((a,b)=>Number(pinned.has(b.uid))-Number(pinned.has(a.uid)))
-  const unit=people?' 人':' 件'
-  summary.textContent=(people?(group?.more?'取得済み ':'公式と照合済み ' ):sets?'公式 '+(group?.items.length||0)+' 件  ・  このPC '+localLists().length+' 件':local?'このPC  ':s.list?'公式  ':'取得済み ')+(sets?'':items.length+unit)+(shown.length!==items.length?'　／　表示 '+shown.length+unit:'')+(group?.at&&!local?'　・　'+new Date(group.at).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})+' 更新':'')
-  if(sets&&!group)summary.textContent='このPC '+localLists().length+' 件　・　公式リストは未確認です'
-  if(people&&!group)summary.textContent='作者を選ぶと、動画・画像・投稿をまとめて確認できます。'
+  const unit=people?globalThis.t(" 人"):globalThis.t(" 件")
+  summary.textContent=(people?(group?.more?globalThis.t("取得済み "):globalThis.t("公式と照合済み ") ):sets?globalThis.t("公式 {0} 件  ・  このPC {1} 件",(group?.items.length||0),(localLists().length)):local?globalThis.t("このPC  "):s.list?globalThis.t("公式  "):globalThis.t("取得済み "))+(sets?'':items.length+unit)+(shown.length!==items.length?globalThis.t("　／　表示 {0}{1}",(shown.length),(unit)):'')+(group?.at&&!local?globalThis.t("　・　{0} 更新",(new Date(group.at).toLocaleString(globalThis.uiLocale(),{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}))):'')
+  if(sets&&!group)summary.textContent=globalThis.t("このPC {0} 件　・　公式リストは未確認です",(localLists().length))
+  if(people&&!group)summary.textContent=globalThis.t("作者を選ぶと、動画・画像・投稿をまとめて確認できます。")
   if(chart&&group){
     const f=group.filters
-    summary.textContent=[group===s.preview?'先頭ページを表示中':s.busy?'前回の取得結果':'',chartModes[chartSort],f.date,f.tags,summary.textContent].filter(Boolean).join('　・　')
+    summary.textContent=[group===s.preview?globalThis.t("先頭ページを表示中"):s.busy?globalThis.t("前回の取得結果"):'',chartModes[chartSort],f.date,f.tags,summary.textContent].filter(Boolean).join('　・　')
   }
   heads.append(summary)
   grid.dataset.layout=people?'people':sets?'lists':q.kind==='posts'?'posts':'works'
   for(const x of shown.slice(0,s.limit))grid.append(people?profileTile(x,pinned.has(x.uid)):sets?listTile(x):entryTile(x))
-  if(!group&&s.list)summary.textContent=s.busy?'リストを確認しています':'未取得'
+  if(!group&&s.list)summary.textContent=s.busy?globalThis.t("リストを確認しています"):globalThis.t("未取得")
   if(!shown.length){
     const empty=make('div','','socialEmpty')
-    if(items.length)empty.append(make('h3',s.filter==='pins'&&!pinned.size?'フォロー中の作者の ☆ を押すと、ここに表示されます':'読み込み済みの項目に一致するものがありません'),action('絞り込みを解除',()=>{s.filter='all';s.onlyUnread=false;$('q').value='';socialRender()}))
-    else if(local)empty.append(make('h3','動画カードの「＋」で追加できます'),action('いいねから選ぶ',()=>change('like')))
-    else if(sets)empty.append(make('h3','お気に入りの動画をまとめましょう'),make('p','新規リストはこのPCだけに保存されます。'),action('＋ リストを作成',()=>listPicker(null)))
-    else empty.append(make('h3',!group?(s.busy||feedTab()&&(feedJob?.kind===s.kind||queueFeeds.has(s.kind))?'一覧を読み込み中…':'一覧を更新してください'):'まだ項目がありません'))
+    if(items.length)empty.append(make('h3',s.filter==='pins'&&!pinned.size?globalThis.t("フォロー中の作者の ☆ を押すと、ここに表示されます"):globalThis.t("読み込み済みの項目に一致するものがありません")),action(globalThis.t("絞り込みを解除"),()=>{s.filter='all';s.onlyUnread=false;$('q').value='';socialRender()}))
+    else if(local)empty.append(make('h3',globalThis.t("動画カードの「＋」で追加できます")),action(globalThis.t("いいねから選ぶ"),()=>change('like')))
+    else if(sets)empty.append(make('h3',globalThis.t("お気に入りの動画をまとめましょう")),make('p',globalThis.t("新規リストはこのPCだけに保存されます。")),action(globalThis.t("＋ リストを作成"),()=>listPicker(null)))
+    else empty.append(make('h3',!group?(s.busy||feedTab()&&(feedJob?.kind===s.kind||queueFeeds.has(s.kind))?globalThis.t("一覧を読み込み中…"):globalThis.t("一覧を更新してください")):globalThis.t("まだ項目がありません")))
     grid.append(empty)
   }
   const more=$('socialMore')
   feedControls()
   if(people){
     const updateButton=()=>{more.hidden=shown.length>s.limit||!group?.more}
-    more.textContent=s.busy?'読み込み中…':'次のページを読み込む'
+    more.textContent=s.busy?globalThis.t("読み込み中…"):globalThis.t("次のページを読み込む")
     more.onclick=()=>fetchSocial(true)
     updateButton()
     continueLocal(shown,x=>profileTile(x,pinned.has(x.uid)),updateButton)
     return
   }
   more.hidden=shown.length<=s.limit&&(feedTab()||!group?.more)
-  more.textContent=s.busy&&group?.more?'読み込み中…':shown.length>s.limit?'さらに表示':'次のページを読み込む'
+  more.textContent=s.busy&&group?.more?globalThis.t("読み込み中…"):shown.length>s.limit?globalThis.t("さらに表示"):globalThis.t("次のページを読み込む")
   more.onclick=()=>{
     if(shown.length>s.limit){
       if(!feedTab()){s.limit+=48;socialRender();return}
@@ -367,44 +367,44 @@ async function saveLists(lists){
 }
 function listPicker(x,edit,copy){
   const dialog=$('listPicker')
-  $('listHeading').textContent=edit?'名前の変更':x?'プレイリストに追加':'新しいプレイリスト'
+  $('listHeading').textContent=edit?globalThis.t("名前の変更"):x?globalThis.t("プレイリストに追加"):globalThis.t("新しいプレイリスト")
   $('listTarget').textContent=x?.title||''
   $('listChoices').replaceChildren()
   const entry=x?{key:x.key,title:x.title,author:x.author,uid:x.uid,handle:x.handle,thumb:x.thumb,at:x.at,tags:x.tags||[],duration:x.duration,height:x.height,published:x.published}:null
   if(x)for(const l of localLists()){
     const exists=l.items.some(y=>y.key===x.key)
-    const b=action(l.title+'　'+l.items.length+' 件'+(exists?'　✓ 追加済み':''),async()=>{
+    const b=action(globalThis.t("{0}　{1} 件{2}",(l.title),(l.items.length),(exists?globalThis.t("　✓ 追加済み"):'')),async()=>{
       b.disabled=true
-      try{await saveLists(localLists().map(y=>y.id===l.id?{...y,items:[...y.items,entry]}:y));dialog.close();toast('リストに追加しました')}
-      catch{b.disabled=false;toast('保存できませんでした')}
+      try{await saveLists(localLists().map(y=>y.id===l.id?{...y,items:[...y.items,entry]}:y));dialog.close();toast(globalThis.t("リストに追加しました"))}
+      catch{b.disabled=false;toast(globalThis.t("保存できませんでした"))}
     })
     b.disabled=exists;$('listChoices').append(b)
   }
   $('listName').value=edit?.title||''
-  $('makeList').textContent=edit?'変更':x?'作成して追加':'作成'
+  $('makeList').textContent=edit?globalThis.t("変更"):x?globalThis.t("作成して追加"):globalThis.t("作成")
   $('listForm').onsubmit=async e=>{
     e.preventDefault()
     const title=$('listName').value.trim()
-    if(!title||localLists().some(l=>l.id!==edit?.id&&l.title===title))return $('listTarget').textContent='別の名前を入力してください'
+    if(!title||localLists().some(l=>l.id!==edit?.id&&l.title===title))return $('listTarget').textContent=globalThis.t("別の名前を入力してください")
     try{
       const l=edit?{...edit,title}:{id:crypto.randomUUID(),title,local:true,items:copy|| (x?[entry]:[])}
 
       await saveLists(edit?localLists().map(o=>o.id===l.id?l:o):[l,...localLists()])
       if(edit){community.list=l;socialRender()}
-      dialog.close();toast(x?'作成して追加しました':'保存しました')
-    }catch{$('listTarget').textContent='保存できませんでした'}
+      dialog.close();toast(x?globalThis.t("作成して追加しました"):globalThis.t("保存しました"))
+    }catch{$('listTarget').textContent=globalThis.t("保存できませんでした")}
   }
   dialog.showModal()
 }
 async function editList(list,i,delta){
   const items=[...list.items]
   if(delta)[items[i],items[i+delta]]=[items[i+delta],items[i]]
-  else if(confirm('このリストから外しますか？'))items.splice(i,1)
+  else if(confirm(globalThis.t("このリストから外しますか？")))items.splice(i,1)
   else return
   await saveLists(localLists().map(l=>l.id===list.id?{...l,items}:l))
 }
 async function deleteList(list){
-  if(!confirm('このPCのリスト「'+list.title+'」を削除しますか？ 動画とメモは残ります。'))return
+  if(!confirm(globalThis.t("このPCのリスト「{0}」を削除しますか？ 動画とメモは残ります。",(list.title))))return
   await saveLists(localLists().filter(l=>l.id!==list.id));goBackSocial()
 }
 
@@ -418,9 +418,9 @@ function parsePlaylistUrl(value){
 $('urlForm').onsubmit=e=>{
   e.preventDefault()
   const id=parsePlaylistUrl($('urlValue').value)
-  if(!id)return $('urlError').textContent='IwaraのプレイリストURLを入力してください'
+  if(!id)return $('urlError').textContent=globalThis.t("IwaraのプレイリストURLを入力してください")
   $('urlPlaylist').close()
-  detail({list:{id,title:'共有プレイリスト'}})
+  detail({list:{id,title:globalThis.t('共有プレイリスト')}})
 }
 function markQueued(key){
   const item=rows.get(key)||currentGroup()?.items.find(x=>x.key===key)

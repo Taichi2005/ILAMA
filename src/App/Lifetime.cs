@@ -6,9 +6,10 @@ using Tray=System.Windows.Forms;
 partial class Luma {
     // Open the running library rather than creating a second background sync client.
     static void RunDesktop(){
-        using(var signal=new EventWaitHandle(false,EventResetMode.AutoReset,@"Local\ILAMA.Desktop.Activate.v1")){
+        string suffix=IlamaLanguage.Isolated?".i18n-test":"";
+        using(var signal=new EventWaitHandle(false,EventResetMode.AutoReset,@"Local\ILAMA.Desktop.Activate.v1"+suffix)){
             bool first;
-            using(var gate=new Mutex(true,@"Local\ILAMA.Desktop.Instance.v1",out first)){
+            using(var gate=new Mutex(true,@"Local\ILAMA.Desktop.Instance.v1"+suffix,out first)){
                 if(!first){signal.Set();return;}
                 try{
                     var app=new Application();
@@ -27,21 +28,22 @@ partial class Luma {
     System.Drawing.Icon trayImage;
     bool readyToPark,quitting;
     bool ShouldPark(){
-        return readyToPark&&!closed&&!quitting&&desired!=null&&desired.tray&&Park();
+        return !IlamaLanguage.Isolated&&readyToPark&&!closed&&!quitting&&desired!=null&&desired.tray&&Park();
     }
     bool Park(){
+        if(IlamaLanguage.Isolated)return false;
         if(!readyToPark||closed||quitting)return false;
-        if(saving||pendingSave){Post(new {note="保存が終わってからお試しください"});return false;}
+        if(saving||pendingSave){Post(new {note=IlamaLanguage.T("保存が終わってからお試しください")});return false;}
         try{
             if(tray==null){
                 trayImage=new System.Drawing.Icon(System.IO.Path.Combine(assets,"ilama.ico"),32,32);
                 var menu=new Tray.ContextMenuStrip();
-                menu.Items.Add("ILAMA を開く",null,(s,e)=>RestoreDesktop());
-                menu.Items.Add("終了",null,(s,e)=>{
+                menu.Items.Add(IlamaLanguage.T("ILAMA を開く"),null,(s,e)=>RestoreDesktop());
+                menu.Items.Add(IlamaLanguage.T("終了"),null,(s,e)=>{
                     RestoreDesktop();quitting=true;
                     try{Close();}finally{quitting=false;}
                 });
-                tray=new Tray.NotifyIcon{Text="ILAMA　クリックで開く",Icon=trayImage,ContextMenuStrip=menu};
+                tray=new Tray.NotifyIcon{Text=IlamaLanguage.T("ILAMA　クリックで開く"),Icon=trayImage,ContextMenuStrip=menu};
                 tray.MouseClick+=(s,e)=>{if(e.Button==Tray.MouseButtons.Left)RestoreDesktop();};
             }
             tray.Visible=true;

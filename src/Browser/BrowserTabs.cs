@@ -74,11 +74,11 @@ partial class Luma {
         LoadSets();
         DockPanel.SetDock(tabDeck,Dock.Top);
         frame.Children.Add(tabDeck);
-        libraryTab=StripButton("⌂  ライブラリ",()=>ShowSite(false),"ライブラリを表示　Ctrl+1");
-        plusTab=StripButton("＋",()=>NewMenu(plusTab,null),"新しいタブ　Ctrl+T");
+        libraryTab=StripButton(IlamaLanguage.T("⌂  ライブラリ"),()=>ShowSite(false),IlamaLanguage.T("ライブラリを表示　Ctrl+1"));
+        plusTab=StripButton("＋",()=>NewMenu(plusTab,null),IlamaLanguage.T("新しいタブ　Ctrl+T"));
         plusTab.FontSize=17;plusTab.Padding=new Thickness(9,2,9,2);
-        groupMenu=StripButton("グループ ▾",()=>GroupsMenu(groupMenu),"グループを作成・整理　Ctrl+Shift+G");
-        tabMenu=StripButton("一覧",()=>AllMenu(),"タブ検索、閉じたタブの復元、ブラウザ診断");
+        groupMenu=StripButton(IlamaLanguage.T("グループ ▾"),()=>GroupsMenu(groupMenu),IlamaLanguage.T("グループを作成・整理　Ctrl+Shift+G"));
+        tabMenu=StripButton(IlamaLanguage.T("一覧"),()=>AllMenu(),IlamaLanguage.T("タブ検索、閉じたタブの復元、ブラウザ診断"));
         tabDeck.Children.Add(libraryTab);
         foreach(var b in new[]{tabMenu,groupMenu,plusTab}){
             DockPanel.SetDock(b,Dock.Right);tabDeck.Children.Add(b);
@@ -140,18 +140,18 @@ partial class Luma {
         ShowPart(tabDeck,!fullScreen&&screen==null&&(pages.Count>0||groups.Count>0||recentTabs.Count>0||savedSets.Count>0));
         CancelDrag();strip.Children.Clear();
         libraryTab.Foreground=Ink(activePage==null?"#FFB6CC":"#D8DBE8");
-        tabMenu.Content="一覧  "+pages.Count+" ▾";
+        tabMenu.Content=IlamaLanguage.T("一覧  {0} ▾",pages.Count);
         FrameworkElement current=null;
         foreach(var group in groups.Concat(new TabGroup[]{null})){
             var members=pages.Where(t=>t.Group==group).ToList();
             if(group!=null){
-                var header=StripButton((group.Folded?"▸  ":"▾  ")+group.Name+"  "+members.Count,()=>{group.Folded=!group.Folded;PaintTabs();},"折りたたみ・展開　右クリックで編集");
+                var header=StripButton((group.Folded?"▸  ":"▾  ")+group.Name+"  "+members.Count,()=>{group.Folded=!group.Folded;PaintTabs();},IlamaLanguage.T("折りたたみ・展開　右クリックで編集"));
                 header.Foreground=Ink(GroupColor(group));
                 header.Background=Ink(activePage!=null&&activePage.Group==group?"#333345":"#20212C");
                 header.MouseRightButtonUp+=(s,e)=>{e.Handled=true;EditGroupMenu(header,group);};
                 header.Tag=group;
                 header.Content=new TextBlock{Text=header.Content.ToString(),MaxWidth=159,TextTrimming=TextTrimming.CharacterEllipsis};
-                header.ToolTip=group.Name+"　・　ドラッグでグループを並べ替え、右クリックで編集";
+                header.ToolTip=IlamaLanguage.T("{0}　・　ドラッグでグループを並べ替え、右クリックで編集",group.Name);
                 WireDrag(header,null,group);
                 strip.Children.Add(header);
                 if(group.Folded){if(members.Contains(activePage))current=header;continue;}
@@ -167,9 +167,9 @@ partial class Luma {
                 var caption=page.Caption=new TextBlock{Width=138,FontWeight=on?FontWeights.SemiBold:FontWeights.Normal,TextTrimming=TextTrimming.CharacterEllipsis};
                 b.Content=caption;BindCaption(page);
                 b.SetBinding(ToolTipProperty,new System.Windows.Data.Binding("ToolTip"){Source=caption});
-                var close=StripButton("",()=>ClosePage(page),"タブを閉じる　Ctrl+W");
+                var close=StripButton("",()=>ClosePage(page),IlamaLanguage.T("タブを閉じる　Ctrl+W"));
                 close.Content=LineIcon("M 1,1 L 13,13 M 13,1 L 1,13",16);
-                System.Windows.Automation.AutomationProperties.SetName(close,"タブを閉じる");
+                System.Windows.Automation.AutomationProperties.SetName(close,IlamaLanguage.T("タブを閉じる"));
                 close.Width=close.Height=34;close.Margin=new Thickness(0,1,2,1);
                 DockPanel.SetDock(close,Dock.Right);
                 close.Padding=new Thickness(0);close.Background=Ink(on?"#694256":"#303341");
@@ -196,8 +196,8 @@ partial class Luma {
     }
     void BindCaption(PageTab page){
         if(page.Caption==null)return;
-        page.Caption.Text=(page.Muted?"消音  ":"")+page.Label;
-        page.Caption.ToolTip=page.Label+"\n右クリックでグループ移動・複製・消音";
+        page.Caption.Text=page.Muted?IlamaLanguage.T("消音  {0}",page.Label):page.Label;
+        page.Caption.ToolTip=IlamaLanguage.T("{0}\n右クリックでグループ移動・複製・消音",page.Label);
     }
     void MovePage(PageTab page,TabGroup group,PageTab before=null,bool after=false){
         if(page==null||!pages.Contains(page)||page==before)return;
@@ -240,55 +240,55 @@ partial class Luma {
         return items;
     }
     void Heading(StackPanel panel,string title){
-        panel.Children.Add(new TextBlock{Text=title,Foreground=Ink("#ADB2C6"),FontSize=12,Margin=new Thickness(10,6,6,5),TextTrimming=TextTrimming.CharacterEllipsis});
+        panel.Children.Add(new TextBlock{Text=title,Foreground=Ink("#ADB2C6"),FontSize=12,Margin=new Thickness(10,6,6,5),TextWrapping=TextWrapping.Wrap});
     }
     Button Option(StackPanel panel,string text,Action action,string tint="#E4E5EF"){
         var b=StripButton("",()=>{fly.IsOpen=false;action();},text);
-        b.Content=new TextBlock{Text=text,Width=222,TextTrimming=TextTrimming.CharacterEllipsis};
+        b.Content=new TextBlock{Text=text,MaxWidth=222,TextWrapping=TextWrapping.Wrap};
         b.Foreground=Ink(tint);panel.Children.Add(b);return b;
     }
     void NewMenu(FrameworkElement anchor,TabGroup group){
         var panel=MenuAt(anchor);
-        Heading(panel,group==null?"新しいタブ":group.Name+" に追加");
-        Option(panel,"Iwara  ホーム",()=>NewPage(OfficialTab,root,group));
-        Option(panel,"Iwara  動画一覧",()=>NewPage(OfficialTab,root+"videos",group));
+        Heading(panel,group==null?IlamaLanguage.T("新しいタブ"):IlamaLanguage.T("{0} に追加",group.Name));
+        Option(panel,IlamaLanguage.T("Iwara  ホーム"),()=>NewPage(OfficialTab,root,group));
+        Option(panel,IlamaLanguage.T("Iwara  動画一覧"),()=>NewPage(OfficialTab,root+"videos",group));
         foreach(var i in Enumerable.Range(0,4))Option(panel,tabNames[i],()=>NewPage(i,TabRoot(i),group));
-        Option(panel,"＋  グループを作成",()=>EditGroup(null,null),"#FFB3CD");
+        Option(panel,IlamaLanguage.T("＋  グループを作成"),()=>EditGroup(null,null),"#FFB3CD");
     }
     void PageMenu(FrameworkElement anchor,PageTab page){
         var panel=MenuAt(anchor);
         Heading(panel,page.Label);
-        Option(panel,"タブを複製",()=>Duplicate(page));
-        if(page.Kind>=4)Option(panel,page.Muted?"消音を解除":"このタブを消音",()=>{
+        Option(panel,IlamaLanguage.T("タブを複製"),()=>Duplicate(page));
+        if(page.Kind>=4)Option(panel,page.Muted?IlamaLanguage.T("消音を解除"):IlamaLanguage.T("このタブを消音"),()=>{
             page.Muted=!page.Muted;
             if(activePage==page&&page.View.CoreWebView2!=null)(page.Kind==OfficialTab?site:page.View).CoreWebView2.IsMuted=page.Muted;
             PaintTabs();
         });
-        Heading(panel,"グループへ移動");
-        Option(panel,"＋  新しいグループ",()=>EditGroup(null,page),"#FFB3CD");
+        Heading(panel,IlamaLanguage.T("グループへ移動"));
+        Option(panel,IlamaLanguage.T("＋  新しいグループ"),()=>EditGroup(null,page),"#FFB3CD");
         foreach(var g in groups)Option(panel,(g==page.Group?"✓  ":"●  ")+g.Name,()=>MovePage(page,g),GroupColor(g));
-        if(page.Group!=null)Option(panel,"グループから外す",()=>MovePage(page,null));
-        Option(panel,"閉じる    Ctrl+W",()=>ClosePage(page));
+        if(page.Group!=null)Option(panel,IlamaLanguage.T("グループから外す"),()=>MovePage(page,null));
+        Option(panel,IlamaLanguage.T("閉じる    Ctrl+W"),()=>ClosePage(page));
     }
     void GroupsMenu(FrameworkElement anchor){
-        var panel=MenuAt(anchor);Heading(panel,"タブグループ");
-        Option(panel,activePage==null?"＋  グループを作成":"＋  このタブで新規作成",()=>EditGroup(null,activePage),"#FFB3CD");
+        var panel=MenuAt(anchor);Heading(panel,IlamaLanguage.T("タブグループ"));
+        Option(panel,activePage==null?IlamaLanguage.T("＋  グループを作成"):IlamaLanguage.T("＋  このタブで新規作成"),()=>EditGroup(null,activePage),"#FFB3CD");
         foreach(var g in groups)Option(panel,"●  "+g.Name+"   "+pages.Count(x=>x.Group==g),()=>EditGroupMenu(groupMenu,g),GroupColor(g));
-        if(groups.Count==0)Heading(panel,"タブを右クリックして移動できます");
-        if(savedSets.Count>0)Heading(panel,"このPCに保存済み");
-        foreach(var set in savedSets)Option(panel,set.name+"　"+set.links.Length+" 件    ›",()=>SavedMenu(set));
+        if(groups.Count==0)Heading(panel,IlamaLanguage.T("タブを右クリックして移動できます"));
+        if(savedSets.Count>0)Heading(panel,IlamaLanguage.T("このPCに保存済み"));
+        foreach(var set in savedSets)Option(panel,IlamaLanguage.T("{0}　{1} 件    ›",set.name,set.links.Length),()=>SavedMenu(set));
     }
     void EditGroupMenu(FrameworkElement anchor,TabGroup g){
         var panel=MenuAt(anchor);Heading(panel,g.Name);
-        if(activePage!=null&&activePage.Group!=g)Option(panel,"現在のタブをここへ移動",()=>MovePage(activePage,g));
-        Option(panel,"＋  このグループで開く",()=>NewMenu(groupMenu,g));
+        if(activePage!=null&&activePage.Group!=g)Option(panel,IlamaLanguage.T("現在のタブをここへ移動"),()=>MovePage(activePage,g));
+        Option(panel,IlamaLanguage.T("＋  このグループで開く"),()=>NewMenu(groupMenu,g));
         if(pages.Any(p=>p.Group==g)){
             bool update=savedSets.Any(s=>s.name==g.Name);
-            Option(panel,update?"同名の保存内容を更新":"このPCにグループを保存",()=>SaveSet(g),"#8EDFC8");
+            Option(panel,update?IlamaLanguage.T("同名の保存内容を更新"):IlamaLanguage.T("このPCにグループを保存"),()=>SaveSet(g),"#8EDFC8");
         }
-        Option(panel,"名前と色を変更",()=>EditGroup(g,null));
-        Option(panel,g.Folded?"展開する":"折りたたむ",()=>{g.Folded=!g.Folded;PaintTabs();});
-        Option(panel,"グループを解除してタブを残す",()=>Ungroup(g));
+        Option(panel,IlamaLanguage.T("名前と色を変更"),()=>EditGroup(g,null));
+        Option(panel,g.Folded?IlamaLanguage.T("展開する"):IlamaLanguage.T("折りたたむ"),()=>{g.Folded=!g.Folded;PaintTabs();});
+        Option(panel,IlamaLanguage.T("グループを解除してタブを残す"),()=>Ungroup(g));
     }
     void Ungroup(TabGroup g){
         foreach(var p in pages.Where(x=>x.Group==g))p.Group=null;
@@ -296,7 +296,7 @@ partial class Luma {
         groups.Remove(g);PaintTabs();
     }
     void EditGroup(TabGroup g,PageTab page){
-        var panel=MenuAt(groupMenu);Heading(panel,g==null?"グループを作成":"グループを編集");
+        var panel=MenuAt(groupMenu);Heading(panel,g==null?IlamaLanguage.T("グループを作成"):IlamaLanguage.T("グループを編集"));
         var input=new TextBox{Text=g==null?"":g.Name,MaxLength=24,Background=Ink("#15161E"),Foreground=Brushes.White,
            CaretBrush=Brushes.White,Padding=new Thickness(8),Margin=new Thickness(4),BorderBrush=Ink("#52576A")};
         panel.Children.Add(input);
@@ -305,7 +305,7 @@ partial class Luma {
         Action repaint=()=>{for(int n=0;n<row.Children.Count;n++)((Button)row.Children[n]).Content=n==color?"◉":"●";};
         for(int i=0;i<groupColors.Length;i++){
             int n=i;
-            var b=StripButton("●",()=>{color=n;repaint();},"色 "+(i+1));
+            var b=StripButton("●",()=>{color=n;repaint();},IlamaLanguage.T("色 {0}",i+1));
             b.Foreground=Ink(groupColors[i]);b.FontSize=20;b.Padding=new Thickness(6,2,6,2);row.Children.Add(b);
         }
         repaint();
@@ -314,7 +314,7 @@ partial class Luma {
         Action save=()=>{
             var name=input.Text.Trim();
             if(name==""||groups.Any(x=>x!=g&&String.Equals(x.Name,name,StringComparison.OrdinalIgnoreCase))){
-                error.Text=name==""?"グループ名を入力してください":"同じ名前のグループがあります";input.Focus();return;
+                error.Text=name==""?IlamaLanguage.T("グループ名を入力してください"):IlamaLanguage.T("同じ名前のグループがあります");input.Focus();return;
             }
             var target=g??new TabGroup();
             target.Name=name;target.Color=color;
@@ -322,7 +322,7 @@ partial class Luma {
             fly.IsOpen=false;
             if(page!=null)MovePage(page,target);else PaintTabs();
         };
-        var submit=StripButton(g==null?"作成":"保存",save,"Enter で確定",true);panel.Children.Add(submit);
+        var submit=StripButton(g==null?IlamaLanguage.T("作成"):IlamaLanguage.T("保存"),save,IlamaLanguage.T("Enter で確定"),true);panel.Children.Add(submit);
         input.KeyDown+=(s,e)=>{if(e.Key==Key.Enter&&!e.ImeProcessedKey.Equals(Key.Enter)){save();e.Handled=true;}};
         Dispatcher.BeginInvoke(new Action(()=>{input.Focus();input.SelectAll();}));
     }
@@ -368,11 +368,11 @@ partial class Luma {
             File.WriteAllText(path,json.Serialize(next));
             if(File.Exists(SetsFile))File.Replace(path,SetsFile,null);else File.Move(path,SetsFile);
             savedSets.Clear();savedSets.AddRange(next);
-        }catch{MessageBox.Show(this,"グループを保存できませんでした。保存先を確認してください。","ILAMA");}
+        }catch{MessageBox.Show(this,IlamaLanguage.T("グループを保存できませんでした。保存先を確認してください。"),"ILAMA");}
     }
     void SaveSet(TabGroup g){
         var urls=pages.Where(p=>p.Group==g).Select(p=>Bookmark(ReopenAddress(p))).Where(s=>s!="").ToArray();
-        if(urls.Length==0){MessageBox.Show(this,"保存できるタブがありません。","ILAMA");return;}
+        if(urls.Length==0){MessageBox.Show(this,IlamaLanguage.T("保存できるタブがありません。"),"ILAMA");return;}
         var next=savedSets.Where(s=>s.name!=g.Name).ToList();
         next.Add(new SavedSet{name=g.Name,color=g.Color,links=urls});
         StoreSets(next);GroupsMenu(groupMenu);
@@ -391,26 +391,26 @@ partial class Luma {
     }
     void SavedMenu(SavedSet set){
         var panel=MenuAt(groupMenu);
-        Heading(panel,set.name+"　"+set.links.Length+" タブ");
-        Option(panel,"新しいグループとして開く",()=>RestoreSet(set));
-        Option(panel,"保存したグループを削除",()=>{
-            if(MessageBox.Show(this,"「"+set.name+"」の保存を削除しますか？ 開いているタブは残ります。","ILAMA",MessageBoxButton.YesNo)==MessageBoxResult.Yes)
+        Heading(panel,IlamaLanguage.T("{0}　{1} タブ",set.name,set.links.Length));
+        Option(panel,IlamaLanguage.T("新しいグループとして開く"),()=>RestoreSet(set));
+        Option(panel,IlamaLanguage.T("保存したグループを削除"),()=>{
+            if(MessageBox.Show(this,IlamaLanguage.T("「{0}」の保存を削除しますか？ 開いているタブは残ります。",set.name),"ILAMA",MessageBoxButton.YesNo)==MessageBoxResult.Yes)
                 StoreSets(savedSets.Where(s=>s!=set).ToList());
         },"#FFB3CD");
     }
     void AllMenu(){
         var panel=MenuAt(tabMenu);
-        var diagnostic=Option(panel,"ブラウザ診断",ShowBrowserReport,"#8EDFC8");
-        Button undo=recentTabs.Count>0?Option(panel,"↶  閉じたタブを開く   Ctrl+Shift+T",Reopen,"#FFB3CD"):null;
+        var diagnostic=Option(panel,IlamaLanguage.T("ブラウザ診断"),ShowBrowserReport,"#8EDFC8");
+        Button undo=recentTabs.Count>0?Option(panel,IlamaLanguage.T("↶  閉じたタブを開く   Ctrl+Shift+T"),Reopen,"#FFB3CD"):null;
         var filter=new TextBox{Background=Ink("#15161E"),Foreground=Brushes.White,CaretBrush=Brushes.White,
             Padding=new Thickness(8),Margin=new Thickness(4),BorderBrush=Ink("#52576A")};
-        Heading(panel,"タブ検索　・　タイトル / グループ / サイト");
+        Heading(panel,IlamaLanguage.T("タブ検索　・　タイトル / グループ / サイト"));
         panel.Children.Add(filter);
         var entries=new Dictionary<Button,string>();
         foreach(var page in OrderedPages()){var button=Option(panel,(activePage==page?"✓  ":"")+(page.Group==null?"":page.Group.Name+"  /  ")+page.Label,()=>ActivatePage(page),page.Group==null?"#DFE2EE":GroupColor(page.Group));
             entries[button]=((TextBlock)button.Content).Text+" "+new Uri(page.Address).Host;
         }
-        var empty=new TextBlock{Text="一致するタブはありません",Margin=new Thickness(10),Foreground=Ink("#C2C7D8")};
+        var empty=new TextBlock{Text=IlamaLanguage.T("一致するタブはありません"),Margin=new Thickness(10),Foreground=Ink("#C2C7D8")};
         panel.Children.Add(empty);ShowPart(empty,false);
         filter.TextChanged+=(s,e)=>{
             ShowPart(diagnostic,filter.Text.Trim()=="");
@@ -551,6 +551,7 @@ partial class Luma {
         ShowPart(site,false);ShowPart(bar,false);tick.Stop();
     }
     void ShowSite(bool yes,bool defaultPage=true){
+        if(IlamaLanguage.Isolated&&yes)return;
         if(yes){
             var existing=pages.Where(x=>x.Kind==OfficialTab).OrderByDescending(x=>x.LastActive).FirstOrDefault();
             if(existing!=null)ActivatePage(existing);else NewPage(OfficialTab,root+"favorites/videos",null);
@@ -562,6 +563,7 @@ partial class Luma {
         ShowPart(home,true);home.Focus();PaintTabs();
     }
     void Navigate(string url){
+        if(IlamaLanguage.Isolated)return;
         if(!Safe(url))return;
         if(activePage==null||activePage.Kind!=OfficialTab){
             var list=activePage==null?queue:null;
@@ -577,6 +579,7 @@ partial class Luma {
         site.Focus();
     }
     void OpenTab(int i,string url=null,bool reload=false,bool original=false){
+        if(IlamaLanguage.Isolated)return;
         if(i<0||i>4||original&&!ArticleUrl(i,url))return;
         var parent=activePage==null?null:activePage.Parent;
         PageTab p;
@@ -596,6 +599,7 @@ partial class Luma {
         ActivatePage(p,url,reload,original);
     }
     void NewPage(int kind,string url,TabGroup group,PageTab parent=null,string article="",PlaylistQueue list=null,bool lazy=false){
+        if(IlamaLanguage.Isolated)return;
         Uri u;
         if(kind<0||kind>OfficialTab||!WebPage(url,out u))return;
         if(kind<4?u.Host!=tabHosts[kind]:kind==4?!OutsideVideo(url):!Safe(url))return;
@@ -628,6 +632,7 @@ partial class Luma {
         if(!closed&&pages.Contains(p))ObservePage(p);
     }
     async void ActivatePage(PageTab p,string url=null,bool reload=false,bool original=false){
+        if(IlamaLanguage.Isolated)return;
         if(closed||!pages.Contains(p))return;
         if(p==activePage&&p.Ready!=null&&!reload&&url==null){
             if(p.Group!=null)p.Group.Folded=false;
@@ -646,9 +651,9 @@ partial class Luma {
             queue=p.Queue;
             ShowPart(bar,true);ControlsForVideo(false);
             if(returnIndex>=0&&returnIndex<4){
-                tabReturn.Content="掲載元へ";tabReturn.ToolTip=tabNames[returnIndex];ShowPart(tabReturn,true);
+                tabReturn.Content=IlamaLanguage.T("掲載元へ");tabReturn.ToolTip=tabNames[returnIndex];ShowPart(tabReturn,true);
             }
-            status.Text="読み込み中…";
+            status.Text=IlamaLanguage.T("読み込み中…");
         }else{
             queue=null;UpdateQueue("");tabIndex=i;readers[i]=p.View;
             if(i<4)returnIndex=i;
@@ -656,7 +661,7 @@ partial class Luma {
                 ShowPart(frameToggle,hostedPlayer!=null&&hostedPlayer.IsDestroyed()==0);
             }
             ShowPart(tabBar,true);ShowPart(tabSurface,true);
-            ShadeLabel(readerDark,ReaderHost());TabHint("開いています…");
+            ShadeLabel(readerDark,ReaderHost());TabHint(IlamaLanguage.T("開いています…"));
         }
         ShowPart(p.View,true);PaintTabs();HistoryState();
         try{
@@ -698,8 +703,8 @@ partial class Luma {
         }catch(Exception){
             if(p.Ready!=null&&p.Ready.IsFaulted)p.Ready=null;
             if(!closed&&activePage==p){
-                if(i==OfficialTab)status.Text="タブを開けませんでした。再度選択してください";
-                else TabHint("タブを開けませんでした。再度選択してください");
+                if(i==OfficialTab)status.Text=IlamaLanguage.T("タブを開けませんでした。再度選択してください");
+                else TabHint(IlamaLanguage.T("タブを開けませんでした。再度選択してください"));
             }
         }
     }

@@ -69,7 +69,7 @@ const covers=(()=>{
       rec.loaded=url;delete el.dataset.unavailable
       const high=url===rec.original
       img.classList.toggle('hdLayer',high)
-      img.title=high?'高画質　'+img.naturalWidth+' × '+img.naturalHeight+' px':''
+      img.title=high?globalThis.t("高画質　{0} × {1} px",(img.naturalWidth),(img.naturalHeight)):''
       if(high)el.dataset.quality='hd'
       else delete el.dataset.quality
       img.hidden=false
@@ -92,7 +92,7 @@ const covers=(()=>{
   function update(){
     control.classList.toggle('active',hd)
     control.setAttribute('aria-pressed',String(hd))
-    control.title=hd?'高画質サムネイル ON ・ 押すと通信量を節約':'標準サムネイル ・ 押すと高画質に切り替え'
+    control.title=hd?globalThis.t("高画質サムネイル ON ・ 押すと通信量を節約"):globalThis.t("標準サムネイル ・ 押すと高画質に切り替え")
   }
   function refresh(){
     for(const img of document.querySelectorAll('img.coverPhoto')){
@@ -106,7 +106,7 @@ const covers=(()=>{
   control.onclick=()=>{
     hd=!hd;localStorage.setItem('hdCovers',hd?'on':'off')
     failures.clear();update();refresh()
-    toast(hd?'高画質サムネイルをオンにしました':'標準サムネイルに切り替えました')
+    toast(hd?globalThis.t("高画質サムネイルをオンにしました"):globalThis.t("標準サムネイルに切り替えました"))
   }
   // The CSS blur applies to the existing photo. Do not discard it.
   $('blur').addEventListener('click',()=>queueMicrotask(()=>{if(useHD())refresh()}))

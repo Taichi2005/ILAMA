@@ -6,7 +6,7 @@ try {
         & node --check $f.FullName
         if ($LASTEXITCODE) { throw "JS syntax: $($f.Name)" }
     }
-    foreach ($test in 'qa/library.cjs','qa/circle-source.cjs','qa/circle-rate.cjs') {
+    foreach ($test in 'qa/library.cjs','qa/circle-source.cjs','qa/circle-rate.cjs','qa/i18n-catalog.cjs') {
         & node $test
         if ($LASTEXITCODE) { throw "Test failed: $test" }
     }

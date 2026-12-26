@@ -104,12 +104,13 @@ partial class Luma : Window {
             new Uri(System.IO.Path.Combine(assets,"ilama.png")))});
         splash.Children.Add(new TextBlock{Text="ILAMA",FontWeight=FontWeights.Bold,FontSize=28,
             TextAlignment=TextAlignment.Center,Margin=new Thickness(0,10,0,5)});
-        splash.Children.Add(new TextBlock{Text="ライブラリを開いています…",FontSize=13,
+        splash.Children.Add(new TextBlock{Text=IlamaLanguage.T("ライブラリを開いています…"),FontSize=13,
             TextAlignment=TextAlignment.Center,Foreground=Ink("#C9C5DE")});
         Width=1330;Height=880;MinWidth=840;MinHeight=540;
         WindowStartupLocation=WindowStartupLocation.CenterScreen;
         Background=Ink("#13141A");Foreground=Brushes.White;
-        FontFamily=new FontFamily("Yu Gothic UI");FontSize=14;
+        Language=System.Windows.Markup.XmlLanguage.GetLanguage(IlamaLanguage.Current);
+        FontFamily=new FontFamily(IlamaLanguage.Current=="zh-Hans"?"Microsoft YaHei UI":IlamaLanguage.Current=="zh-Hant"?"Microsoft JhengHei UI":IlamaLanguage.Current=="ko"?"Malgun Gothic":IlamaLanguage.Current=="en"?"Segoe UI":"Yu Gothic UI");FontSize=14;
         Content=rootView;rootView.Children.Add(frame);
         BuildTabDeck();
         DockPanel.SetDock(bar,Dock.Top);

@@ -38,3 +38,10 @@ aside button[data-social=circle]{gap:7px;font-size:13px;letter-spacing:-.2px}
 .circleSource select{margin:0;min-width:0;padding:5px 6px;font-size:12px;max-width:120px}
 .circleCard[data-guess] .circleKind{color:#ffda95;background:#2f2518ed}
 .circleSource span{min-width:130px}
+
+/* Localized labels are allowed to wrap without moving or truncating controls. */
+html:not(:lang(ja)) aside button,html:not(:lang(ja)) aside #help,html:not(:lang(ja)) aside .bottom button{white-space:normal;line-height:1.24;overflow-wrap:anywhere;height:auto}
+html:not(:lang(ja)) aside button span{flex:none}
+html:not(:lang(ja)) header button{height:auto;min-height:36px;white-space:normal;overflow-wrap:anywhere}
+html:not(:lang(ja)) dialog button{white-space:normal;overflow-wrap:anywhere}
+.languagePrefs{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}.languagePrefs label{display:block}.languagePrefs select{width:100%;max-width:100%}.languagePrefs #languageStatus{color:#bdc0cf;line-height:1.45;overflow-wrap:anywhere;font-size:13px}

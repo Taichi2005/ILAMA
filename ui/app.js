@@ -7,7 +7,7 @@ function toast(msg){$('toast').textContent=msg;$('toast').hidden=false;clearTime
 function persist(changes,remove=false){
   globalThis.bumpRecommendations?.()
   const tx=db.transaction('works','readwrite'),store=tx.objectStore('works')
-  tx.onabort=()=>{alert('保存に失敗しました。空き容量を確認してください。');location.reload()}
+  tx.onabort=()=>{alert(globalThis.t("保存に失敗しました。空き容量を確認してください。"));location.reload()}
   for(let x of changes){
     if(x.reason||x.signals!=null||x.origins){const {reason,matchReason,signals,score,inPool,inFeed,inCircle,relation,charts,origins,facets,...base}=x;x=base}
     if(remove){rows.delete(x.key);store.delete(x.key)}
@@ -17,7 +17,7 @@ function persist(changes,remove=false){
 }
 const openDb=indexedDB.open('luma',1)
 openDb.onupgradeneeded=()=>openDb.result.createObjectStore('works',{keyPath:'key'})
-openDb.onerror=()=>alert('保存領域を開けませんでした。')
+openDb.onerror=()=>alert(globalThis.t("保存領域を開けませんでした。"))
 openDb.onsuccess=()=>{
   db=openDb.result
   const query=db.transaction('works').objectStore('works').getAll()
@@ -62,6 +62,7 @@ function merge(data){
 }
 chrome.webview.addEventListener('message',e=>{
   const d=e.data
+  if(d?.languageState)return // i18n.js handles the preference acknowledgement.
   if(d.circleObserved){circle.observed(d);return}
   if(d.circleTraffic){circle.traffic(d);return}
   if(d.circle){circle.receive(d);return}
@@ -84,48 +85,48 @@ chrome.webview.addEventListener('message',e=>{
     $('resident').checked=!!d.desired.tray
     $('autoRules').checked=!d.desired.noUpdates
     $('checkRules').hidden=d.active.noUpdates||d.active.allowAds
-    updateRuleUI(d.active.noUpdates?'自動更新オフ':d.ruleState,d.ruleBusy)
+    updateRuleUI(d.active.noUpdates?globalThis.t("自動更新オフ"):d.ruleState,d.ruleBusy)
     $('shield').checked=!d.desired.allowAds
     $('autoRules').disabled=!$('shield').checked
-    $('shieldCount').textContent=d.active.allowAds?'現在オフ':'起動後 '+d.blocked.toLocaleString()+' 件を遮断'
-    const mb=v=>v<0?'計測待ち':(v/1048576).toFixed(1)+' MB'
-    $('stats').textContent='ブラウザ '+mb(d.browser)+'　サムネイル '+mb(d.thumb)+'　再利用 '+d.hits+' 回\n画像応答 '+d.received+' 件　対象 '+d.eligible+' 件　保存 '+d.stored+' 件　エラー '+d.failed+' 件\n'+d.policy
+    $('shieldCount').textContent=d.active.allowAds?globalThis.t("現在オフ"):globalThis.t("起動後 {0} 件を遮断",(d.blocked.toLocaleString(globalThis.uiLocale())))
+    const mb=v=>v<0?globalThis.t("計測待ち"):(v/1048576).toFixed(1)+' MB'
+    $('stats').textContent=globalThis.t("ブラウザ {0}　サムネイル {1}　再利用 {2} 回\n画像応答 {3} 件　対象 {4} 件　保存 {5} 件　エラー {6} 件\n{7}",(mb(d.browser)),(mb(d.thumb)),(d.hits),(d.received),(d.eligible),(d.stored),(d.failed),(d.policy))
     $('startQuality').value=d.desired.sharp?'sharp':'natural'
     $('expandVideo').checked=!d.desired.windowed
     $('proxy').value=d.desired.proxy;proxies();$('capacity').value=d.desired.size
-    const mode='WPF 合成表示 ・ 自動デコード'
-    $('configNote').textContent='起動時の指定　'+mode+' ／ '+(d.active.size?d.active.size+' MB':'自動')+' ／ '+(d.active.proxy?'プロキシ '+d.active.proxy.split('\n').length+' 件':'Windows の接続設定')
-    $('lastRun').textContent=localStorage.getItem('timing')||'更新後に所要時間を表示します。'
+    const mode=globalThis.t("WPF 合成表示 ・ 自動デコード")
+    $('configNote').textContent=globalThis.t("起動時の指定　{0} ／ {1} ／ {2}",(mode),(d.active.size?d.active.size+' MB':globalThis.t("自動")),(d.active.proxy?globalThis.t("プロキシ {0} 件",(d.active.proxy.split('\n').length)):globalThis.t("Windows の接続設定")))
+    $('lastRun').textContent=localStorage.getItem('timing')||globalThis.t("更新後に所要時間を表示します。")
     return
   }
-  if(d.saved){$('configNote').textContent='保存しました。常駐はすぐに反映されます。通信設定の変更は完全に終了してから開き直してください。';return}
+  if(d.saved){$('configNote').textContent=globalThis.t("保存しました。常駐はすぐに反映されます。通信設定の変更は完全に終了してから開き直してください。");return}
   if('sync' in d){
     $('job').hidden=false;$('report').textContent=d.progress
     $('job').classList.toggle('running',d.sync)
-    $('stop').textContent=d.sync?'停止':'閉じる'
+    $('stop').textContent=d.sync?globalThis.t("停止"):globalThis.t("閉じる")
     for(const id of ['sync','batch','refresh','start','wide','clear'])$(id).disabled=d.sync
     if(!d.sync){
       setTimeout(pumpFeeds,300)
-      localStorage.setItem('timing',new Date().toLocaleString('ja-JP')+'　'+d.progress)
-      if(d.audit)localStorage.setItem('likeAudit',new Date().toLocaleString('ja-JP')+'　'+d.progress)
+      localStorage.setItem('timing',new Date().toLocaleString(globalThis.uiLocale())+'　'+d.progress)
+      if(d.audit)localStorage.setItem('likeAudit',new Date().toLocaleString(globalThis.uiLocale())+'　'+d.progress)
       if(!globalThis.communityActive&&d.destination&&(tab!==d.destination||d.audit)&&!(tab==='rec'&&d.audit))change(d.destination);else render()
       if(d.destination)scrollTo(0,0)
     }
     return
   }
-  if(e.data.unavailable)return toast('新着を取得できませんでした。保存済みの一覧を表示します。')
+  if(e.data.unavailable)return toast(globalThis.t("新着を取得できませんでした。保存済みの一覧を表示します。"))
   if(e.data.paste)return $('paste').click()
   const n=merge(e.data)
-  if(e.data.showRecommendations){change('rec');toast('新着から '+n+' 件の候補を確認しました')}
+  if(e.data.showRecommendations){change('rec');toast(globalThis.t("新着から {0} 件の候補を確認しました",(n)))}
   else if(e.data.manual||(!e.data.bulk&&!results.length&&tab==='like'&&e.data.kind==='pool'))change(e.data.kind)
-  if(e.data.manual)toast(n+' 件を追加・更新しました')
+  if(e.data.manual)toast(globalThis.t("{0} 件を追加・更新しました",(n)))
 })
 function card(x,community=false){
   const el=make('article'),a=make('a'),cover=make('div','','cover')
   a.tabIndex=0;a.title=x.title
   const newPage=()=>send('newPage:'+(x.outUrl||'https://www.iwara.tv/'+x.key))
   if(x.service!=='掲載記事'){
-    a.title+='　・　Ctrl＋クリックで新しいタブ'
+    a.title+=globalThis.t("　・　Ctrl＋クリックで新しいタブ")
     a.onauxclick=e=>{if(e.button===1){e.preventDefault();newPage()}}
   }
   a.onclick=e=>{
@@ -140,27 +141,27 @@ function card(x,community=false){
   cover.append(make('b',x.author||x.key))
   if(x.thumb)covers.observe(cover,x.thumb)
   if(x.key.startsWith('video/'))digest.attach(cover,x)
-  cover.append(make('span',x.outUrl?x.service+(x.service==='掲載記事'?' ↗':' ▶'):x.key.startsWith('video/')?(x.duration?Math.floor(x.duration/60)+':'+String(x.duration%60).padStart(2,'0'):'▶ 動画'):'▧ 画像'))
+  cover.append(make('span',x.outUrl?(x.service==='掲載記事'?globalThis.t(x.service):x.service)+(x.service==='掲載記事'?' ↗':' ▶'):x.key.startsWith('video/')?(x.duration?Math.floor(x.duration/60)+':'+String(x.duration%60).padStart(2,'0'):globalThis.t("▶ 動画")):globalThis.t("▧ 画像")))
   if(x.key.startsWith('video/'))cover.append(make('div','▶','playIcon'))
   if(x.seconds&&x.duration){
     const progress=make('div','','progress');progress.style.width=(100*x.seconds/x.duration)+'%';cover.append(progress)
-    cover.append(make('span',Math.floor(x.seconds/60)+':'+String(x.seconds%60).padStart(2,'0')+' まで再生','position'))
+    cover.append(make('span',globalThis.t("{0}:{1} まで再生",(Math.floor(x.seconds/60)),(String(x.seconds%60).padStart(2,'0'))),'position'))
   }
-  const meta=make('div',[x.author||'作者不明',...tagList(x).slice(0,2).map(t=>'#'+t)].join('　'),'meta')
-  if(x.author){meta.title='この作者で絞り込み';meta.onclick=e=>{e.stopPropagation();if(community&&atlas.active()){atlas.byAuthor(x);return}if(community&&x.handle){openCreator(x);return}$('author').value=x.author;render();scrollTo(0,0)}}
+  const meta=make('div',[x.author||globalThis.t("作者不明"),...tagList(x).slice(0,2).map(t=>'#'+t)].join('　'),'meta')
+  if(x.author){meta.title=globalThis.t("この作者で絞り込み");meta.onclick=e=>{e.stopPropagation();if(community&&atlas.active()){atlas.byAuthor(x);return}if(community&&x.handle){openCreator(x);return}$('author').value=x.author;render();scrollTo(0,0)}}
   a.append(cover,make('h3',x.title),meta)
   if(x.memo){const memo=make('div','✎ '+x.memo,'memo');memo.title=x.memo;a.append(memo)}
   if(tab==='rec'&&!community&&x.reason){const r=make('div',x.reason,'reason');r.title=x.reason;a.append(r)}
   el.append(a)
-  const star=make('button',x.star?'★':'☆',x.star?'starred':'');star.title=x.star?'あとで見るから外す':'あとで見る'
+  const star=make('button',x.star?'★':'☆',x.star?'starred':'');star.title=x.star?globalThis.t("あとで見るから外す"):globalThis.t("あとで見る")
   star.setAttribute('aria-label',star.title)
   star.onclick=()=>{
     const item=rows.get(x.key)||x
     item.star=!item.star;persist([item])
-    render();toast(item.star?'あとで見るに保存しました':'あとで見るから外しました')
+    render();toast(item.star?globalThis.t("あとで見るに保存しました"):globalThis.t("あとで見るから外しました"))
   }
   const details=make('button',x.memo||x.labels?.length?'✎':'•••','remove')
-  details.title='マイタグ・メモ・URL・削除'
+  details.title=globalThis.t("マイタグ・メモ・URL・削除")
   details.setAttribute('aria-label',details.title)
   details.onclick=()=>{
     if((community||tab==='rec')&&!rows.has(x.key))persist([x])
@@ -172,7 +173,7 @@ function card(x,community=false){
   el.oncontextmenu=e=>{e.preventDefault();details.click()}
   if(x.key.startsWith('video/')){
     const add=make('button','＋','toList')
-    add.title='プレイリストに追加'
+    add.title=globalThis.t("プレイリストに追加")
     add.setAttribute('aria-label',add.title)
     add.onclick=()=>listPicker(x)
     el.append(add)
@@ -188,16 +189,16 @@ $('storeNote').onclick=()=>{
   x.labels=[...new Set($('labels').value.split(/[、,，]/).map(t=>t.trim()).filter(Boolean))]
   x.memo=$('memo').value.trim()
   persist([x])
-  $('details').close();render();toast('タグとメモを保存しました')
+  $('details').close();render();toast(globalThis.t("タグとメモを保存しました"))
 }
 $('copyUrl').onclick=async()=>{
   const url=edited()?.outUrl||'https://www.iwara.tv/'+editing.key
-  try{await navigator.clipboard.writeText(url);$('noteStatus').textContent='コピーしました'}
+  try{await navigator.clipboard.writeText(url);$('noteStatus').textContent=globalThis.t("コピーしました")}
   catch{$('noteStatus').textContent=url}
 }
 $('deleteOne').onclick=()=>{
   const x=edited()
-  if(!x||!confirm('この作品とメモをアプリの一覧から外しますか？'))return
+  if(!x||!confirm(globalThis.t("この作品とメモをアプリの一覧から外しますか？")))return
   persist([x],true)
   $('details').close();render()
 }
@@ -209,30 +210,30 @@ function render(){
   $('sync').hidden=landing;$('batch').hidden=false
   $('welcome').hidden=!landing;$('library').hidden=landing
   document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab))
-  $('sync').textContent=likes.length?'いいねを更新':'いいねを取り込む'
+  $('sync').textContent=likes.length?globalThis.t("いいねを更新"):globalThis.t("いいねを取り込む")
   $('likeCount').textContent=likes.length||''; $('starCount').textContent=all.filter(x=>x.star).length||''
   const checked=localStorage.getItem('likeAudit')
   $('audit').hidden=tab!=='like'||!checked
-  $('audit').textContent=checked?'前回の全件更新　'+checked:''
+  $('audit').textContent=checked?globalThis.t("前回の全件更新　{0}",(checked)):''
   if(landing)return
   const rec=tab==='rec'
   $('refresh').hidden=$('wide').hidden=!rec&&tab!=='pool'
-  $('wide').textContent='候補の取得範囲　'+extent(rangePages('pool'))+' ▾'
+  $('wide').textContent=globalThis.t("候補の取得範囲　{0} ▾",(extent(rangePages('pool'))))
   $('recPanel').hidden=$('recAdvanced').hidden=!rec
   const list=rec?pickRecommendations():tab==='notes'?all.filter(x=>x.memo||x.labels?.length):tab==='like'?likes:tab==='history'?all.filter(x=>x.opened):tab==='star'?all.filter(x=>x.star):pool
-  $('title').textContent={notes:'マイタグ・メモ',history:'最近開いた',like:'いいね',rec:'おすすめ',star:'あとで見る',pool:'候補一覧'}[tab]
-  if(!rec)$('hint').textContent=tab==='pool'?'新着や作品ページで見つかった作品です。':''
+  $('title').textContent={notes:globalThis.t("マイタグ・メモ"),history:globalThis.t("最近開いた"),like:globalThis.t("いいね"),rec:globalThis.t("おすすめ"),star:globalThis.t("あとで見る"),pool:globalThis.t("候補一覧")}[tab]
+  if(!rec)$('hint').textContent=tab==='pool'?globalThis.t("新着や作品ページで見つかった作品です。"):''
   $('sort').hidden=rec
   const authors=[...new Set(list.map(x=>x.author).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ja'))
   const by=$('author').value
-  $('author').replaceChildren(new Option('すべての作者',''),...authors.map(a=>new Option(a,a)))
+  $('author').replaceChildren(new Option(globalThis.t("すべての作者"),''),...authors.map(a=>new Option(a,a)))
   if(authors.includes(by))$('author').value=by
   const tags=new Map()
   for(const x of list)for(const t of tagList(x))tags.set(t,(tags.get(t)||0)+1)
   if(!tags.has(tag))tag=''
   const top=[...tags].sort((a,b)=>b[1]-a[1]).slice(0,10).map(([t])=>t)
   $('chips').replaceChildren(...(top.length?['',...top]:[]).map(t=>{
-    const b=make('button',t?'# '+t:'すべて',tag===t?'active':'')
+    const b=make('button',t?'# '+t:globalThis.t("すべて"),tag===t?'active':'')
     b.onclick=()=>{tag=t;render()};return b
   }))
   const words=norm($('q').value).trim().split(/\s+/)
@@ -244,24 +245,24 @@ function render(){
   if(!rec)results.sort((a,b)=>$('sort').value==='recent'?(b.opened||0)-(a.opened||0):$('sort').value==='az'?a.title.localeCompare(b.title,'ja'):($('sort').value==='old'?1:-1)*((a.order||a.at)-(b.order||b.at)))
   if(shuffleOrder)results.sort((a,b)=>(shuffleOrder.get(a.key)??Infinity)-(shuffleOrder.get(b.key)??Infinity))
   $('reset').hidden=!($('q').value||$('author').value||$('type').value||viewFilter||tag||shuffleOrder)
-  $('random').textContent=shuffleOrder?'元の順番に戻す':'シャッフル'
-  $('count').textContent=results.length.toLocaleString()
-  if(rec)$('recSummary').textContent=(recMode==='classic'?'いいね '+recMemo.data.likes.length:'基準 '+recMemo.seeds.length)+' 件　／　条件に合う候補 '+results.length.toLocaleString()+' 件'
+  $('random').textContent=shuffleOrder?globalThis.t("元の順番に戻す"):globalThis.t("シャッフル")
+  $('count').textContent=results.length.toLocaleString(globalThis.uiLocale())
+  if(rec)$('recSummary').textContent=globalThis.t("{0} 件　／　条件に合う候補 {1} 件",(recMode==='classic'?globalThis.t("いいね {0}",(recMemo.data.likes.length)):globalThis.t("基準 {0}",(recMemo.seeds.length))),(results.length.toLocaleString(globalThis.uiLocale())))
   if(tab==='like'){
     const videos=likes.filter(x=>x.key.startsWith('video/')).length
-    $('hint').textContent='保存済み　動画 '+videos+' 件　画像 '+(likes.length-videos)+' 件'+(results.length!==list.length?'　／　絞り込み中 '+results.length+' 件':'')
+    $('hint').textContent=globalThis.t("保存済み　動画 {0} 件　画像 {1} 件{2}",(videos),(likes.length-videos),(results.length!==list.length?globalThis.t("　／　絞り込み中 {0} 件",(results.length)):''))
   }
   $('extra').textContent=$('type').value?$('type').selectedOptions[0].text:''
   $('empty').hidden=!!results.length
   if(rec){
     const noList=recMode==='list'&&!recMemo.seeds.length
-    $('empty').querySelector('h2').textContent=noList?'基準にするリストがありません':'条件に合う候補がありません'
-    $('action').textContent=noList?'プレイリストを開く':'条件をクリア'
+    $('empty').querySelector('h2').textContent=noList?globalThis.t("基準にするリストがありません"):globalThis.t("条件に合う候補がありません")
+    $('action').textContent=noList?globalThis.t("プレイリストを開く"):globalThis.t("条件をクリア")
     $('action').onclick=()=>noList?openSocial('playlists'):$('recReset').click()
   }
   const local=['star','notes','history'].includes(tab)
-  if(!rec)$('empty').querySelector('h2').textContent=list.length?'該当する作品がありません':tab==='notes'?'カードの ••• でタグやメモを追加できます':tab==='star'?'カードの ☆ で保存できます':'まだ作品がありません'
-  if(!rec)$('action').textContent=list.length?'絞り込みを解除':local?'いいねを見る':'新着を探す'
+  if(!rec)$('empty').querySelector('h2').textContent=list.length?globalThis.t("該当する作品がありません"):tab==='notes'?globalThis.t("カードの ••• でタグやメモを追加できます"):tab==='star'?globalThis.t("カードの ☆ で保存できます"):globalThis.t("まだ作品がありません")
+  if(!rec)$('action').textContent=list.length?globalThis.t("絞り込みを解除"):local?globalThis.t("いいねを見る"):globalThis.t("新着を探す")
   if(!rec)$('action').onclick=list.length?()=>change(tab):local?()=>change('like'):()=>$('discover').click()
   const size=Math.max(limit,48)
   limit=0;$('grid').replaceChildren();more(size)
@@ -301,7 +302,7 @@ $('saveConfig').onclick=()=>send('config:'+JSON.stringify({tray:$('resident').ch
 $('batch').onclick=()=>{
   for(const key of ['video','image']){
     const b=$(key+'Range')
-    b.textContent=(key==='video'?'動画':'画像')+'　'+extent(rangePages(key))+' ▾'
+    b.textContent=(key==='video'?globalThis.t("動画"):globalThis.t("画像"))+'　'+extent(rangePages(key))+' ▾'
     b.onclick=()=>{$('bulk').close();openRange(key)}
   }
   $('bulk').showModal()
@@ -318,7 +319,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&progressC
 $('discover').onclick=()=>send('discover')
 $('refresh').onclick=()=>send('range:pool:'+rangePages('pool')+':0')
 $('clear').onclick=()=>{
-  if(confirm('作品・メモ・フォローの保存情報・このPCのプレイリストをすべて消去しますか？')){
+  if(confirm(globalThis.t("作品・メモ・フォローの保存情報・このPCのプレイリストをすべて消去しますか？"))){
     workSeed=null;resetRec();bumpRecommendations();$('recInsights').replaceChildren();$('recNumbers').replaceChildren();$('seedList').replaceChildren();clearSocial();localStorage.removeItem('likeAudit');persist([...rows.values()],true);send('forget');change('like');$('guide').close()
   }
 }
@@ -346,7 +347,7 @@ function parse(html,text){
   }
   for(const m of text.matchAll(/https:\/\/(?:www\.)?iwara\.tv\/((?:video|image)\/[\w-]{3,100})/ig))if(!found.has(m[1]))found.set(m[1],{key:m[1]})
   pending=[...found.values()]
-  $('found').textContent=pending.length+' 件を検出　'+pending.slice(0,2).map(x=>x.title||x.key).join(' ／ ')
+  $('found').textContent=globalThis.t("{0} 件を検出　{1}",(pending.length),(pending.slice(0,2).map(x=>x.title||x.key).join(' ／ ')))
   $('add').disabled=$('candidate').disabled=!pending.length
 }
 $('paste').onclick=()=>{
@@ -359,7 +360,7 @@ $('input').onpaste=e=>{
 }
 $('input').oninput=()=>parse('',$('input').value)
 for(const [id,kind] of [['add','like'],['candidate','pool']])$(id).onclick=()=>{
-  const n=merge({kind,rows:pending});$('importer').close();change(kind);toast(n+' 件を追加・更新しました')
+  const n=merge({kind,rows:pending});$('importer').close();change(kind);toast(globalThis.t("{0} 件を追加・更新しました",(n)))
 }
 document.addEventListener('keydown',e=>{
   if(document.querySelector('dialog[open]'))return

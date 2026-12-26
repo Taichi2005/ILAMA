@@ -1,4 +1,4 @@
-const chartModes={popularity:'人気',trending:'トレンド',date:'新着',views:'再生数順',likes:'いいね数順'}
+const chartModes={popularity:globalThis.t("人気"),trending:globalThis.t("トレンド"),date:globalThis.t("新着"),views:globalThis.t("再生数順"),likes:globalThis.t("いいね数順")}
 const chartTab=()=>globalThis.communityActive&&community.section==='chart'&&!community.creator
 const lastChart=localStorage.getItem('chartMode')
 let chartSort=Object.hasOwn(chartModes,lastChart)?lastChart:'trending'
@@ -11,8 +11,8 @@ for(const [key,title] of Object.entries(chartModes)){
   b.type='button';b.dataset.chart=key; b.title=({popularity:'Popular',trending:'Trending',date:'Latest',views:'Most views',likes:'Most likes'})[key]
   $('chartModes').append(b)
 }
-for(let i=new Date().getFullYear();i>=2014;i--)$('chartYear').add(new Option(i+'年',i))
-for(let i=1;i<=12;i++)$('chartMonth').add(new Option(i+'月',i))
+for(let i=new Date().getFullYear();i>=2014;i--)$('chartYear').add(new Option(globalThis.t("{0}年",(i)),i))
+for(let i=1;i<=12;i++)$('chartMonth').add(new Option(globalThis.t("{0}月",(i)),i))
 $('chartYear').onchange=()=>{if(!$('chartYear').value)$('chartMonth').value='';$('chartMonth').disabled=!$('chartYear').value}
 function readChart(){
   const tags=[...new Set($('chartTags').value.split(/[,、，\s]+/).map(t=>t.replace(/^#/,'')).filter(Boolean))]
@@ -24,8 +24,8 @@ function fillChart(f){
   $('chartTags').value=f.tags
 }
 function selectChart(sort,filters=readChart()){
-  if(community.busy||feedJob||$('job').classList.contains('running'))return toast('更新完了後にお試しください')
-  if(filters.tags.split(',').some(t=>t.length>80))return toast('タグは1つ80文字以内で入力してください')
+  if(community.busy||feedJob||$('job').classList.contains('running'))return toast(globalThis.t("更新完了後にお試しください"))
+  if(filters.tags.split(',').some(t=>t.length>80))return toast(globalThis.t("タグは1つ80文字以内で入力してください"))
   const cached=chartSaved(sort)
   const reuse=sort!==chartSort&&cached?.checked>Date.now()-600000&&cached.filters?.tags===filters.tags&&cached.filters?.date===filters.date
   chartSort=sort;localStorage.setItem('chartMode',sort)
@@ -70,4 +70,4 @@ function drawCharts(group){
 function chartRecommendations(){
   switchMode('mix');$('recSource').value='chart:'+chartSort;limit=0;render()
 }
-for(const [key,title] of Object.entries(chartModes))$('recSource').add(new Option('公式 ・ '+title,'chart:'+key))
+for(const [key,title] of Object.entries(chartModes))$('recSource').add(new Option(globalThis.t("公式 ・ {0}",(title)),'chart:'+key))

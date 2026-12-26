@@ -38,7 +38,7 @@ partial class Luma {
         int ticket=tabTicket,visit=postVisit;
         if(PlansUrl=="")await FindClub(w,ticket,visit);
         if(closed||ticket!=tabTicket||visit!=postVisit)return;
-        if(PlansUrl==""){TabHint("プランを特定できません。投稿内のリンクから選んでください");return;}
+        if(PlansUrl==""){TabHint(IlamaLanguage.T("プランを特定できません。投稿内のリンクから選んでください"));return;}
         w.Navigate(PlansUrl);
     }
     // A club page, a submission and ordinary browsing have different rules.

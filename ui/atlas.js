@@ -4,8 +4,9 @@ const atlas=(()=>{
    const b=make('button',text,cls);b.type='button';b.onclick=fn;return b
  }
  const sites=['MMD紳士保管庫','エロMMDTube','俺の3D','エロMMD動画館','Iwara公式']
+ const siteLabel=i=>i===4?globalThis.t('Iwara公式'):sites[i]
  const hosts=['sinsimmd.com','erommdtube.com','oreno3d.com','ero-mmd.com','www.iwara.tv']
- const types={tags:'タグ',works:'作品',characters:'キャラ',origins:'原作',authors:'作者',series:'作品・キャラ',creator:'作者',motion:'楽曲・モーション',mainthem:'テーマ',posteddate:'投稿日'}
+ const types={tags:globalThis.t("タグ"),works:globalThis.t("作品"),characters:globalThis.t("キャラ"),origins:globalThis.t("原作"),authors:globalThis.t("作者"),series:globalThis.t("作品・キャラ"),creator:globalThis.t("作者"),motion:globalThis.t("楽曲・モーション"),mainthem:globalThis.t("テーマ"),posteddate:globalThis.t("投稿日")}
  const categories=[['tags','works'],['tags','characters','origins','authors'],['tags','characters','origins','authors'],['series','motion','mainthem','creator','posteddate','tags']]
  const paired=i=>i===1||i===2
  const base=i=>'https://'+hosts[i]
@@ -284,6 +285,11 @@ const atlas=(()=>{
    for(const x of items)for(const o of x.origins)perSite[o.i].add(x.key)
    return perSite
  }
+ function shownProblem(problem){
+   if(!problem)return "";
+   const m=/^(.*) · (\d+) 件未取得$/s.exec(problem);
+   return m?globalThis.t(m[1])+" · "+Number(m[2]).toLocaleString(globalThis.uiLocale())+globalThis.t(" 件未取得"):globalThis.t(problem);
+ }
  function providers(data,j=null){
    const root=$('atProviders'),q=data.q
    if(!q){root.replaceChildren();return}
@@ -297,13 +303,13 @@ const atlas=(()=>{
        tagFilter='';community.limit=48;draw()
      },busy?'loading':c.problem?'partial':'')
      b.disabled=!!j||!count
-     b.title='今回の結果をこの掲載サイトで絞り込み'
+     b.title=globalThis.t("今回の結果をこの掲載サイトで絞り込み")
      b.setAttribute('aria-pressed',!j&&$('atSource').value===String(i))
      const isOfficial=i===official
-     const status=isOfficial?(busy?'取得中':c.problem||(c.end?(count?'全件確認済み':'該当なし'):'続きあり')):busy?(c.remaining===undefined?'接続中':paired(i)&&c.refs?.length?'詳細を確認中':'一覧を取得中'):
-       c.problem||(c.end?(count?'最後まで取得':'該当なし'):'続きあり')
-     const info=isOfficial?[c.page>1?(c.page-1)+' ページ':'',status].filter(Boolean):[c.checked!=null?c.checked+' 記事':'',status,c.skipped?c.skipped+' 件はリンクなし':''].filter(Boolean)
-     b.append(make('span',sites[i]),make('b',count+(isOfficial&&q.word&&Number.isInteger(c.total)?' / '+c.total:'')+' 件'),make('small',info.join(' · ')))
+     const status=isOfficial?(busy?globalThis.t("取得中"):shownProblem(c.problem)||(c.end?(count?globalThis.t("全件確認済み"):globalThis.t("該当なし")):globalThis.t("続きあり"))):busy?(c.remaining===undefined?globalThis.t("接続中"):paired(i)&&c.refs?.length?globalThis.t("詳細を確認中"):globalThis.t("一覧を取得中")):
+       shownProblem(c.problem)||(c.end?(count?globalThis.t("最後まで取得"):globalThis.t("該当なし")):globalThis.t("続きあり"))
+     const info=isOfficial?[c.page>1?globalThis.t("{0} ページ",(c.page-1)):'',status].filter(Boolean):[c.checked!=null?globalThis.t("{0} 記事",(c.checked)):'',status,c.skipped?globalThis.t("{0} 件はリンクなし",(c.skipped)):''].filter(Boolean)
+     b.append(make('span',siteLabel(i)),make('b',globalThis.t("{0} 件",(count+(isOfficial&&q.word&&Number.isInteger(c.total)?' / '+c.total:'')))),make('small',info.join(' · ')))
      return b
    })
    root.replaceChildren(...buttons)
@@ -312,7 +318,7 @@ const atlas=(()=>{
    if(!live(j))return
    providers(j,j)
    const size=j.complete?j.parts[official].length:merge(interleave(j)).length
-   $('atStatus').textContent=j.done.size+' / '+j.ids.length+' サイト完了　'+(j.append?'追加分 ':'')+size+' 件を確認中'
+   $('atStatus').textContent=globalThis.t("{0} / {1} サイト完了　{2}{3} 件を確認中",(j.done.size),(j.ids.length),(j.append?globalThis.t("追加分 "):''),(size))
    if(!active()||j.append||!size)return
    // Keep already mounted covers and focus stable while other sites catch up.
    const grid=$('socialGrid')
@@ -450,7 +456,7 @@ const atlas=(()=>{
    all=unseen=personal=false;community.limit=48
  }
  function describe(q){
-   return [sites[q.site]||sources(q).length+'サイト',q.word||'一覧',...q.filters.map(x=>x.name)].join(' ・ ')
+   return [siteLabel(q.site)||globalThis.t("{0}サイト",(sources(q).length)),q.word||globalThis.t("一覧"),...q.filters.map(x=>x.name)].join(' ・ ')
  }
  async function search(append=false,retry=false,complete=false){
    if(job)return
@@ -467,7 +473,7 @@ const atlas=(()=>{
    for(const b of $('atSites').children)b.disabled=true
    if(!append){
      resetLocal()
-     $('socialGrid').replaceChildren(make('div','作品リンクを確認しています…','socialEmpty'))
+     $('socialGrid').replaceChildren(make('div',globalThis.t("作品リンクを確認しています…"),'socialEmpty'))
      $('atLocal').hidden=$('atSummary').hidden=true;$('atTags').replaceChildren()
    }
    lookup++;$('atFields').disabled=true;$('socialMore').disabled=true;$('socialMore').hidden=true
@@ -485,7 +491,7 @@ const atlas=(()=>{
    if(j.stopped)for(const i of ids)if(!j.done.has(i)&&hasNext(cursor[i]))cursor[i].problem='中断'
    const fresh=interleave(j),failed=sources(q).filter(i=>cursor[i]?.problem)
    if(j.stopped&&!fresh.length&&!append){
-     message='停止しました。直前の一覧を維持しています';finish();return
+     message=globalThis.t("停止しました。直前の一覧を維持しています");finish();return
    }
    const last=merge([...prior,...fresh])
    const items=merge([...last,...prev.items]).slice(0,Math.max(1800,last.length))
@@ -498,10 +504,10 @@ const atlas=(()=>{
        else if(!all)community.limit=Math.max(community.limit,Math.min(last.length,community.limit+48))
      }
      const added=last.length-prior.length
-     message=[j.stopped?'途中まで保存':'',append?added+' 件追加':last.length?'重複をまとめて '+last.length+' 件':'',
-       failed.length?'未完了 '+failed.map(i=>sites[i]).join('・'):'',
-       invalid?invalid+' 件の記事形式を確認できません':''].filter(Boolean).join('　')||'該当する作品はありません'
-   }catch{message='保存できませんでした。前回の一覧を維持しています'}
+     message=[j.stopped?globalThis.t("途中まで保存"):'',append?globalThis.t("{0} 件追加",(added)):last.length?globalThis.t("重複をまとめて {0} 件",(last.length)):'',
+       failed.length?globalThis.t("未完了 {0}",(failed.map(i=>siteLabel(i)).join('・'))):'',
+       invalid?globalThis.t("{0} 件の記事形式を確認できません",(invalid)):''].filter(Boolean).join('　')||globalThis.t("該当する作品はありません")
+   }catch{message=globalThis.t("保存できませんでした。前回の一覧を維持しています")}
    finish()
  }
  function finish(){
@@ -513,30 +519,30 @@ const atlas=(()=>{
    job.stopped=true;lookup++;send('catalogStop')
    for(const [id,p] of pending)if(p.official)receive({catalogReply:id})
    $('atStop').hidden=true
-   $('atStatus').textContent='取得した作品を整理しています…'
+   $('atStatus').textContent=globalThis.t("取得した作品を整理しています…")
  }
  function draft(){
    const q=saved().q
    const changed=q&&((q.site<0&&!q.official)||q.site!==site||q.word!==$('atWord').value.trim()||q.sort!==$('atSort').value||
      q.size!==+$('atSize').value||JSON.stringify(q.filters)!==JSON.stringify(picks))
    $('atDraft').hidden=!!job||!changed
-   if(changed)$('atDraft').textContent='検索条件が変わりました。「'+$('atSearch').textContent+'」で反映します。続きの取得には前回の条件を使います。'
+   if(changed)$('atDraft').textContent=globalThis.t("検索条件が変わりました。「{0}」で反映します。続きの取得には前回の条件を使います。",($('atSearch').textContent))
  }
  function select(i){
    site=i;picks=[];lookup++
-   $('atBrowse').textContent=i<0?'サイト一覧を開く →':'このサイトを開く →'
+   $('atBrowse').textContent=i<0?globalThis.t("サイト一覧を開く →"):globalThis.t("このサイトを開く →")
    ;[...$('atSites').children].forEach((b,k)=>b.setAttribute('aria-pressed',k===i+1))
-   $('atSearch').textContent=i<0?'5サイトを検索':'このサイトを検索'
+   $('atSearch').textContent=i<0?globalThis.t("5サイトを検索"):globalThis.t("このサイトを検索")
    $('atSize').hidden=$('atSort').hidden=i===official
    $('atIwaraNote').hidden=i>=0&&i!==official
-   $('atIwaraNote').textContent=(i<0?'件数と並び順はまとめサイト用です。':'')+'Iwara公式は関連順で1ページずつ取得します。空欄なら新着順です。'
-   const orders=i===official?[['relevance','関連順']]:i<0?[['latest','新着順'],['hot','急上昇 ＋ 新着'],['favorites','高評価 ＋ 新着'],['popularity','人気 ＋ 新着']]:
-     paired(i)?[['hot','急上昇'],['favorites','高評価'],['latest','新着順'],['popularity','人気順']]:[['latest','新着記事'],['modified','更新順']]
+   $('atIwaraNote').textContent=globalThis.t("{0}Iwara公式は関連順で1ページずつ取得します。空欄なら新着順です。",(i<0?globalThis.t("件数と並び順はまとめサイト用です。"):''))
+   const orders=i===official?[['relevance',globalThis.t("関連順")]]:i<0?[['latest',globalThis.t("新着順")],['hot',globalThis.t("急上昇 ＋ 新着")],['favorites',globalThis.t("高評価 ＋ 新着")],['popularity',globalThis.t("人気 ＋ 新着")]]:
+     paired(i)?[['hot',globalThis.t("急上昇")],['favorites',globalThis.t("高評価")],['latest',globalThis.t("新着順")],['popularity',globalThis.t("人気順")]]:[['latest',globalThis.t("新着記事")],['modified',globalThis.t("更新順")]]
    $('atSort').replaceChildren(...orders.map(([v,t])=>new Option(t,v)))
    $('atFilters').hidden=i<0||i===official;$('atAdvanced').hidden=true
    $('atType').replaceChildren(...(categories[i]||[]).map(k=>new Option(types[k],k)))
    $('atTerm').value='';$('atOptions').replaceChildren()
-   $('atGuide').textContent=paired(i)?'タグはグループから、作者・キャラ・原作は取得済みから選択。分類URLも使えます':'空欄で人気の分類を表示 ・ 異なる分類を組み合わせられます'
+   $('atGuide').textContent=paired(i)?globalThis.t("タグはグループから、作者・キャラ・原作は取得済みから選択。分類URLも使えます"):globalThis.t("空欄で人気の分類を表示 ・ 異なる分類を組み合わせられます")
    drawPicks()
  }
  function drawPicks(){
@@ -557,10 +563,10 @@ const atlas=(()=>{
    if(paired(i)&&term.startsWith('https://')){
      const a=make('a');a.setAttribute('href',term)
      const path=localPath(i,a).match(/^\/(tags|characters|origins|authors)\/(\d{1,10})\/?$/)
-     if(!path){out.textContent='選択中サイトのタグ・キャラ・原作・作者のURLを入力してください';return}
+     if(!path){out.textContent=globalThis.t("選択中サイトのタグ・キャラ・原作・作者のURLを入力してください");return}
      pick({i,k:path[1],id:+path[2],name:'#'+path[2]});return
    }
-   out.textContent='候補を探しています…'
+   out.textContent=globalThis.t("候補を探しています…")
    try{
      let list=[]
      if(!paired(i)){
@@ -586,14 +592,14 @@ const atlas=(()=>{
      if(id!==lookup)return
      const seen=new Set()
      out.replaceChildren()
-     if(group)out.append(action('← 分類',()=>find()))
+     if(group)out.append(action(globalThis.t("← 分類"),()=>find()))
      for(const f of list){
        const key=(f.group?'g':'t')+f.id
        if(seen.has(key)||!f.group&&!clean(f.name).includes(clean(term)))continue
        seen.add(key);out.append(action(f.name+(f.group?' ›':''),()=>f.group?find(f.id):pick(f)))
      }
-     if(!seen.size)out.append(make('small','候補がありません。キーワード検索もお試しください'))
-   }catch{if(id===lookup)out.textContent='候補の読み込みに失敗しました'}
+     if(!seen.size)out.append(make('small',globalThis.t("候補がありません。キーワード検索もお試しください")))
+   }catch{if(id===lookup)out.textContent=globalThis.t("候補の読み込みに失敗しました")}
  }
 
  function officialFields(extra,local){
@@ -610,20 +616,20 @@ const atlas=(()=>{
  function tile(x){
    const el=card(x,true)
    const box=make('details','','atCard')
-   const summary=make('summary',x.origins.map(o=>sites[o.i]).filter((v,i,a)=>a.indexOf(v)===i).join(' · ')+'　›')
-   summary.title='掲載元を開く・分類で検索'
+   const summary=make('summary',x.origins.map(o=>siteLabel(o.i)).filter((v,i,a)=>a.indexOf(v)===i).join(' · ')+'　›')
+   summary.title=globalThis.t("掲載元を開く・分類で検索")
    box.append(summary)
    box.ontoggle=()=>{
      if(!box.open||box.childElementCount>1)return
      const links=make('div')
      for(const {i,ref} of x.origins)links.append(i===official?
-       action('Iwara公式で開く',()=>send(base(i)+ref)):action(sites[i]+' ↗',()=>send('openCatalog:'+base(i)+ref)))
+       action(globalThis.t("Iwara公式で開く"),()=>send(base(i)+ref)):action(sites[i]+' ↗',()=>send('openCatalog:'+base(i)+ref)))
      for(const f of x.facets){
        const b=action(types[f.k]+' '+f.name,()=>{
-         if(job)return toast('検索後にお試しください')
+         if(job)return toast(globalThis.t("検索後にお試しください"))
          $('atWord').value='';pick(f);scrollTo(0,0)
        })
-       b.title=sites[f.i]+' の検索条件に設定';links.append(b)
+       b.title=globalThis.t("{0} の検索条件に設定",(siteLabel(f.i)));links.append(b)
      }
      box.append(links)
    }
@@ -647,10 +653,10 @@ const atlas=(()=>{
    }
    $('socialHead').replaceChildren();$('socialTools').replaceChildren()
    $('socialSync').hidden=$('socialOpen').hidden=$('feedTools').hidden=true
-   $('q').placeholder='表示中の結果を絞り込み（作品名・作者・分類）'
+   $('q').placeholder=globalThis.t("表示中の結果を絞り込み（作品名・作者・分類）")
    grid.dataset.layout='works'
    if(job&&!job.append){
-     if(!grid.firstElementChild?.dataset.atKey)grid.replaceChildren(make('div','作品リンクを確認しています…','socialEmpty'))
+     if(!grid.firstElementChild?.dataset.atKey)grid.replaceChildren(make('div',globalThis.t("作品リンクを確認しています…"),'socialEmpty'))
      progress(job)
      $('atLocal').hidden=$('atSummary').hidden=$('socialMore').hidden=true
      $('atTags').replaceChildren()
@@ -660,11 +666,11 @@ const atlas=(()=>{
    if(job)progress(job)
    else if(all)$('atProviders').replaceChildren()
    else providers(data)
-   if(!job)$('atStatus').textContent=all?'過去の検索結果を含む、保存済みの作品を表示しています。':message||(data.failed?.length?'前回未完了　'+data.failed.map(i=>sites[i]).join('・'):'検索時に選択サイトへ問い合わせます。▶ は内蔵画面、↗ は既定ブラウザで開きます。')
+   if(!job)$('atStatus').textContent=all?globalThis.t("過去の検索結果を含む、保存済みの作品を表示しています。"):message||(data.failed?.length?globalThis.t("前回未完了　{0}",(data.failed.map(i=>siteLabel(i)).join('・'))):globalThis.t("検索時に選択サイトへ問い合わせます。▶ は内蔵画面、↗ は既定ブラウザで開きます。"))
    $('atSites').querySelectorAll('button').forEach(b=>b.disabled=!!job)
    const baseList=all?data.items:data.last
    const service=$('atService'),old=service.value
-   service.replaceChildren(new Option('結果内の全配信先',''),...[...new Set(baseList.map(x=>x.service))].sort().map(s=>new Option(s,s)))
+   service.replaceChildren(new Option(globalThis.t("結果内の全配信先"),''),...[...new Set(baseList.map(x=>x.service))].sort().map(s=>new Option(s==='掲載記事'?globalThis.t(s):s,s)))
    if([...service.options].some(o=>o.value===old))service.value=old
    const src=$('atSource').value,words=clean($('q').value).split(' ')
    let items=baseList.filter(x=>(src===''||x.origins.some(o=>o.i===+src))&&(!service.value||service.value===x.service)).map(overlay)
@@ -690,27 +696,27 @@ const atlas=(()=>{
    $('atRetry').hidden=!!job||all||!data.failed?.length
    $('atForget').hidden=!q||!!job
    $('atLocal').hidden=$('atSummary').hidden=!q
-   $('atSummary').textContent=(all?'保存済み':q?describe(q):'')+'　'+items.length+' / '+baseList.length+' 件　・　複数サイトに掲載 '+baseList.filter(x=>new Set(x.origins.map(o=>o.i)).size>1).length+' 件'+(data.at?'　・　'+new Date(data.at).toLocaleString('ja-JP'):'')
+   $('atSummary').textContent=globalThis.t("{0}　{1} / {2} 件　・　複数サイトに掲載 {3} 件{4}",(all?globalThis.t("保存済み"):q?describe(q):''),(items.length),(baseList.length),(baseList.filter(x=>new Set(x.origins.map(o=>o.i)).size>1).length),(data.at?'　・　'+new Date(data.at).toLocaleString(globalThis.uiLocale()):''))
    visible=items.map(x=>x.key)
    $('atRec').disabled=!visible.length
    grid.replaceChildren(...items.slice(0,community.limit).map(tile))
    if(!items.length){
      const empty=make('div','','socialEmpty')
      const failed=!all&&!baseList.length&&data.failed?.length
-     empty.append(make('h3',failed?'検索が完了していません':job?'掲載先を確認中…':!q?'5サイトから作品を探す':'一致する作品がありません'),
-       make('p',failed?'上の未完了のサイトを再試行できます。':!q?'検索語なしでも始められます。サイトを選ぶと、タグや作者などを指定できます。':'配信先や絞り込み条件を変更してください。'))
-     if(q&&baseList.length)empty.append(action('絞り込みを解除',()=>{resetLocal();draw()}))
+     empty.append(make('h3',failed?globalThis.t("検索が完了していません"):job?globalThis.t("掲載先を確認中…"):!q?globalThis.t("5サイトから作品を探す"):globalThis.t("一致する作品がありません")),
+       make('p',failed?globalThis.t("上の未完了のサイトを再試行できます。"):!q?globalThis.t("検索語なしでも始められます。サイトを選ぶと、タグや作者などを指定できます。"):globalThis.t("配信先や絞り込み条件を変更してください。")))
+     if(q&&baseList.length)empty.append(action(globalThis.t("絞り込みを解除"),()=>{resetLocal();draw()}))
      grid.append(empty)
    }
    const more=$('socialMore'),next=items.length<=community.limit
    const iw=data.cursor[official]
    const remaining=iw?.total-iw?.checked
    $('atComplete').hidden=!!job||all||!q?.word||!iw||!!iw.problem||iw.end||!(remaining>0)
-   if(!$('atComplete').hidden)$('atComplete').textContent='公式の残り '+remaining.toLocaleString('ja-JP')+' 件を取得'
+   if(!$('atComplete').hidden)$('atComplete').textContent=globalThis.t("公式の残り {0} 件を取得",(remaining.toLocaleString(globalThis.uiLocale())))
    const canFetch=!all&&q&&Object.values(data.cursor).some(c=>!c.end)
    $('atNext').hidden=!!job||!canFetch
    more.hidden=!!job||next&&!canFetch
-   more.disabled=!!job;more.textContent=next?'続きの作品を取得':'さらに表示'
+   more.disabled=!!job;more.textContent=next?globalThis.t("続きの作品を取得"):globalThis.t("さらに表示")
    more.onclick=()=>{
      if(job||!active())return
      if(next)return search(true)
@@ -718,7 +724,7 @@ const atlas=(()=>{
      community.limit+=48
      grid.append(...items.slice(offset,community.limit).map(tile))
      if(community.limit>=items.length){
-       more.hidden=!canFetch;more.textContent='続きの作品を取得'
+       more.hidden=!canFetch;more.textContent=globalThis.t("続きの作品を取得")
        more.onclick=()=>{if(active()&&canFetch)search(true)}
      }
    }
@@ -728,17 +734,17 @@ const atlas=(()=>{
    if(active()&&!job&&entries.some(e=>e.isIntersecting)&&!$('socialMore').hidden&&visible.length>community.limit)$('socialMore').click()
  },{rootMargin:'500px 0px'})
  localMore.observe($('socialMore'))
- ;['すべて',...sites].forEach((s,n)=>{
+ ;[globalThis.t("すべて"),...sites.map((_,i)=>siteLabel(i))].forEach((s,n)=>{
    const button=action(s,()=>select(n-1))
-   button.title=n?hosts[n-1]:'5サイトをまとめて検索'
+   button.title=n?hosts[n-1]:globalThis.t("5サイトをまとめて検索")
    $('atSites').append(button)
    if(n){$('atSource').add(new Option(s,n-1));$('recSource').add(new Option(s,'atlas:'+(n-1)))}
  })
  $('siteMenu').open=localStorage.getItem('directory.expanded')!=='no'
  $('siteMenu').ontoggle=()=>localStorage.setItem('directory.expanded',$('siteMenu').open?'yes':'no')
  sites.forEach((name,i)=>{
-   const b=action(name,e=>send(e.ctrlKey?'newPage:'+base(i)+'/':i===official?officialUrl(''):'reader:'+i))
-   b.title=hosts[i]+'　・　Ctrl＋クリックで新しいタブ'
+   const b=action(siteLabel(i),e=>send(e.ctrlKey?'newPage:'+base(i)+'/':i===official?officialUrl(''):'reader:'+i))
+   b.title=globalThis.t("{0}　・　Ctrl＋クリックで新しいタブ",(hosts[i]))
    b.onauxclick=e=>{if(e.button===1){e.preventDefault();send('newPage:'+base(i)+'/')}}
    $('siteLinks').append(b)
  })
@@ -750,11 +756,11 @@ const atlas=(()=>{
  $('atFind').onclick=()=>find()
  $('atFilters').onclick=()=>{$('atAdvanced').hidden=!$('atAdvanced').hidden}
  $('atForget').onclick=async()=>{
-   if(job||!confirm('横断検索の結果と推薦用の分類を消去しますか？ あとで見る・メモ・履歴は残ります。'))return
+   if(job||!confirm(globalThis.t("横断検索の結果と推薦用の分類を消去しますか？ あとで見る・メモ・履歴は残ります。")))return
    try{
      await storeGroup('atlas',{items:[],last:[],cursor:{}})
      atlas.reset();$('atWord').value='';draw()
-   }catch{toast('検索結果を消去できませんでした')}
+   }catch{toast(globalThis.t("検索結果を消去できませんでした"))}
  }
  $('atRunAll').onclick=()=>{
    const q=saved().q
@@ -774,11 +780,11 @@ const atlas=(()=>{
    const filtered=visible.length!==(all?saved().items:saved().last).length
    if(filtered){
      selection=new Set(visible)
-     if(!$('recSource').querySelector('[value="atlas:visible"]'))$('recSource').add(new Option('横断検索の絞り込み','atlas:visible'))
+     if(!$('recSource').querySelector('[value="atlas:visible"]'))$('recSource').add(new Option(globalThis.t("横断検索の絞り込み"),'atlas:visible'))
    }
    switchMode('mix');$('recSource').value=filtered?'atlas:visible':all?'atlas':'atlas:last';render()
  }
- return {officialFields,resolveTile,receive,active,draw,saved,target,merge,sites,detail,wp,selected:key=>selection?.has(key),
+ return {officialFields,resolveTile,receive,active,draw,saved,target,merge,sites,siteLabel,detail,wp,selected:key=>selection?.has(key),
    byAuthor(x){$('q').value=x.author;draw();scrollTo(0,0)},
    open(x,url){opening.set(url,x);send((x.service==='掲載記事'?'openCatalog:':'watch:')+url)},
    reset(){if(job){stop();finish()}lookup++;restored=false;message='';selection=null;$('recSource').querySelector('[value="atlas:visible"]')?.remove();opening.clear();detailCache.clear();localTerms.clear();resetLocal();$('atWord').value=''}

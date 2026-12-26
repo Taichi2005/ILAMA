@@ -1,4 +1,4 @@
-const channels={videos:'動画',images:'画像',posts:'投稿'}
+const channels={videos:globalThis.t("動画"),images:globalThis.t("画像"),posts:globalThis.t("投稿")}
 const feedTab=()=>globalThis.communityActive&&community.section==='subscriptions'&&!community.creator&&!community.list
 const feedKey=kind=>'subscriptions.v1.'+kind
 const queueFeeds=new Map(), reports=new Map(), visited=new Set()
@@ -9,29 +9,29 @@ function preferences(kind){
   const pages=raw?.pages
   return {pages:Number.isInteger(pages)&&pages>=0&&pages<=1000?pages:5,start:raw?.start!==false}
 }
-const extent=n=>n?n+' ページ':'全件'
+const extent=n=>n?globalThis.t("{0} ページ",(n)):globalThis.t("全件")
 function feedControls(){
   const kind=community.kind,here=feedTab(),job=feedJob
   const active=job?.kind===kind&&here
   const remote=globalThis.communityActive&&!community.list?.local&&!atlas.active()&&!circle.active()
   $('feedTools').hidden=!remote
   $('background').hidden=!job||active
-  if(job)$('returnFeed').textContent='サブスク・'+channels[job.kind]+'　'+job.text+'　→'
+  if(job)$('returnFeed').textContent=globalThis.t("サブスク・{0}　{1}　→",(channels[job.kind]),(job.text))
   if(!here){
     if(remote){
-      $('feedRange').textContent='取得範囲　'+extent(rangePages(rangeKind()))+' ▾'
+      $('feedRange').textContent=globalThis.t("取得範囲　{0} ▾",(extent(rangePages(rangeKind()))))
       $('feedRange').disabled=community.busy
       $('stopCurrent').hidden=true
-      $('feedReport').textContent=currentGroup()?.more?'続きあり':''
+      $('feedReport').textContent=currentGroup()?.more?globalThis.t("続きあり"):''
     }
     return
   }
   $('feedRange').disabled=false
-  $('feedRange').textContent='取得範囲　'+extent(preferences(kind).pages)+' ▾'
-  $('feedReport').textContent=active?job.text:queueFeeds.has(kind)?'更新待ち…':reports.get(kind)||'次回は新着から差分を確認します'
+  $('feedRange').textContent=globalThis.t("取得範囲　{0} ▾",(extent(preferences(kind).pages)))
+  $('feedReport').textContent=active?job.text:queueFeeds.has(kind)?globalThis.t("更新待ち…"):reports.get(kind)||globalThis.t("次回は新着から差分を確認します")
   $('stopCurrent').hidden=!active&&!queueFeeds.has(kind)
   $('socialSync').disabled=!!active||community.busy||queueFeeds.has(kind)
-  $('socialSync').textContent='差分更新'
+  $('socialSync').textContent=globalThis.t("差分更新")
 }
 function requestFeed(kind,force=false){
   visited.add(kind)
@@ -58,11 +58,11 @@ function pumpFeeds(){
 }
 function nextFeedPage(j){
   if(feedJob!==j)return
-  if(j.stopped)return finishFeed(j,'停止しました')
+  if(j.stopped)return finishFeed(j,globalThis.t("停止しました"))
   if($('job').classList.contains('running')){
-    j.text='いいねの更新待ち';feedControls();setTimeout(()=>nextFeedPage(j),700);return
+    j.text=globalThis.t("いいねの更新待ち");feedControls();setTimeout(()=>nextFeedPage(j),700);return
   }
-  j.text=(j.page+1)+(j.pages?' / '+j.pages:'')+' ページ目を確認中　'+j.items.length+' 件'
+  j.text=globalThis.t("{0} ページ目を確認中　{1} 件",((j.page+1)+(j.pages?' / '+j.pages:'')),(j.items.length))
   j.pending=true;feedControls()
   send('social:'+JSON.stringify({kind:j.kind,author:'',list:'',page:j.page}))
 }
@@ -71,7 +71,7 @@ function stopJob(){
   if(!j)return
   j.stopped=true
   if(j.pending)send('cancel')
-  else if(!j.committing)finishFeed(j,'停止しました')
+  else if(!j.committing)finishFeed(j,globalThis.t("停止しました"))
 }
 function finishFeed(j,note){
   if(feedJob!==j)return
@@ -118,22 +118,22 @@ async function feedResponse(d){
   const j=feedJob
   if(!j||d.social==='progress'||!j.pending)return
   j.pending=false
-  if(j.stopped||j.ticket!==community.ticket)return finishFeed(j,'停止しました')
-  if(d.social!=='data')return finishFeed(j,d.message||'取得できませんでした')
+  if(j.stopped||j.ticket!==community.ticket)return finishFeed(j,globalThis.t("停止しました"))
+  if(d.social!=='data')return finishFeed(j,d.message||globalThis.t("取得できませんでした"))
   let result
-  try{result=mergePage(j,d)}catch(e){return finishFeed(j,e.message+'。範囲を再取得してください')}
+  try{result=mergePage(j,d)}catch(e){return finishFeed(j,globalThis.t("{0}。範囲を再取得してください",globalThis.t(e.message)))}
   const group={items:j.items,page:Math.max(0,Math.ceil(j.items.length/j.size)-1),pageSize:j.size,more:result.more,official:d.official,at:Date.now(),checked:Date.now()}
   if(result.done){
     j.committing=true
     try{await storeGroup(groupId(d.query),group)}
-    catch{return finishFeed(j,'保存できませんでした。前回の一覧を保持しています')}
-    finishFeed(j,(result.more?'指定範囲':'最終ページまで')+'　'+j.items.length+' 件 ・ '+j.received+' ページ通信'+(j.old?' ・ 追加 '+j.added+' 件':''))
+    catch{return finishFeed(j,globalThis.t("保存できませんでした。前回の一覧を保持しています"))}
+    finishFeed(j,globalThis.t("{0}　{1} 件 ・ {2} ページ通信{3}",(result.more?globalThis.t("指定範囲"):globalThis.t("最終ページまで")),(j.items.length),(j.received),(j.old?globalThis.t(" ・ 追加 {0} 件",(j.added)):'')))
   }else{
     if(!j.old&&j.received===1){
       j.preview={...group,items:[...j.items]}
       if(feedTab()&&community.kind===j.kind)socialRender()
     }
-    j.text=j.items.length+' 件を確認しました';feedControls()
+    j.text=globalThis.t("{0} 件を確認しました",(j.items.length));feedControls()
     setTimeout(()=>nextFeedPage(j),550)
   }
 }
@@ -141,7 +141,7 @@ $('stopFeed').onclick=stopJob
 $('stopCurrent').onclick=()=>{
   queueFeeds.delete(community.kind)
   if(feedJob?.kind===community.kind)stopJob()
-  else{reports.set(community.kind,'停止しました');feedControls()}
+  else{reports.set(community.kind,globalThis.t("停止しました"));feedControls()}
 }
 $('returnFeed').onclick=()=>{if(feedJob)openSocial('subscriptions',{kind:feedJob.kind})}
 let rangeTarget=''
@@ -149,7 +149,7 @@ function rangeKind(){
   const k=currentQuery().kind
   return k==='chart'?'chart.'+chartSort:community.creator?'creator.'+k:k
 }
-const rangeNames={following:'フォロー中',playlists:'公式プレイリスト一覧',playlist:'公式リストの動画',video:'いいね ・ 動画',image:'いいね ・ 画像',pool:'おすすめ ・ 新着候補'}
+const rangeNames={following:globalThis.t("フォロー中"),playlists:globalThis.t("公式プレイリスト一覧"),playlist:globalThis.t("公式リストの動画"),video:globalThis.t("いいね ・ 動画"),image:globalThis.t("いいね ・ 画像"),pool:globalThis.t("おすすめ ・ 新着候補")}
 function rangePages(key){
   const val=localStorage.getItem('range.'+key)
   return val!==null&&Number.isInteger(+val)&&+val>=0&&+val<=1000&&(+val||!key.includes('.')&&key!=='pool')?+val:key.startsWith('chart.')?3:key.startsWith('creator.')?1:key==='pool'?3:0
@@ -158,17 +158,17 @@ function estimate(){
   const size=globalThis.communityActive?currentGroup()?.pageSize||32:32
   const input=$('feedPages')
   input.disabled=$('allPages').checked
-  $('estimate').textContent=input.disabled?'最後のページまで':input.validity.valid?'最大 約 '+(size*Number(input.value)).toLocaleString()+' 件':'1〜1000'
+  $('estimate').textContent=input.disabled?globalThis.t("最後のページまで"):input.validity.valid?globalThis.t("最大 約 {0} 件",((size*Number(input.value)).toLocaleString(globalThis.uiLocale()))):'1〜1000'
 }
 $('feedRange').onclick=()=>openRange(feedTab()?'feed':rangeKind())
 function openRange(key){
   rangeTarget=key
   const sub=key==='feed',opt=sub?preferences(community.kind):{pages:rangePages(key)}
   const [type,kind]=key.split('.')
-  const name=sub?'サブスクライブ ・ '+channels[community.kind]:type==='chart'?'公式 ・ '+chartModes[kind]:type==='creator'?'作者 ・ '+channels[kind]:rangeNames[key]
+  const name=sub?globalThis.t("サブスクライブ ・ {0}",(channels[community.kind])):type==='chart'?globalThis.t("公式 ・ {0}",(chartModes[kind])):type==='creator'?globalThis.t("作者 ・ {0}",(channels[kind])):rangeNames[key]
   $('feedTitle').textContent=name
-  $('rangeText').textContent='先頭から指定したページ数まで読み込みます。次回もこの設定を使います。'
-  $('rangeNote').textContent=globalThis.communityActive?'更新後は取得範囲の項目だけを一覧に表示します。いいねやメモは残ります。':'保存済みの作品は残ります。新しく読み込む範囲だけが変わります。'
+  $('rangeText').textContent=globalThis.t("先頭から指定したページ数まで読み込みます。次回もこの設定を使います。")
+  $('rangeNote').textContent=globalThis.communityActive?globalThis.t("更新後は取得範囲の項目だけを一覧に表示します。いいねやメモは残ります。"):globalThis.t("保存済みの作品は残ります。新しく読み込む範囲だけが変わります。")
   $('allPages').parentElement.hidden=!!kind||key==='pool'
   $('onLaunch').parentElement.hidden=$('rescan').hidden=!sub
   $('feedPages').value=opt.pages||5
@@ -183,7 +183,7 @@ function saveRange(force){
   if(!$('feedForm').reportValidity())return
   const kind=community.kind,pages=$('allPages').checked?0:Number($('feedPages').value)
   if(rangeTarget!=='feed'){
-    if(community.busy||feedJob||$('job').classList.contains('running'))return toast('更新後にもう一度お試しください')
+    if(community.busy||feedJob||$('job').classList.contains('running'))return toast(globalThis.t("更新後にもう一度お試しください"))
     localStorage.setItem('range.'+rangeTarget,pages)
     $('feedDialog').close()
     if(globalThis.communityActive){community.limit=48;if(chartTab())selectChart(chartSort);else fetchSocial()}

@@ -33,6 +33,7 @@ partial class Luma {
         return "";
     }
     string Exports(){
+        if(IlamaLanguage.Isolated)return Directory.CreateDirectory(Path.Combine(folder,"exports")).FullName;
         var videos=Environment.GetFolderPath(Environment.SpecialFolder.MyVideos);
         var previous=Path.Combine(videos,"Luma");
         if(Directory.Exists(previous))return previous;
@@ -50,10 +51,11 @@ partial class Luma {
             if(online)ShowSite(false);
             Post(new {exportMenu=true,official=online,hasSite=SourceKey()!="",pos=playerSecond,duration=playerDuration,localFile=Path.GetFileName(selectedFile),output=Exports(),ffmpeg=Tool("ffmpeg")!="",busy=saving||pendingSave,notice=saveNotice});
             if(online)LoadChoices();
-        }catch{Post(new {note="ビデオ フォルダーを開けません。書き込み権限を確認してください。"});}
+        }catch{Post(new {note=IlamaLanguage.T("ビデオ フォルダーを開けません。書き込み権限を確認してください。")});}
     }
     void PickFile(){
-        using(var f=new OpenFileDialog{Title="動画ファイルを選択",Filter="動画|*.mp4;*.m4v;*.webm;*.mkv;*.mov;*.avi",CheckFileExists=true,RestoreDirectory=true}){
+        if(IlamaLanguage.Isolated)return;
+        using(var f=new OpenFileDialog{Title=IlamaLanguage.T("動画ファイルを選択"),Filter=IlamaLanguage.T("動画")+"|*.mp4;*.m4v;*.webm;*.mkv;*.mov;*.avi",CheckFileExists=true,RestoreDirectory=true}){
             if(f.ShowDialog()==System.Windows.Forms.DialogResult.OK){
                 selectedFile=f.FileName;Post(new {chosen=Path.GetFileName(selectedFile)});
             }
@@ -69,39 +71,40 @@ partial class Luma {
         return j.mode=="full"||j.mode=="audio"||(j.mode=="clip"&&j.start>=0&&j.end>j.start&&j.end<=359999);
     }
     async void StartJob(string raw){
+        if(IlamaLanguage.Isolated)return;
         try{
-            if(saving||pendingSave){Report("前の保存が終わるまでお待ちください",true);return;}
+            if(saving||pendingSave){Report(IlamaLanguage.T("前の保存が終わるまでお待ちください"),true);return;}
             var j=json.Deserialize<Job>(raw);
-            if(!ValidJob(j)){Report("開始と終了の時刻を確認してください",false);return;}
-            if(j.mode!="full"&&Tool("ffmpeg")==""){Report("変換には FFmpeg が必要です。設定後に起動し直してください。",false);return;}
+            if(!ValidJob(j)){Report(IlamaLanguage.T("開始と終了の時刻を確認してください"),false);return;}
+            if(j.mode!="full"&&Tool("ffmpeg")==""){Report(IlamaLanguage.T("変換には FFmpeg が必要です。設定後に起動し直してください。"),false);return;}
             canceled=false;
             if(!j.official){
-                if(!File.Exists(selectedFile)){Report("元の動画を選択してください",false);return;}
+                if(!File.Exists(selectedFile)){Report(IlamaLanguage.T("元の動画を選択してください"),false);return;}
                 await ConvertVideo(selectedFile,j,false,Path.GetFileNameWithoutExtension(selectedFile));return;
             }
             await StartTransfer(j);
-        }catch{pendingSave=false;Report("保存を開始できませんでした。画質を再取得してください。",false);}
+        }catch{pendingSave=false;Report(IlamaLanguage.T("保存を開始できませんでした。画質を再取得してください。"),false);}
     }
     void Download(object sender,CoreWebView2DownloadStartingEventArgs e){
         if(!pendingSave||pendingKey!=SourceKey()){e.Cancel=true;return;}
         try{
             var op=e.DownloadOperation;
             if(DownloadUrl(op.Uri)==null||op.MimeType.StartsWith("text/")||op.MimeType.Contains("json")){
-                e.Cancel=true;pendingSave=false;Report("動画ファイルを取得できませんでした。画質を再取得してください。",false);return;
+                e.Cancel=true;pendingSave=false;Report(IlamaLanguage.T("動画ファイルを取得できませんでした。画質を再取得してください。"),false);return;
             }
             string ext=Path.GetExtension(e.ResultFilePath).ToLowerInvariant();
             if(!extensions.Contains(ext)){
                 if(op.MimeType=="video/mp4")ext=".mp4";
                 else if(op.MimeType=="video/webm")ext=".webm";
                 else if(op.MimeType=="application/octet-stream")ext=".mp4";
-                else {e.Cancel=true;pendingSave=false;Report("取得したファイルの動画形式を確認できません。",false);return;}
+                else {e.Cancel=true;pendingSave=false;Report(IlamaLanguage.T("取得したファイルの動画形式を確認できません。"),false);return;}
             }
             var j=pending;
             string name=j.name;
             string tmp=Path.Combine(Exports(),"luma-"+Guid.NewGuid().ToString("N")+ext);
             e.ResultFilePath=tmp;e.Handled=true;
             pendingSave=false;saving=true;currentDownload=op;
-            Report(j.label+" を取得中…",true);
+            Report(IlamaLanguage.T("{0} を取得中…",j.label),true);
             DateTime last=DateTime.UtcNow;
             WatchDownload(op);
             op.BytesReceivedChanged+=(s,a)=>{
@@ -117,13 +120,13 @@ partial class Luma {
                 if(op.State!=CoreWebView2DownloadState.Completed){
                     saving=false;
                     try{if(File.Exists(tmp))File.Delete(tmp);}catch{}
-                    Report(canceled?"保存を中止しました":"取得が中断されました（"+op.InterruptReason+"）。画質を再取得してください。",false);return;
+                    Report(canceled?IlamaLanguage.T("保存を中止しました"):IlamaLanguage.T("取得が中断されました（{0}）。画質を再取得してください。",op.InterruptReason),false);return;
                 }
                 await ConvertVideo(tmp,j,true,name);
             };
             op.StateChanged+=(s,a)=>finish();
             Dispatcher.BeginInvoke(finish);
-        }catch{e.Cancel=true;pendingSave=false;saving=false;Report("保存先を確認してください",false);}
+        }catch{e.Cancel=true;pendingSave=false;saving=false;Report(IlamaLanguage.T("保存先を確認してください"),false);}
     }
     async void WatchDownload(CoreWebView2DownloadOperation op){
         try{
@@ -134,7 +137,7 @@ partial class Luma {
                 stalled=bytes==op.BytesReceived?stalled+1:0;bytes=op.BytesReceived;
                 if(stalled>=12){
                     currentDownload=null;op.Cancel();saving=false;
-                    Report("通信が60秒間停止しました。画質の再取得後に再試行してください。",false);
+                    Report(IlamaLanguage.T("通信が60秒間停止しました。画質の再取得後に再試行してください。"),false);
                     return;
                 }
             }
@@ -182,14 +185,14 @@ partial class Luma {
                     if(src.Read(header,0,16)<16||!(System.Text.Encoding.ASCII.GetString(header,4,4)=="ftyp"||
                        (header[0]==26&&header[1]==69&&header[2]==223&&header[3]==163)||System.Text.Encoding.ASCII.GetString(header,0,4)=="RIFF")){
                         src.Close();File.Delete(input);
-                        Report("取得した内容が動画ではありません。画質を再取得してください。",false);return;
+                        Report(IlamaLanguage.T("取得した内容が動画ではありません。画質を再取得してください。"),false);return;
                     }
                 }
             }
             if(owned){
-                Report("映像ファイルを確認中…",true);
+                Report(IlamaLanguage.T("映像ファイルを確認中…"),true);
                 if(!await HasVideoTrack(input)){
-                    File.Delete(input);Report("映像トラックを確認できません。画質を再取得してください。",false);return;
+                    File.Delete(input);Report(IlamaLanguage.T("映像トラックを確認できません。画質を再取得してください。"),false);return;
                 }
                 if(canceled)throw new OperationCanceledException();
             }
@@ -201,7 +204,7 @@ partial class Luma {
             while(File.Exists(output))output=Path.Combine(dir,baseName+"_"+(number++)+ext);
             partial=Path.Combine(dir,"."+Guid.NewGuid().ToString("N")+ext);
             if(j.mode=="full"){
-                Report("全編を保存中…",true);
+                Report(IlamaLanguage.T("全編を保存中…"),true);
                 if(owned){
                     File.Move(input,output);
                     completed=true;
@@ -216,7 +219,7 @@ partial class Luma {
                     }
                 }
             }else{
-                Report(j.mode=="audio"?"音声を書き出しています…":"指定区間を書き出しています…",true);
+                Report(j.mode=="audio"?IlamaLanguage.T("音声を書き出しています…"):IlamaLanguage.T("指定区間を書き出しています…"),true);
                 var start=new ProcessStartInfo(Tool("ffmpeg"),Arguments(input,partial,j)){
                     UseShellExecute=false,CreateNoWindow=true,RedirectStandardError=true
                 };
@@ -231,11 +234,11 @@ partial class Luma {
             if(canceled)throw new OperationCanceledException();
             if(!completed)File.Move(partial,output);
             lastOutput=output;completed=true;
-            Report("保存しました　"+Path.GetFileName(output),false);
-        }catch(OperationCanceledException){Report("保存を中止しました",false);}
+            Report(IlamaLanguage.T("保存しました　{0}",Path.GetFileName(output)),false);
+        }catch(OperationCanceledException){Report(IlamaLanguage.T("保存を中止しました"),false);}
         catch(Exception){
-            if(owned&&File.Exists(input)&&!canceled)Report("変換に失敗しました。元動画を残しました　"+Path.GetFileName(input),false);
-            else Report("保存できませんでした。空き容量、区間、映像・音声の有無を確認してください。",false);
+            if(owned&&File.Exists(input)&&!canceled)Report(IlamaLanguage.T("変換に失敗しました。元動画を残しました　{0}",Path.GetFileName(input)),false);
+            else Report(IlamaLanguage.T("保存できませんでした。空き容量、区間、映像・音声の有無を確認してください。"),false);
         }finally{
             converting=null;saving=false;
             try{
@@ -245,8 +248,8 @@ partial class Luma {
         }
     }
     void CancelJob(){
-        canceled=true;if(pendingSave){FailPending("保存を中止しました");return;}
+        canceled=true;if(pendingSave){FailPending(IlamaLanguage.T("保存を中止しました"));return;}
         try{if(currentDownload!=null)currentDownload.Cancel();if(converting!=null&&!converting.HasExited)converting.Kill();}catch{}
-        if(!saving)Report("保存を中止しました",false);
+        if(!saving)Report(IlamaLanguage.T("保存を中止しました"),false);
     }
 }

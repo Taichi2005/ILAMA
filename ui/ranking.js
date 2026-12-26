@@ -106,9 +106,9 @@ function modelRank(seeds,candidates,opt={}){
       if(dot>max){second=max;max=dot}else if(dot>second)second=dot
     }
     const why=[]
-    if(af)why.push('同じ作者 '+authorCount.get(name)+'件')
+    if(af)why.push((globalThis.t?.("同じ作者 {0}件",(authorCount.get(name)))??("同じ作者 {0}件".replace(/\{(\d+)\}/g,(_,i)=>String([(authorCount.get(name))][Number(i)])))))
     if(best.has('t'))why.push('#'+best.get('t').label)
-    if(best.has('w'))why.push('題名「'+best.get('w').label+'」')
+    if(best.has('w'))why.push((globalThis.t?.("題名「{0}」",(best.get('w').label))??("題名「{0}」".replace(/\{(\d+)\}/g,(_,i)=>String([(best.get('w').label)][Number(i)])))))
     const any=why.length
     let signals=af?1:0,matchScore=0,matchReason=''
     for(const [key,hit] of matches){
@@ -116,15 +116,15 @@ function modelRank(seeds,candidates,opt={}){
       const count=Number(!!same)+Number(!!hit.t)+Number(!!hit.w)
       if(count>=2&&(count>signals||count===signals&&dots.get(key)>matchScore)){
         signals=count;matchScore=dots.get(key)
-        const labels=[same?'同じ作者':'',hit.t?'#'+hit.t.label:'',hit.w?'題名「'+hit.w.label+'」':'']
+        const labels=[same?(globalThis.t?.("同じ作者")??"同じ作者"):'',hit.t?'#'+hit.t.label:'',hit.w?(globalThis.t?.("題名「{0}」",(hit.w.label))??("題名「{0}」".replace(/\{(\d+)\}/g,(_,i)=>String([(hit.w.label)][Number(i)])))):'']
         matchReason=labels.filter(Boolean).join(' ・ ')+' ／ '+seed.title
       }
     }
     if(any&&signals===0)signals=1
     const pin=opt.mode!=='list'&&opt.pins?.has(x.uid)&&x.uid
     const followed=opt.followed?.has(name)
-    if(pin)why.push('ピン留め中')
-    else if(followed&&opt.mode!=='list')why.push(x.inCircle?x.service+'・'+x.relation:'フォロー中')
+    if(pin)why.push((globalThis.t?.("ピン留め中")??"ピン留め中"))
+    else if(followed&&opt.mode!=='list')why.push(x.inCircle?x.service+'・'+(globalThis.t?.(x.relation)??x.relation):(globalThis.t?.("フォロー中")??"フォロー中"))
     if(!signals&&(!pin&&!followed||opt.mode==='list'))continue
     const affinity=Math.log1p(af)
     let score=.58*affinity+1.25*global+.85*max+.3*second
@@ -145,7 +145,7 @@ function modelRank(seeds,candidates,opt={}){
         const count=interests.get(t)?.size||0
         if(count>support){support=count;topic=t.slice(2)}
       }
-      if(topic){score*=1+Math.min(.12,.03*support);why.push('参加・フォロー先の共通タグ #'+topic)}
+      if(topic){score*=1+Math.min(.12,.03*support);why.push((globalThis.t?.("参加・フォロー先の共通タグ #{0}",(topic))??("参加・フォロー先の共通タグ #{0}".replace(/\{(\d+)\}/g,(_,i)=>String([(topic)][Number(i)])))))}
     }
     if(x.inCircle&&opt.mode!=='list'){
       const age=Math.max(0,(Date.now()-x.at)/86400000)

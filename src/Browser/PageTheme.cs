@@ -28,8 +28,8 @@ partial class Luma {
     void ShadeLabel(Button b,string host){
         if(b==null||host=="")return;
         bool on=!originalTheme.Contains(host);
-        b.Content=on?"☾  ダーク  ON":"☾  ダーク  OFF";
-        b.ToolTip=host+" の表示を"+(on?"サイト標準に戻す":"ダークにする")+"（サイトごとに保存）";
+        b.Content=on?IlamaLanguage.T("☾  ダーク  ON"):IlamaLanguage.T("☾  ダーク  OFF");
+        b.ToolTip=on?IlamaLanguage.T("{0} の表示をサイト標準に戻す（サイトごとに保存）",host):IlamaLanguage.T("{0} の表示をダークにする（サイトごとに保存）",host);
         b.Foreground=Ink(on?"#FFBDD0":"#D1D3DF");
         b.Background=Ink(on?"#493040":"#242630");
     }
@@ -66,7 +66,7 @@ partial class Luma {
         if(!originalTheme.Add(host))originalTheme.Remove(host);
         ShadeLabel(player?iwaraDark:readerDark,host);
         try{File.WriteAllLines(ShadeFile,originalTheme.OrderBy(x=>x));}
-        catch(Exception){if(player)status.Text="表示設定を保存できませんでした";else TabHint("表示設定を保存できませんでした");}
+        catch(Exception){if(player)status.Text=IlamaLanguage.T("表示設定を保存できませんでした");else TabHint(IlamaLanguage.T("表示設定を保存できませんでした"));}
         await SetPageTheme(view.CoreWebView2,host);
     }
 }

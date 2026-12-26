@@ -2,11 +2,11 @@ let recMode='mix',recMemo=null,recVersion=0,workSeed=null
 globalThis.bumpRecommendations=()=>{recVersion++;recMemo=null}
 const optionIds=['recSource','recFollow','recMatch','recLen','recHeight','recDays','omit']
 const modeHints={
-  mix:'いいね・リストと似た作品を、作者と内容の両方から選びます。参加・支援先の新着や、そこで開いた動画も参考にします。',
-  classic:'従来の作者・タグ・タイトルの一致順です。',
-  list:'選んだリストの作品に近い候補です。リストにある作品は除外します。',
-  discover:'いいねやリストにない、フォロー外の作者から似た作品を探します。',
-  fresh:'過去90日以内に公開された作品から好みと新しさで選びます。'
+  mix:globalThis.t("いいね・リストと似た作品を、作者と内容の両方から選びます。参加・支援先の新着や、そこで開いた動画も参考にします。"),
+  classic:globalThis.t("従来の作者・タグ・タイトルの一致順です。"),
+  list:globalThis.t("選んだリストの作品に近い候補です。リストにある作品は除外します。"),
+  discover:globalThis.t("いいねやリストにない、フォロー外の作者から似た作品を探します。"),
+  fresh:globalThis.t("過去90日以内に公開された作品から好みと新しさで選びます。")
 }
 function recLists(){
   const official=savedGroup({kind:'playlists'})?.items||[]
@@ -115,7 +115,7 @@ function recRank(){
   const data=personalData()
   const {likes,pool,lists,saved,following,pinned,candidates,enriched}=data
   const choices=[...lists]
-  if(workSeed&&rows.has(workSeed.key))choices.unshift({id:'one',items:[workSeed],title:'選択した作品　'+workSeed.title})
+  if(workSeed&&rows.has(workSeed.key))choices.unshift({id:'one',items:[workSeed],title:globalThis.t("選択した作品　{0}",(workSeed.title))})
   const groups=new Map()
   for(const x of likes)for(const t of new Set(tagList(x).map(clean))){
     if(!t||['mmd','iwara','3d','animation'].includes(t))continue
@@ -123,29 +123,29 @@ function recRank(){
     groups.get(t).push(x)
   }
   const themes=[...groups].filter(([,v])=>v.length>=3&&v.length<likes.length*.5).sort((a,b)=>b[1].length-a[1].length).slice(0,10)
-  for(const [name,items] of themes)choices.push({id:'theme:'+name,title:'いいねのタグ　#'+name,items})
-  chooser.replaceChildren(...choices.map(l=>new Option((l.id==='one'||l.id.startsWith('theme:')?'':l.local?'このPC　':'公式　')+l.title+'（'+l.items.length+'）',l.id)))
+  for(const [name,items] of themes)choices.push({id:'theme:'+name,title:globalThis.t("いいねのタグ　#{0}",(name)),items})
+  chooser.replaceChildren(...choices.map(l=>new Option((l.id==='one'||l.id.startsWith('theme:')?'':l.local?globalThis.t("このPC　"):globalThis.t("公式　"))+l.title+'（'+l.items.length+'）',l.id)))
   if(choices.some(l=>l.id===id))chooser.value=id
   chooser.hidden=recMode!=='list'||!choices.length
   const selected=choices.find(l=>l.id===chooser.value)
   const seeds=recMode==='classic'?likes:recMode==='list'?(selected?.items||[]).map(enriched):data.seeds
   let ranked,explain=modeHints[recMode]
-  if(recMode==='list'&&selected?.id.startsWith('theme:'))explain='いいねをタグでまとめた自動グループです。プレイリストは作成しません。'
-  if(recMode==='list'&&selected?.id==='one')explain='選んだ作品と共通する作者や内容をもとに探します。'
+  if(recMode==='list'&&selected?.id.startsWith('theme:'))explain=globalThis.t("いいねをタグでまとめた自動グループです。プレイリストは作成しません。")
+  if(recMode==='list'&&selected?.id==='one')explain=globalThis.t("選んだ作品と共通する作者や内容をもとに探します。")
   if(recMode==='classic'){
     ranked=recommend(likes,pool)
     if(!ranked.length){
-      if(pool.length){ranked=pool.slice().sort((a,b)=>b.at-a.at).map(x=>({...x,inPool:true}));explain='一致する作品がないため候補を追加順で表示中です。'}
+      if(pool.length){ranked=pool.slice().sort((a,b)=>b.at-a.at).map(x=>({...x,inPool:true}));explain=globalThis.t("一致する作品がないため候補を追加順で表示中です。")}
       else{
         const day=Math.floor(Date.now()/86400000)
         const order=x=>[...x.key+day].reduce((v,c)=>Math.imul(v^c.charCodeAt(0),16777619),2166136261)
-        ranked=likes.slice().sort((a,b)=>order(a)-order(b));explain='候補がないため、いいねから日替わりで再発見できます。'
+        ranked=likes.slice().sort((a,b)=>order(a)-order(b));explain=globalThis.t("候補がないため、いいねから日替わりで再発見できます。")
       }
     }
   }else{
     const used=new Set(seeds.map(x=>x.key))
     ranked=modelRank(seeds,candidates.filter(x=>!used.has(x.key)&&!saved.has(x.key)),{mode:recMode,followed:following,pins:pinned})
-    if(!seeds.length)explain=recMode==='list'?'動画の「＋」でリストを作るか、公式のリストを一度開いてください。':'いいねやリストを取り込むと、好みに合わせて選べます。'
+    if(!seeds.length)explain=recMode==='list'?globalThis.t("動画の「＋」でリストを作るか、公式のリストを一度開いてください。"):globalThis.t("いいねやリストを取り込むと、好みに合わせて選べます。")
   }
   recMemo={key:JSON.stringify([recVersion,recMode,chooser.value]),data,ranked,explain,seeds}
   return recMemo
@@ -159,8 +159,8 @@ function pickRecommendations(){
   $('recDays').querySelector('option[value="365"]').disabled=recMode==='fresh'
   const strict=$('recMatch').querySelector('option[value="3"]')
   strict.disabled=recMode==='discover'
-  $('recMatch').title='同じ基準作品と、作者・タグ・タイトルのうち何項目が合うかで絞り込みます'
-  $('recSummary').title='絞り込み前の全候補 '+(classic?data.pool.length:data.candidates.length)+' 件'
+  $('recMatch').title=globalThis.t("同じ基準作品と、作者・タグ・タイトルのうち何項目が合うかで絞り込みます")
+  $('recSummary').title=globalThis.t("絞り込み前の全候補 {0} 件",(classic?data.pool.length:data.candidates.length))
   document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===recMode))
   const omit=clean($('omit').value).split(/\s+/).filter(Boolean)
   const len=$('recLen').value,height=+$('recHeight').value,days=+$('recDays').value
@@ -182,16 +182,16 @@ function pickRecommendations(){
     }
     return true
   })
-  $('hint').textContent=!classic&&$('recMatch').value?'同じ基準作品に対して、作者・タグ・タイトルのうち'+$('recMatch').value+'項目以上が一致する作品です。':explain
+  $('hint').textContent=!classic&&$('recMatch').value?globalThis.t("同じ基準作品に対して、作者・タグ・タイトルのうち{0}項目以上が一致する作品です。",($('recMatch').value)):explain
   if(classic)return list
-  if(from.startsWith('atlas')&&!list.length)$('hint').textContent='横断検索で候補を増やすか、条件を減らしてください。いいねやリストの作品は除外されます。'
-  if(from.startsWith('circle')&&!list.length)$('hint').textContent='支援・フォロー動画の取得状況、または絞り込み条件を確認してください。開いた投稿は好みの参考に使います。'
-  if(from.startsWith('chart')&&!list.length)$('hint').textContent='トレンディングで一覧を取得するか、絞り込み条件を減らしてください。'
+  if(from.startsWith('atlas')&&!list.length)$('hint').textContent=globalThis.t("横断検索で候補を増やすか、条件を減らしてください。いいねやリストの作品は除外されます。")
+  if(from.startsWith('circle')&&!list.length)$('hint').textContent=globalThis.t("支援・フォロー動画の取得状況、または絞り込み条件を確認してください。開いた投稿は好みの参考に使います。")
+  if(from.startsWith('chart')&&!list.length)$('hint').textContent=globalThis.t("トレンディングで一覧を取得するか、絞り込み条件を減らしてください。")
   return list.map(x=>{
-    const why=($('recMatch').value&&x.matchReason||x.reason)+(x.origins?' ・ '+[...new Set(x.origins.map(o=>atlas.sites[o.i]))].join(' / '):'')
+    const why=($('recMatch').value&&x.matchReason||x.reason)+(x.origins?' ・ '+[...new Set(x.origins.map(o=>atlas.siteLabel(o.i)))].join(' / '):'')
     if(!x.charts)return why===x.reason?x:{...x,reason:why}
     const sort=from.startsWith('chart:')?from.slice(6):Object.keys(x.charts).sort((a,b)=>x.charts[a].rank-x.charts[b].rank)[0]
-    return {...x,reason:why+' ・ '+chartModes[sort]+' '+x.charts[sort].rank+'位（取得時）'}
+    return {...x,reason:globalThis.t("{0} ・ {1} {2}位（取得時）",(why),(chartModes[sort]),(x.charts[sort].rank))}
   })
 }
 function showInsights(){
@@ -202,14 +202,14 @@ function showInsights(){
     for(const t of new Set(tagList(x).map(clean)))tags.set(t,(tags.get(t)||0)+1)
   }
   const tagged=seeds.filter(x=>x.tags.length).length
-  $('recNumbers').replaceChildren(...['いいね '+data.likes.length+' 件','リスト '+data.lists.length+' 件','基準の作者 '+authors.size+' 人','支援・フォロー動画 '+data.joined+' 件'].map(v=>make('strong',v)))
+  $('recNumbers').replaceChildren(...[globalThis.t("いいね {0} 件",(data.likes.length)),globalThis.t("リスト {0} 件",(data.lists.length)),globalThis.t("基準の作者 {0} 人",(authors.size)),globalThis.t("支援・フォロー動画 {0} 件",(data.joined))].map(v=>make('strong',v)))
   const top=[...tags].sort((a,b)=>b[1]-a[1]).slice(0,8).map(([t,n])=>'#'+t+' ('+n+')')
   const candidates=recMode==='classic'?data.pool:data.candidates
   const concentrated=[...authors.values()].sort((a,b)=>b-a).slice(0,10).reduce((a,b)=>a+b,0)
-  $('recInsights').replaceChildren(make('p','作者上位10人の作品 '+concentrated+' 件　・　複数作品がある作者 '+[...authors.values()].filter(n=>n>=2).length+' 人'),
-    make('p','基準のうちタグあり '+tagged+' / '+seeds.length+' 件　・　'+tags.size+' 種類'),
-    make('p',top.join('　')||'タグは「いいねを更新」で取得できます。'),
-    make('p','候補 '+candidates.length+' 件のうち　公開日あり '+candidates.filter(x=>x.published).length+' 件　／　長さあり '+candidates.filter(x=>x.duration).length+' 件　／　画質あり '+candidates.filter(x=>x.height).length+' 件'))
+  $('recInsights').replaceChildren(make('p',globalThis.t("作者上位10人の作品 {0} 件　・　複数作品がある作者 {1} 人",(concentrated),([...authors.values()].filter(n=>n>=2).length))),
+    make('p',globalThis.t("基準のうちタグあり {0} / {1} 件　・　{2} 種類",(tagged),(seeds.length),(tags.size))),
+    make('p',top.join('　')||globalThis.t("タグは「いいねを更新」で取得できます。")),
+    make('p',globalThis.t("候補 {0} 件のうち　公開日あり {1} 件　／　長さあり {2} 件　／　画質あり {3} 件",(candidates.length),(candidates.filter(x=>x.published).length),(candidates.filter(x=>x.duration).length),(candidates.filter(x=>x.height).length))))
   $('analysis').showModal()
 }
 $('recStats').onclick=showInsights

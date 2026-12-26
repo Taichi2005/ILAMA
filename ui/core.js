@@ -16,7 +16,7 @@ function recommend(likes,pool){
     const unique=new Map()
     for(const [k,t,w] of f){
       const value=norm(t).trim()
-      if(value)unique.set(k+value,[k+value,k+'「'+t.trim()+'」',w])
+      if(value)unique.set(k+value,[k+value,(globalThis.t?.(k)??k)+'「'+t.trim()+'」',w])
     }
     return [...unique.values()]
   }

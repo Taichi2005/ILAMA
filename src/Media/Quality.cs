@@ -101,7 +101,7 @@ partial class Luma {
         string key=SourceKey();
         choicesKey="";choices=new Choice[0];
         Post(new {loadingQuality=true});
-        string error="画質を取得できませんでした。動画を再読み込みしてから再試行してください。";
+        string error=IlamaLanguage.T("画質を取得できませんでした。動画を再読み込みしてから再試行してください。");
         try{
             if(refresh&&key!=""){
                 var oldAddress=site.Source.AbsoluteUri;
@@ -115,12 +115,12 @@ partial class Luma {
             }
             for(int attempt=0;attempt<(refresh?55:24)&&key!="";attempt++){
                 if(seq!=lookup||closed)return;
-                if(SourceKey()!=key){error="動画が変更されました。再取得してください。";break;}
+                if(SourceKey()!=key){error=IlamaLanguage.T("動画が変更されました。再取得してください。");break;}
                 var page=await PageForSave();
                 if(seq!=lookup||closed)return;
-                if(SourceKey()!=key){error="動画が変更されました。再取得してください。";break;}
+                if(SourceKey()!=key){error=IlamaLanguage.T("動画が変更されました。再取得してください。");break;}
                 if(page!=null&&page.key==key){
-                    if(page.blocked){error="サイトの確認画面を完了してから再試行してください。";break;}
+                    if(page.blocked){error=IlamaLanguage.T("サイトの確認画面を完了してから再試行してください。");break;}
                     if(page.allowed){
                         MediaMeta meta;Choice[] catalog=null;
                         if(media.TryGetValue(key,out meta))variants.TryGetValue(FileIdentity(meta.fileUrl),out catalog);
@@ -135,7 +135,7 @@ partial class Luma {
                             Post(new {qualities=choices.Select(c=>new {id=c.id,label=c.label,bytes=c.bytes}).ToArray(),videoTitle=fileTitle??""});
                             return;
                         }
-                    }else error="この作品で利用できるダウンロードを確認できません。";
+                    }else error=IlamaLanguage.T("この作品で利用できるダウンロードを確認できません。");
                 }
                 await Task.Delay(350);
             }
@@ -155,7 +155,7 @@ partial class Luma {
             var job=pending;
             if(!pendingSave||a.WebErrorStatus==CoreWebView2WebErrorStatus.OperationCanceled)return;
             await Task.Delay(650);
-            if(pendingSave&&pending==job)FailPending("配信元が動画ファイルを返しませんでした。画質を再取得してください。");
+            if(pendingSave&&pending==job)FailPending(IlamaLanguage.T("配信元が動画ファイルを返しませんでした。画質を再取得してください。"));
         };
     }
     void FailPending(string why){
@@ -170,18 +170,18 @@ partial class Luma {
     async Task StartTransfer(Job j){
         string k=SourceKey();
         var choice=choices.FirstOrDefault(c=>c.id==j.quality);
-        if(k==""||k!=choicesKey||choice==null){Report("作品または画質が変わりました。画質を再取得してください。",false);return;}
-        if(j.mode=="clip"&&playerDuration>0&&j.end>playerDuration+1){Report("終了時刻が動画の長さを超えています",false);return;}
+        if(k==""||k!=choicesKey||choice==null){Report(IlamaLanguage.T("作品または画質が変わりました。画質を再取得してください。"),false);return;}
+        if(j.mode=="clip"&&playerDuration>0&&j.end>playerDuration+1){Report(IlamaLanguage.T("終了時刻が動画の長さを超えています"),false);return;}
         pending=j;pendingSave=true;pendingKey=k;
-        Report("選択した画質を確認中…",true);
+        Report(IlamaLanguage.T("選択した画質を確認中…"),true);
         var page=await PageForSave();
         if(!pendingSave||pending!=j)return;
-        if(page==null||!page.allowed||page.blocked||page.key!=k||SourceKey()!=k){FailPending("この動画で利用できる画質を再取得してください。");return;}
+        if(page==null||!page.allowed||page.blocked||page.key!=k||SourceKey()!=k){FailPending(IlamaLanguage.T("この動画で利用できる画質を再取得してください。"));return;}
         j.name=SafeTitle(fileTitle,k);
         j.label=choice.label;
-        Report(choice.label+" の取得を開始しています…",true);
+        Report(IlamaLanguage.T("{0} の取得を開始しています…",choice.label),true);
         transfer.CoreWebView2.Navigate(choice.url);
         await Task.Delay(30000);
-        if(pendingSave&&pending==j)FailPending("接続がタイムアウトしました。画質を再取得してお試しください。");
+        if(pendingSave&&pending==j)FailPending(IlamaLanguage.T("接続がタイムアウトしました。画質を再取得してお試しください。"));
     }
 }

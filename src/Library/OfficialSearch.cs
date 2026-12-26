@@ -50,7 +50,7 @@ partial class Luma {
                 var result=json.Deserialize<SocialPage>(await reader.ReadToEndAsync());
                 if(result==null||result.page!=q.page||!result.limit.HasValue||result.limit<=0||
                    result.results==null||!result.count.HasValue||result.count<0||result.results.Length>result.limit)
-                    throw new InvalidDataException("公式のページ情報が不正です");
+                    throw new InvalidDataException(IlamaLanguage.T("公式のページ情報が不正です"));
                 signal.TrySetResult(result);
             }
         }catch(System.Runtime.InteropServices.COMException){ /* A cancelled SPA request may be replaced. */ }
@@ -66,7 +66,7 @@ partial class Luma {
         var q=json.Deserialize<SearchPageRequest>(raw);
         if(q==null||q.id<=0)return;
         if(q.word==null||q.word.Length>120||q.word.Any(Char.IsControl)||q.page<0||searchResponse!=null){
-            Post(new {catalogReply=q.id,searchError="公式検索を開始できません"});return;
+            Post(new {catalogReply=q.id,searchError=IlamaLanguage.T("公式検索を開始できません")});return;
         }
         var signal=new TaskCompletionSource<SocialPage>(TaskCreationOptions.RunContinuationsAsynchronously);
         searchResponse=signal;
@@ -80,10 +80,10 @@ partial class Luma {
             searchPage=q;
             if(w.Source==address)w.Reload();else w.Navigate(address);
             if(await Task.WhenAny(signal.Task,Task.Delay(32000))!=signal.Task)
-                throw new InvalidDataException("公式の応答待ちが時間切れです");
+                throw new InvalidDataException(IlamaLanguage.T("公式の応答待ちが時間切れです"));
             var page=await signal.Task;
             var items=page.results.Select(row=>Describe(row,"videos")).ToArray();
-            if(items.Any(x=>x==null))throw new InvalidDataException("作品IDを確認できません");
+            if(items.Any(x=>x==null))throw new InvalidDataException(IlamaLanguage.T("作品IDを確認できません"));
             int matched=0;
             for(int n=0;n<9&&items.Length>0;n++){
                 await Task.Delay(180);
@@ -104,7 +104,7 @@ partial class Luma {
                 Post(new {catalogReply=q.id,official=new {page=page.page,total=page.count,limit=page.limit,items,matched}});
         }catch(Exception ex){
             if(!closed&&searchResponse==signal)
-                Post(new {catalogReply=q.id,searchError=ex is InvalidDataException?ex.Message:"公式画面の読み込みに失敗しました"});
+                Post(new {catalogReply=q.id,searchError=ex is InvalidDataException?ex.Message:IlamaLanguage.T("公式画面の読み込みに失敗しました")});
         }finally{
             if(searchResponse==signal){searchPage=null;searchResponse=null;}
         }

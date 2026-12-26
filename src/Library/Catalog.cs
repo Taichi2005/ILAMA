@@ -19,10 +19,11 @@ partial class Luma {
         return !String.IsNullOrEmpty(url)&&url.Length<=1800&&Regex.IsMatch(url,@"\Ahttps://(?:iwara\.ai/video/[a-zA-Z0-9_-]+|www\.youtube\.com/watch\?v=[A-Za-z0-9_-]{11}|www\.nicovideo\.jp/watch/(?:sm|so|nm)[0-9]{1,12}|(?:www\.)?fantia\.jp/posts/\d+|[a-z0-9-]+\.fanbox\.cc/posts/\d+|(?:www\.)?hentaianimezone\.com/\d+-[\w.%-]+/?|(?:sinsimmd|ero-mmd)\.com/[\w.%-]+/?|(?:erommdtube|oreno3d)\.com/movies/\d+)\z");
     }
     void OpenCatalogLink(string url){
+        if(IlamaLanguage.Isolated)return;
         if(!KnownPage(url)&&!(tabIndex==4&&inClub&&PlansUrl!=""&&url==PlansUrl))return;
-        if(active.proxy!=""&&MessageBox.Show(this,"既定ブラウザには ILAMA のプロキシ設定が適用されません。開きますか？\n"+url,"外部リンク",MessageBoxButton.YesNo)!=MessageBoxResult.Yes)return;
+        if(active.proxy!=""&&MessageBox.Show(this,IlamaLanguage.T("既定ブラウザには ILAMA のプロキシ設定が適用されません。開きますか？\n{0}",url),IlamaLanguage.T("外部リンク"),MessageBoxButton.YesNo)!=MessageBoxResult.Yes)return;
         try{Process.Start(new ProcessStartInfo(url){UseShellExecute=true});Post(new {catalogOpened=url});}
-        catch{Post(new {note="既定ブラウザを開けませんでした"});}
+        catch{Post(new {note=IlamaLanguage.T("既定ブラウザを開けませんでした")});}
     }
     class CatalogRequest { public int id{get;set;} public string url{get;set;} }
     static bool ArticleUrl(int i,string url){
@@ -44,6 +45,7 @@ partial class Luma {
     async void ReadCatalog(string request,bool direct=false){
         var q=json.Deserialize<CatalogRequest>(request);
         if(q==null||catalogRequests.ContainsKey(q.id))return;
+        if(IlamaLanguage.Isolated){if(!direct)Post(new {catalogReply=q.id,status=0});return;}
         if(direct){
             if(q.id>=0||q.id!=-jumpId||!KnownPage(q.url)||tabIndex<0||tabIndex>=4||!q.url.StartsWith(TabRoot(tabIndex),StringComparison.Ordinal))return;
         }else if(q.id<=0||!CatalogUrl(q.url)||ActiveCatalogCount()>=8){Post(new {catalogReply=q.id,status=0});return;}
