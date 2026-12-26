@@ -1,6 +1,6 @@
 # ILAMA 16.4 の使い方
 
-[概要](../README.md) ・ [通信と保存先](PRIVACY.md) ・ [開発者向け資料](ARCHITECTURE.md)
+[概要](../README.md) ・ [5つの画面で見る](SCREENS.md) ・ [通信と保存先](PRIVACY.md) ・ [開発者向け資料](ARCHITECTURE.md)
 
 ## 1　最初の取り込み
 
