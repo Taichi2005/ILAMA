@@ -38,3 +38,5 @@ Desktop.ini
 .DS_Store
 **/language.txt
 **/new-tab-focus.txt
+**/tab-stash.json
+**/tab-stash.json.bak

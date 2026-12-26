@@ -136,7 +136,7 @@ if __name__=="__main__":
     ap.add_argument("--locale",choices=["all",*LANGS],default="all")
     args=ap.parse_args()
     exe=args.app.resolve(strict=True)
-    assert "ILAMA-16.8-NewTabFocus-Candidate" in str(exe) or "ILAMA-newfocus-independent-build-" in str(exe)
+    assert "ILAMA-16.9-TabStash-Candidate" in str(exe) or "ILAMA-16.8-NewTabFocus-Candidate" in str(exe) or "ILAMA-newfocus-independent-build-" in str(exe)
     langs=LANGS if args.locale=="all" else (args.locale,)
     for lang in langs:
         if args.mode in ("settings","both"):run_setting(exe,lang)

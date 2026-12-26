@@ -8,6 +8,8 @@ ILAMA is an unofficial Windows desktop media library for Iwara likes and playlis
 
 **[Download ILAMA 16.8 for Windows x64 (ZIP)](https://github.com/Taichi2005/ILAMA/releases/download/v16.8/ILAMA-16.8-Windows-x64.zip)** · [Release notes and checksums](https://github.com/Taichi2005/ILAMA/releases/tag/v16.8)
 
+> **Local candidate 16.9 — Tab stash:** **Stash tabs** closes eligible open tabs after saving their URLs and titles on this PC into an unnamed list. Open **Stashed tabs** to see dated lists, search by title or URL, and restore one or all. Restoring keeps the saved entries; already open entries select their existing tab instead. Remove saved entries explicitly when no longer needed. Ineligible tabs stay open. Page state, history and form input are not saved. [Tab stash guide](TAB-STASH.md) (Japanese). The public download links still point to 16.8.
+
 > **New in 16.8:** In **Settings → Switch to new tabs opened via right-click**, the option is on by default. Turn it off to load an eligible new ILAMA tab in the background while retaining the current tab, focus and scroll position. This applies to the supported WebView2 context-menu command **Open link in new window**, not to ordinary pop-ups, sign-in or confirmation screens. Changes are saved immediately without a restart. [Setting and verification](NEW-TAB-FOCUS.md) (Japanese).
 >
 > **More compact tabs:** 16.8 also includes the tab strip design developed in 16.7, with reduced height, widths and spacing. Titles retain their font size, and the close button's hit area spans the full inner height of the tab. [Design and verification](TAB-DESIGN.md) (Japanese).

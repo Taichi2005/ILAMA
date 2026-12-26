@@ -168,7 +168,14 @@ partial class Luma {
         libraryTab=StripButton(IlamaLanguage.T("⌂  ライブラリ"),()=>ShowSite(false),IlamaLanguage.T("ライブラリを表示　Ctrl+1"));
         plusTab=StripButton("＋",()=>NewMenu(plusTab,null),IlamaLanguage.T("新しいタブ　Ctrl+T"));
         plusTab.FontSize=17;plusTab.Padding=new Thickness(9,2,9,2);
-        groupMenu=StripButton(IlamaLanguage.T("グループ ▾"),()=>GroupsMenu(groupMenu),IlamaLanguage.T("グループを作成・整理　Ctrl+Shift+G"));
+        if(TabDesignBaselineRequested)
+            groupMenu=StripButton(IlamaLanguage.T("グループ ▾"),()=>GroupsMenu(groupMenu),IlamaLanguage.T("グループを作成・整理　Ctrl+Shift+G"));
+        else{
+            // One action, no name dialog. Named groups remain available in
+            // the tab list menu and through their existing shortcut.
+            groupMenu=StripButton(IlamaLanguage.T("タブを退避"),()=>StashTabs(),IlamaLanguage.T("開いているタブを退避する"));
+            groupMenu.Background=Ink("#382B3D");groupMenu.Foreground=Ink("#FFD0DE");
+        }
         tabMenu=StripButton(IlamaLanguage.T("一覧"),()=>AllMenu(),IlamaLanguage.T("タブ検索、閉じたタブの復元、ブラウザ診断"));
         CompactTabChrome(libraryTab);CompactTabChrome(tabMenu);CompactTabChrome(groupMenu);CompactTabChrome(plusTab);
         tabDeck.Children.Add(libraryTab);
@@ -248,6 +255,7 @@ partial class Luma {
         CancelDrag();strip.Children.Clear();
         libraryTab.Foreground=Ink(activePage==null?"#FFB6CC":"#D8DBE8");
         tabMenu.Content=IlamaLanguage.T("一覧  {0} ▾",pages.Count);
+        if(!TabDesignBaselineRequested)groupMenu.IsEnabled=pages.Count>0&&!TabStashBusy;
         FrameworkElement current=null;
         foreach(var group in groups.Concat(new TabGroup[]{null})){
             var members=pages.Where(t=>t.Group==group).ToList();
@@ -288,7 +296,7 @@ partial class Luma {
                 if(on)current=box;
             }
         }
-        selectedChip=current;FitTabs();
+        selectedChip=current;FitTabs();TabStashTabsChanged();
     }
     void RevealSelected(){
         if(keepTabScroll)return;
@@ -370,6 +378,7 @@ partial class Luma {
     void PageMenu(FrameworkElement anchor,PageTab page){
         var panel=MenuAt(anchor);
         Heading(panel,page.Label);
+        Option(panel,IlamaLanguage.T("このタブを退避する"),()=>StashTabs(page),"#FFB3CD");
         Option(panel,IlamaLanguage.T("タブを複製"),()=>Duplicate(page));
         if(page.Kind>=4)Option(panel,page.Muted?IlamaLanguage.T("消音を解除"):IlamaLanguage.T("このタブを消音"),()=>{
             page.Muted=!page.Muted;
@@ -512,6 +521,8 @@ partial class Luma {
     }
     void AllMenu(){
         var panel=MenuAt(tabMenu);
+        var stash=Option(panel,IlamaLanguage.T("退避一覧を開く"),ShowTabStash,"#FFB3CD");
+        var named=Option(panel,IlamaLanguage.T("名前付きグループ"),()=>GroupsMenu(groupMenu));
         var diagnostic=Option(panel,IlamaLanguage.T("ブラウザ診断"),ShowBrowserReport,"#8EDFC8");
         Button undo=recentTabs.Count>0?Option(panel,IlamaLanguage.T("↶  閉じたタブを開く   Ctrl+Shift+T"),Reopen,"#FFB3CD"):null;
         var filter=new TextBox{Background=Ink("#15161E"),Foreground=Brushes.White,CaretBrush=Brushes.White,
@@ -525,6 +536,7 @@ partial class Luma {
         var empty=new TextBlock{Text=IlamaLanguage.T("一致するタブはありません"),Margin=new Thickness(10),Foreground=Ink("#C2C7D8")};
         panel.Children.Add(empty);ShowPart(empty,false);
         filter.TextChanged+=(s,e)=>{
+            ShowPart(stash,filter.Text.Trim()=="");ShowPart(named,filter.Text.Trim()=="");
             ShowPart(diagnostic,filter.Text.Trim()=="");
             if(undo!=null)ShowPart(undo,filter.Text.Trim()=="");
             foreach(var item in entries)ShowPart(item.Key,item.Value.IndexOf(filter.Text.Trim(),StringComparison.OrdinalIgnoreCase)>=0);
@@ -565,10 +577,14 @@ partial class Luma {
         var parent=v.Parent as Panel;if(parent!=null)parent.Children.Remove(v);
         v.Dispose();
     }
-    void ClosePage(PageTab p){
+    void ClosePage(PageTab p){ClosePageCore(p,true,true);}
+    // Stashing is a transfer to a durable list, not a recent-close action.
+    // Suppress intermediate activation after bulk close and rollback.
+    void ClosePageForStash(PageTab p){ClosePageCore(p,false,false);}
+    void ClosePageCore(PageTab p,bool recordRecent,bool activateNext){
         if(!pages.Contains(p))return;
         var order=OrderedPages().ToList();int index=order.IndexOf(p);
-        var address=Bookmark(ReopenAddress(p));
+        var address=recordRecent?Bookmark(ReopenAddress(p)):"";
         if(!String.IsNullOrEmpty(address)){
             recentTabs.Add(new ClosedTab{Index=pages.IndexOf(p),Kind=p.Kind,Address=address,Group=p.Group});
             if(recentTabs.Count>16)recentTabs.RemoveAt(0);
@@ -603,11 +619,12 @@ partial class Luma {
             if(hostParent!=null)hostParent.Children.Remove(p.EagerHost);
             p.EagerHost=null;
         }
-        if(selected&&order.Count>0)ActivatePage(p.Parent!=null&&pages.Contains(p.Parent)?p.Parent:order[Math.Min(index,order.Count-1)]);
+        if(selected&&activateNext&&order.Count>0)ActivatePage(p.Parent!=null&&pages.Contains(p.Parent)?p.Parent:order[Math.Min(index,order.Count-1)]);
         else PaintTabs();
     }
     void ObservePage(PageTab p){
         var w=p.View.CoreWebView2;
+        TrackTabStashNavigation(p,w);
         Action title=()=>{
             if(closed||!pages.Contains(p))return;
             string t=(w.DocumentTitle??"").Trim();
@@ -759,8 +776,10 @@ partial class Luma {
         ActivatePage(p,url,reload,original);
     }
     PageTab NewPage(int kind,string url,TabGroup group,PageTab parent=null,string article="",PlaylistQueue list=null,bool lazy=false,bool background=false){
-        bool fixture=NewTabFocusFixtureRequested&&kind==OfficialTab&&IsNewTabFocusFixtureAddress(url);
+        bool fixture=kind==OfficialTab&&((NewTabFocusFixtureRequested&&IsNewTabFocusFixtureAddress(url))||
+            (TabStashFixtureRequested&&IsTabStashFixtureAddress(url)));
         if(closed||IlamaLanguage.Isolated&&!fixture)return null;
+        if(fixture&&ShouldFailTabStashFixtureCreate(url,lazy))return null;
         Uri u;
         if(kind<0||kind>OfficialTab||!WebPage(url,out u))return null;
         if(!fixture&&(kind<4?u.Host!=tabHosts[kind]:kind==4?!OutsideVideo(url):!Safe(url)))return null;
@@ -814,7 +833,7 @@ partial class Luma {
         if(closed||!pages.Contains(p))return;
         var w=p.View.CoreWebView2;
         w.IsMuted=true;
-        if(!NewTabFocusFixtureRequested)await SetPageTheme(w,p.Kind==OfficialTab?"iwara.tv":tabHosts[p.Kind]);
+        if(!NewTabFocusFixtureRequested&&!TabStashFixtureRequested)await SetPageTheme(w,p.Kind==OfficialTab?"iwara.tv":tabHosts[p.Kind]);
         if(closed||!pages.Contains(p))return;
         // ActivatePage awaits the same task. A fast manual selection therefore
         // cannot issue a second initial navigation or steal another tab's view.
@@ -832,7 +851,8 @@ partial class Luma {
         }
     }
     async Task InitPage(PageTab p){
-        if(NewTabFocusFixtureRequested&&IsNewTabFocusFixtureAddress(p.Address))await InitNewTabFocusFixturePage(p);
+        if(TabStashFixtureRequested&&IsTabStashFixtureAddress(p.Address))await InitTabStashFixturePage(p);
+        else if(NewTabFocusFixtureRequested&&IsNewTabFocusFixtureAddress(p.Address))await InitNewTabFocusFixturePage(p);
         else if(p.Kind==OfficialTab){
             var env=home.CoreWebView2.Environment;
             await p.View.EnsureCoreWebView2Async(env);
@@ -842,9 +862,10 @@ partial class Luma {
         if(!closed&&pages.Contains(p))ObservePage(p);
     }
     async void ActivatePage(PageTab p,string url=null,bool reload=false,bool original=false){
-        bool fixture=NewTabFocusFixtureRequested&&p!=null&&p.Kind==OfficialTab&&IsNewTabFocusFixtureAddress(p.Address);
+        bool fixture=p!=null&&p.Kind==OfficialTab&&((NewTabFocusFixtureRequested&&IsNewTabFocusFixtureAddress(p.Address))||
+            (TabStashFixtureRequested&&IsTabStashFixtureAddress(p.Address)));
         if(IlamaLanguage.Isolated&&!fixture){if(TabDesignFixtureRequested)ActivateTabDesignFixture(p);return;}
-        if(fixture&&(url!=null&&!IsNewTabFocusFixtureAddress(url)||original))return;
+        if(fixture&&(url!=null&&!IsNewTabFocusFixtureAddress(url)&&!IsTabStashFixtureAddress(url)||original))return;
         if(closed||!pages.Contains(p))return;
         if(p==activePage&&p.Ready!=null&&!p.Ready.IsFaulted&&!reload&&url==null){
             if(p.Group!=null)p.Group.Folded=false;

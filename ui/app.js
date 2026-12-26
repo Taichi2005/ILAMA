@@ -114,6 +114,7 @@ function merge(data){
 chrome.webview.addEventListener('message',e=>{
   const d=e.data
   if(d?.languageState)return // i18n.js handles the preference acknowledgement.
+  if(d?.tabStashState){tabStash.receive(d);return}
   if(d?.newTabFocusState){receiveFocusNewTabs(d);return}
   if(d.circleObserved){circle.observed(d);return}
   if(d.circleTraffic){circle.traffic(d);return}
@@ -161,16 +162,16 @@ chrome.webview.addEventListener('message',e=>{
       setTimeout(pumpFeeds,300)
       localStorage.setItem('timing',new Date().toLocaleString(globalThis.uiLocale())+'　'+d.progress)
       if(d.audit)localStorage.setItem('likeAudit',new Date().toLocaleString(globalThis.uiLocale())+'　'+d.progress)
-      if(!globalThis.communityActive&&d.destination&&(tab!==d.destination||d.audit)&&!(tab==='rec'&&d.audit))change(d.destination);else render()
-      if(d.destination)scrollTo(0,0)
+      if(!globalThis.communityActive&&tab!=='stash'&&d.destination&&(tab!==d.destination||d.audit)&&!(tab==='rec'&&d.audit))change(d.destination);else render()
+      if(d.destination&&tab!=='stash')scrollTo(0,0)
     }
     return
   }
   if(e.data.unavailable)return toast(globalThis.t("新着を取得できませんでした。保存済みの一覧を表示します。"))
   if(e.data.paste)return $('paste').click()
   const n=merge(e.data)
-  if(e.data.showRecommendations){change('rec');toast(globalThis.t("新着から {0} 件の候補を確認しました",(n)))}
-  else if(e.data.manual||(!e.data.bulk&&!results.length&&tab==='like'&&e.data.kind==='pool'))change(e.data.kind)
+  if(e.data.showRecommendations){if(tab!=='stash')change('rec');toast(globalThis.t("新着から {0} 件の候補を確認しました",(n)))}
+  else if(tab!=='stash'&&(e.data.manual||(!e.data.bulk&&!results.length&&tab==='like'&&e.data.kind==='pool')))change(e.data.kind)
   if(e.data.manual)toast(globalThis.t("{0} 件を追加・更新しました",(n)))
 })
 function card(x,community=false){
@@ -255,6 +256,8 @@ $('deleteOne').onclick=()=>{
   $('details').close();render()
 }
 function render(){
+  if(tab==='stash'&&!globalThis.communityActive){tabStash.draw();return}
+  tabStash.hide()
   if(globalThis.communityActive){socialRender();return}
   const all=[...rows.values()],likes=all.filter(x=>x.kind==='like'),pool=all.filter(x=>x.kind==='pool')
   const landing=!likes.length&&tab==='like'
@@ -323,11 +326,11 @@ function more(size=48){
   $('grid').append(...results.slice(limit,limit+size).map(x=>card(x)));limit+=size
   $('more').hidden=limit>=results.length
 }
-function change(t){
+function change(t,stashSnapshot=false){
   if(globalThis.communityActive)leaveSocial()
   shuffleOrder=null
   if(t==='rec'&&tab==='rec')resetRec()
-  tab=t;tag='';viewFilter='';limit=0;$('sort').value=t==='history'?'recent':'new';$('author').value=$('q').value=$('type').value='';render();scrollTo(0,0)
+  tab=t;tag='';viewFilter='';limit=0;$('sort').value=t==='history'?'recent':'new';$('author').value=$('q').value=$('type').value='';render();if(t==='stash'&&!stashSnapshot)tabStash.refresh();scrollTo(0,0)
 }
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>change(b.dataset.tab))
 for(const id of ['q','author','type','sort'])$(id).oninput=()=>{if(id==='q'&&globalThis.communityActive){scrollTo(0,0);return}if(id==='sort')shuffleOrder=null;limit=0;render();scrollTo(0,0)}

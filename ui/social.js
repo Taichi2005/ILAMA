@@ -158,6 +158,7 @@ function leaveSocial(){
   document.querySelectorAll('[data-social]').forEach(b=>b.classList.remove('active'))
 }
 async function openSocial(section,options={}){
+  tabStash.hide()
   await cacheReady
   globalThis.communityActive=true
   Object.assign(community,{section,kind:'videos',creator:null,list:null,filter:'all',onlyUnread:false,sort:'recent',limit:48,back:[]},options)
