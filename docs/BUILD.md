@@ -27,7 +27,7 @@
 Get-ChildItem ./dist
 ```
 
-`scripts/build.ps1` が表示する **App** がビルド直後の実行ファイル、**ZIP** が配布物です。16.8 ローカル候補の出力例は `dist/ILAMA-16.8-Windows-x64.zip` です。アプリを起動する場合は ZIP を別フォルダーに展開してから実行します。同名の配布 ZIP は次のビルドで置き換わります。
+`scripts/build.ps1` が表示する **App** がビルド直後の実行ファイル、**ZIP** が配布物です。16.8の出力例は `dist/ILAMA-16.8-Windows-x64.zip` です。アプリを起動する場合は ZIP を別フォルダーに展開してから実行します。同名の配布 ZIP は次のビルドで置き換わります。
 
 ### SDK をあらかじめ用意する場合
 
@@ -65,6 +65,10 @@ CE932A5FC2E49A050839434EEC3D31F8FF0B7CB8E2FFCC79CB541B256F4B1F2B
 | `pwsh ./qa/overlay-shell.ps1 -App <EXE>`（16.6 以降） | 非表示 WPF の上部操作帯・背景配置を合成色で確認 |
 | `pwsh ./qa/overlay-native.ps1 -App <EXE>`（16.6 以降） | 隔離した実 WebView2 の背景同期と操作帯の分離、5言語、状態遷移を確認 |
 | `python qa/ui-overlay.py`（16.6 以降） | 合成 Web UI の通知、進行表示、リサイズ・画面遷移を確認 |
+| `pwsh ./qa/tabclose-shell.ps1 -App <EXE>`、`pwsh ./qa/tabclose-native.ps1 -App <EXE>`（16.8 以降） | コンパクトなネイティブタブ列・閉じる操作域・5言語の配置 |
+| `pwsh ./qa/focus-preference-native.ps1`、`pwsh ./qa/newtab-focus-native.ps1 -App <EXE>`（16.8 以降） | 右クリック設定の保存・再起動・失敗とURL判定の検証 |
+| `pwsh ./qa/newtab-eager-shell.ps1 -App <EXE>`、`pwsh ./qa/newtab-focus-webview.ps1 -App <EXE>`（16.8 以降） | 非表示 WPF の背景レイヤーと隔離 WebView2 の実背景ロード・選択・閉じる検査 |
+| `python qa/newtab-focus-real-bridge.py --app <EXE>`（16.8 以降） | 実ローカルUIと設定用bridge、合成右クリックによる実WebView2イベント検査。実EXEの試験は共用の隔離用mutexを使うため直列に実行 |
 | `./scripts/check.ps1` | 既存3件、`qa/i18n-catalog.cjs` の辞書整合、UI JavaScript の構文検査 |
 | `python qa/circle-scroll.py`（任意） | Python 版 Playwright と Microsoft Edge を使い、支援・フォロー動画とフォロー中の自動表示を検査。外部通信は遮断し、テスト専用の一覧を使用 |
 

@@ -4,7 +4,9 @@
 
 ILAMA는 Iwara의 좋아요와 재생목록, Fantia 및 pixivFANBOX에서 팔로우하거나 후원하는 크리에이터의 게시물을 정리하는 비공식 Windows 미디어 라이브러리입니다. 16.5부터 앱 표시 언어 5종을 지원합니다. 16.6에서는 백그라운드 동기화 중 웹 페이지가 상단 탭 및 도구 모음의 뒤로 비쳐 보이던 문제를 수정했습니다. 동기화 처리와 데이터 저장 형식은 그대로입니다. [수정 및 검증](OVERLAY-FIX.md)(일본어).
 
-**[Windows x64 16.6 다운로드 (ZIP)](https://github.com/Taichi2005/ILAMA/releases/download/v16.6/ILAMA-16.6-Windows-x64.zip)** · [릴리스 정보](https://github.com/Taichi2005/ILAMA/releases/tag/v16.6) · [SHA-256 확인값](https://github.com/Taichi2005/ILAMA/releases/download/v16.6/SHA256SUMS.txt)
+**[Windows x64 16.8 다운로드 (ZIP)](https://github.com/Taichi2005/ILAMA/releases/download/v16.8/ILAMA-16.8-Windows-x64.zip)** · [릴리스 정보](https://github.com/Taichi2005/ILAMA/releases/tag/v16.8) · [SHA-256 확인값](https://github.com/Taichi2005/ILAMA/releases/download/v16.8/SHA256SUMS.txt)
+
+> **16.8 새 기능:** **설정 → 오른쪽 클릭으로 연 새 탭으로 전환**(기본값 켜짐)을 끄면, 지원되는 WebView2 오른쪽 클릭 메뉴의 ‘링크를 새 창에서 열기’로 여는 ILAMA 새 탭이 백그라운드에서 로드됩니다. 현재 탭의 선택 상태·포커스·스크롤 위치는 그대로 유지됩니다. 변경은 즉시 저장되며 재시작할 필요가 없습니다. 일반 팝업, 로그인 및 확인 화면에는 적용되지 않습니다. [설정 및 검증](NEW-TAB-FOCUS.md)(일본어). 16.8에는 16.7에서 개발한 더 간결한 탭 표시줄도 포함됩니다. 탭 높이·너비·여백을 줄이되 제목 글자 크기는 유지했으며 닫기 버튼은 탭 내부 전체 높이에서 클릭할 수 있습니다. [탭 디자인](TAB-DESIGN.md)(일본어).
 
 필요 환경: Windows x64, .NET Framework 4.8, [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). Windows 앱은 코드 서명되지 않았습니다. FFmpeg는 동영상 구간 또는 음성 내보내기에만 필요합니다.
 
@@ -27,6 +29,6 @@ ILAMA는 Iwara의 좋아요와 재생목록, Fantia 및 pixivFANBOX에서 팔로
 
 라이브러리, 메모, 재생 위치 및 내장 브라우저 프로필은 `%LOCALAPPDATA%\LumaDesktop`에 저장됩니다. 추천 순위는 PC에서 계산하지만 로그인·동기화·검색·썸네일·필터 갱신에는 외부 통신이 발생할 수 있습니다. 게시물 목록 동기화는 동영상 자체 저장을 뜻하지 않습니다. 공개 이슈에 계정 정보, 쿠키, 비공개 URL 또는 브라우저 프로필을 올리지 마세요.
 
-16.6의 표시 문제 재현·수정 및 5개 언어 화면 회귀 검증은 격리된 합성 데이터로 수행했습니다. 실제 서비스의 로그인·동기화·재생을 다시 테스트하지 않았습니다. ILAMA는 해당 서비스의 공식 앱이 아니며 ILAMA 자체의 라이선스는 명시되지 않았습니다.
+16.8의 백그라운드 탭 로드, 설정 저장 및 재시작, 간결한 탭 표시줄과 16.6 표시 문제 수정의 회귀 테스트는 격리된 합성 페이지로 수행했습니다. 최종 오른쪽 클릭 메뉴 검증은 CDP 합성 입력으로 발생한 실제 WebView2 이벤트와 명령 선택을 검사했으며, 물리적인 마우스 클릭 테스트와는 구분됩니다. 실제 서비스의 로그인·동기화·재생은 다시 테스트하지 않았습니다. ILAMA는 해당 서비스의 공식 앱이 아니며 ILAMA 자체의 라이선스는 명시되지 않았습니다.
 
 [5개 언어 화면](SCREENS.md#language) · [언어 설정](I18N.md) · [개인정보 및 데이터](PRIVACY.md) · [사용 안내](GUIDE.md) · [외부 구성요소](THIRD_PARTY.md)

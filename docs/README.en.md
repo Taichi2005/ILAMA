@@ -6,9 +6,11 @@
 
 ILAMA is an unofficial Windows desktop media library for Iwara likes and playlists, plus posts from creators you follow or support on Fantia and pixivFANBOX. Search by creator, tag or a note you wrote, and pick up supported videos where you left off.
 
-**[Download ILAMA 16.6 for Windows x64 (ZIP)](https://github.com/Taichi2005/ILAMA/releases/download/v16.6/ILAMA-16.6-Windows-x64.zip)** · [Release notes and checksums](https://github.com/Taichi2005/ILAMA/releases/tag/v16.6)
+**[Download ILAMA 16.8 for Windows x64 (ZIP)](https://github.com/Taichi2005/ILAMA/releases/download/v16.8/ILAMA-16.8-Windows-x64.zip)** · [Release notes and checksums](https://github.com/Taichi2005/ILAMA/releases/tag/v16.8)
 
-> **Local candidate 16.8:** Choose whether links explicitly opened in a new window from the context menu switch to a new ILAMA tab or open in the background. The default retains the previous behavior. [Setting and verification](NEW-TAB-FOCUS.md) · [Compact tab strip introduced in the 16.7 candidate](TAB-DESIGN.md) (Japanese). Published download links still point to 16.6.
+> **New in 16.8:** In **Settings → Switch to new tabs opened via right-click**, the option is on by default. Turn it off to load an eligible new ILAMA tab in the background while retaining the current tab, focus and scroll position. This applies to the supported WebView2 context-menu command **Open link in new window**, not to ordinary pop-ups, sign-in or confirmation screens. Changes are saved immediately without a restart. [Setting and verification](NEW-TAB-FOCUS.md) (Japanese).
+>
+> **More compact tabs:** 16.8 also includes the tab strip design developed in 16.7, with reduced height, widths and spacing. Titles retain their font size, and the close button's hit area spans the full inner height of the tab. [Design and verification](TAB-DESIGN.md) (Japanese).
 
 > **Fixed in 16.6:** A background-sync page could show through the native tab strip and toolbar until sync finished. Background readers and the native controls now have separate visual layers. Sync operations, timing and saved data formats are unchanged. [Reproduction and verification](OVERLAY-FIX.md) (Japanese).
 
@@ -55,7 +57,7 @@ Scroll down in **Support & following** or **Following** to see more of the recor
 
 ## Documentation and verification
 
-16.6 reproduces and fixes the native toolbar bleed-through using isolated synthetic WebView2 pages; layout, tab transitions, resize, background processing and five-language regression tests were verified. The update’s behavior on live external services was not re-tested. Compatibility with those services may change independently of ILAMA.
+16.8 was verified using isolated synthetic pages in WebView2, including background tab loading, saved settings across restarts, the compact tab strip and the 16.6 toolbar bleed-through fix. Final context-menu verification used real WebView2 events and command selection triggered by synthetic CDP input, rather than physical mouse clicks. Live service sign-in, sync and playback were not re-tested. Compatibility with those services may change independently of ILAMA.
 
 **More documentation (mostly Japanese):** [Interface language](I18N.md) · [Verification](VERIFICATION.md) · [User guide](GUIDE.md) · [Data and privacy](PRIVACY.md) · [Release archive](RELEASES.md) · [Build and test](BUILD.md) · [Report a problem](CONTRIBUTING.md).
 

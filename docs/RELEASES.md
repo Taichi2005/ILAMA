@@ -2,9 +2,9 @@
 
 [README](../README.md) ・ [変更履歴](CHANGELOG.md) ・ [ソースからビルド](BUILD.md)
 
-**[Windows x64 版 16.6 をダウンロード](https://github.com/Taichi2005/ILAMA/releases/download/v16.6/ILAMA-16.6-Windows-x64.zip)** ・ [更新内容と導入手順](https://github.com/Taichi2005/ILAMA/releases/tag/v16.6)
+**[Windows x64 版 16.8 をダウンロード](https://github.com/Taichi2005/ILAMA/releases/download/v16.8/ILAMA-16.8-Windows-x64.zip)** ・ [更新内容と導入手順](https://github.com/Taichi2005/ILAMA/releases/tag/v16.8)
 
-全47版の一覧です。過去の版は下表のタグから開けます。照合する場合は、同じ Release の ZIP と `SHA256SUMS.txt` を同じフォルダーに保存してください。
+全48版の一覧です。過去の版は下表のタグから開けます。照合する場合は、同じ Release の ZIP と `SHA256SUMS.txt` を同じフォルダーに保存してください。
 
 - 16.3 以降はソースと Windows 版を収録しています。16.2 以前の43版は保存していた配布物をもとに整理しました。
 - 旧版の Windows アプリは実行ファイル、ライブラリ、UI、利用ガイド、権利表記を保持しています。開発中の検証メモは除いています。拡張版は動作に使う8ファイルを収録しています。
@@ -16,6 +16,7 @@
 
 | タグ | 内容 | 配布ファイル |
 | --- | --- | --- |
+| [`v16.8`](https://github.com/Taichi2005/ILAMA/releases/tag/v16.8) | 右クリック新規タブの切り替え設定とコンパクトなタブ列 | `ILAMA-16.8-Windows-x64.zip` |
 | [`v16.6`](https://github.com/Taichi2005/ILAMA/releases/tag/v16.6) | 上部ツールバーの背景透過修正 | `ILAMA-16.6-Windows-x64.zip` |
 | [`v16.5`](https://github.com/Taichi2005/ILAMA/releases/tag/v16.5) | 5言語の表示と設定保存 | `ILAMA-16.5-Windows-x64.zip` |
 | [`v16.4`](https://github.com/Taichi2005/ILAMA/releases/tag/v16.4) | 支援・フォロー動画とフォロー中の自動表示 | `ILAMA-16.4-Windows-x64.zip` |
@@ -74,7 +75,7 @@
 ZIP と同じフォルダーで PowerShell を開きます。ファイル名は取得した版に合わせて変更してください。
 
 ```powershell
-$file = 'ILAMA-16.6-Windows-x64.zip'
+$file = 'ILAMA-16.8-Windows-x64.zip'
 $line = @(Get-Content ./SHA256SUMS.txt | Where-Object { $_.EndsWith("  $file") })
 if ($line.Count -ne 1 -or ($line[0] -split '  ')[0] -ne (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash) {
     throw 'ファイル名またはハッシュが一致しません'
