@@ -2,42 +2,45 @@
 <h1 align="center">ILAMA</h1>
 <p align="center"><strong>Find a work again, even when you can’t remember its title.</strong></p>
 
-[日本語](../README.md) · **English guide**
+[日本語](../README.md) · **English** · [简体中文](START.zh-Hans.md) · [繁體中文](START.zh-Hant.md) · [한국어](START.ko.md)
 
 ILAMA is an unofficial Windows desktop media library for Iwara likes and playlists, plus posts from creators you follow or support on Fantia and pixivFANBOX. Search by creator, tag or a note you wrote, and pick up supported videos where you left off.
 
-**[Download ILAMA 16.4 for Windows x64 (ZIP)](https://github.com/Taichi2005/ILAMA/releases/download/v16.4/ILAMA-16.4-Windows-x64.zip)** · [Release notes and checksums](https://github.com/Taichi2005/ILAMA/releases/tag/v16.4)
+**[Download ILAMA 16.5 for Windows x64 (ZIP)](https://github.com/Taichi2005/ILAMA/releases/download/v16.5/ILAMA-16.5-Windows-x64.zip)** · [Release notes and checksums](https://github.com/Taichi2005/ILAMA/releases/tag/v16.5)
 
-**The published 16.4 app interface is in Japanese.** The 16.5 development candidate supports five display languages; see [Interface language](I18N.md). The above link still points to published 16.4. The labels below match what you’ll see on screen. You’ll need Windows x64, .NET Framework 4.8 and the [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). The Windows app is not code-signed.
+**New in 16.5:** ILAMA’s interface supports Japanese, English, Simplified Chinese, Traditional Chinese and Korean. See [Interface language](I18N.md). You’ll need Windows x64, .NET Framework 4.8 and the [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). The Windows app is not code-signed. FFmpeg is optional and used for clip or audio exports.
 
-> Connected sites may display adult content, and some age-confirmation prompts can advance automatically. Use a service only if you meet its age, regional and other eligibility requirements. Permission to view a work does not by itself mean you may save it.
+> Connected sites may display adult content, and some age-confirmation prompts can advance automatically. Use a service only if you meet its age, regional and other eligibility requirements, and follow its terms. View only material you are authorized to access. Permission to view a work does not by itself mean you may save it.
 
-![Library cards with tag filters, watch-later stars and playback progress](screens/library.png)
+![English library interface in ILAMA 16.5, shown with synthetic test data](screens/i18n/en-library.png)
 
-*All pictured works, creators and thumbnails are fictional.* [See the five-screen tour (Japanese)](SCREENS.md).
+*Synthetic data only; no live external service was contacted for this screenshot.* [See all five language interfaces](SCREENS.md#language).
 
 ## Open your first library
 
 1. **Extract the Windows ZIP.** Select **Extract All**, open the extracted `ILAMA` folder and run `ILAMA.exe`. Keep the DLLs and the `ui` folder alongside it. GitHub’s **Source code** ZIP is not the Windows app.
-2. **Choose a service.** Sign in using ILAMA’s built-in browser. It doesn’t share the session from your usual browser.
+2. **Choose your display language.** Open **Settings** (設定) → **Display language (applies after restart)** (表示言語（再起動後に反映）). Select a language, confirm the save, fully exit ILAMA, including its notification-area icon if present, and reopen it.
+3. **Choose a service.** Sign in using ILAMA’s built-in browser. It doesn’t share the session from your usual browser.
 
-| To see… | Select these controls |
+| To see… | Select these controls (English interface) |
 | --- | --- |
-| **Iwara likes** | **公式のいいね** (official likes) → sign in → **ライブラリ** (library) → **いいねを読み込む** (load likes). Next time, choose **いいねを更新** (refresh likes). |
-| **Fantia or FANBOX posts** | **支援・フォロー動画** (posts from creators you support or follow) → sign in to the service you use → **差分更新** (sync changes). |
+| **Iwara likes** | **Official likes** → sign in → **Library** → **Load likes** or **Import likes** (if shown). Next time, choose **Refresh likes**. |
+| **Fantia or FANBOX posts** | **Support & following** → sign in to the service you use → **Sync changes**. |
+
+If an existing local data folder has no saved language preference, ILAMA starts in Japanese. New profiles use a supported Windows display language, falling back to English. External websites, work and creator names, tags, personal notes and previously saved records retain their original text. Some site overlays and Windows-provided dialogs may use the original or system language. Missing interface translations fall back to Japanese.
 
 **Updating?** Quit the old version, including its icon in the Windows notification area. Extract the new ZIP to a new folder. Your library and settings use the same data location for the same Windows user; you don’t need to delete or reimport them.
 
-## Make the Japanese controls work for you
+## Find and organize your works
 
-| Japanese label | What it does |
+| Control | What it does |
 | --- | --- |
-| **あとで見る** / **マイタグ・メモ** | Select ☆ on a work to add it to Watch Later. Open **•••** to add your own tags or notes. A star on a **creator** card pins that creator instead. |
-| **再生途中** | Find works you started watching; supported players can resume from the recorded position. |
-| **動画あり** / **推定候補** | A supported video attachment or embed was detected, or the post is only a *likely* match. Neither status grants access to the post. **全投稿** shows all fetched post types, including non-video posts. |
-| **一覧のみ** | Fetch the list without automatically checking individual post details. List and thumbnail requests can still occur. |
+| **Watch later** / **My tags & notes** | Select ☆ on a work to add it to Watch Later. Open **•••** to add your own tags or notes. A star on a **creator** card pins that creator instead. |
+| **In progress** | Find works you started watching; supported players can resume from the recorded position. |
+| **Video detected** / **Estimated** | A supported video attachment or embed was detected, or the post is only a *likely* match. Neither status grants access to the post. **All posts** shows all fetched post types, including non-video posts. |
+| **List only** | Fetch the list without automatically checking individual post details. List and thumbnail requests can still occur. |
 
-In 16.4, scroll down in **支援・フォロー動画** (Fantia/FANBOX posts) or **フォロー中** (followed creators on Iwara) to see more of the records already fetched. It does not expand the sync range. For Fantia and FANBOX the default list range is all posts; automated video checks default to the most recent 30 days.
+Scroll down in **Support & following** or **Following** to see more of the records already fetched. It does not expand the sync range. For Fantia and FANBOX the default list range is all posts; automated video checks default to the most recent 30 days.
 
 ## Where your data goes
 
@@ -46,6 +49,10 @@ In 16.4, scroll down in **支援・フォロー動画** (Fantia/FANBOX posts) or
 - **On a shared PC:** Iwara records from different accounts may mix under one Windows user. Clearing the library does not sign you out, clear the browser cache or delete exported files. Don’t post your browser profile, cookies, private URLs or account details in a public issue.
 - **Media files:** Syncing a post list saves information about posts, not the videos themselves. ILAMA does not unlock restricted posts or pay for access. Export only where the applicable rights and service rules permit it. FFmpeg is optional and needed for clip or audio exports.
 
-**More documentation (Japanese):** [User guide](GUIDE.md) · [Data and privacy](PRIVACY.md) · [Release archive](RELEASES.md) · [Build and test](BUILD.md) · [Report a problem](CONTRIBUTING.md).
+## Documentation and verification
+
+16.5’s language and layout checks used isolated synthetic data. The update’s behavior on live external services was not re-tested. Compatibility with those services may change independently of ILAMA.
+
+**More documentation (mostly Japanese):** [Interface language](I18N.md) · [Verification](VERIFICATION.md) · [User guide](GUIDE.md) · [Data and privacy](PRIVACY.md) · [Release archive](RELEASES.md) · [Build and test](BUILD.md) · [Report a problem](CONTRIBUTING.md).
 
 ILAMA is not affiliated with the services it supports. The project does not specify a license for ILAMA itself. See the [third-party notices](THIRD_PARTY.md) for its dependencies.

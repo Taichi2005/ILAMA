@@ -1,31 +1,35 @@
 <p align="center"><img src="docs/ilama.png" width="72" height="72" alt=""></p>
 <h1 align="center">ILAMA</h1>
 <p align="center"><strong>作品名を忘れても、作者や自分のメモから見つけ直せる。</strong><br>
-ILAMA（イラマ）は、Iwara のいいね・プレイリストと Fantia・pixivFANBOX の投稿を整理する、非公式の Windows アプリです。</p>
+ILAMA（イラマ）は、Iwara のいいね・プレイリストと Fantia・pixivFANBOX の投稿を整理する、5言語対応の非公式 Windows メディアライブラリです。</p>
 
 <p align="center">
-  <a href="https://github.com/Taichi2005/ILAMA/releases/download/v16.4/ILAMA-16.4-Windows-x64.zip"><strong>↓ Windows x64 版をダウンロード（v16.4 / ZIP）</strong></a><br>
-  <a href="#start">初めて使う</a> · <a href="docs/SCREENS.md">画面で見る</a> · <a href="docs/GUIDE.md">操作ガイド</a> · <a href="docs/README.en.md">English guide</a>
+  <a href="https://github.com/Taichi2005/ILAMA/releases/download/v16.5/ILAMA-16.5-Windows-x64.zip"><strong>↓ Windows x64 版をダウンロード（v16.5 / ZIP）</strong></a><br>
+  <a href="https://github.com/Taichi2005/ILAMA/releases/tag/v16.5">更新内容・チェックサム</a> · <a href="#start">初めて使う</a> · <a href="docs/SCREENS.md">画面で見る</a> · <a href="docs/GUIDE.md">操作ガイド</a>
+</p>
+<p align="center">
+  <strong>日本語</strong> · <a href="docs/README.en.md" lang="en">English</a> · <a href="docs/START.zh-Hans.md" lang="zh-Hans">简体中文</a> · <a href="docs/START.zh-Hant.md" lang="zh-Hant">繁體中文</a> · <a href="docs/START.ko.md" lang="ko">한국어</a>
 </p>
 
-> **開発候補 16.5:** 日本語・English・简体中文・繁體中文・한국어の表示言語を追加しました。設定で言語を選び、完全に終了して開き直すと反映します。[表示言語の案内](docs/I18N.md)。この README の配布リンクは既存の公開版 v16.4 です。
+> **16.5 の新機能：5つの表示言語**　日本語・English・简体中文・繁體中文・한국어。[切り替え手順](docs/I18N.md) · [各言語の画面を見る](docs/SCREENS.md#language)。
 
-> **利用前に**　接続先には成人向けコンテンツがあり、一部の年齢確認画面は自動で進む場合があります。各サービスの年齢・地域・利用条件を満たす方がご利用ください。閲覧できることと、保存が許可されていることは別です。
+> **利用前に**　接続先には成人向けコンテンツがあり、一部の年齢確認画面は自動で進む場合があります。各サービスの年齢・地域・利用条件を満たし、閲覧権限がある範囲のみご利用ください。閲覧できることと、保存が許可されていることは別です。
 
 ![Iwara のいいね一覧。作者・タグの絞り込みと、各作品の星や再生位置が並ぶ](docs/screens/library.png)
 
 左の作品の「1:31 まで再生」は、前に見ていた位置。隣の作品の ★ は「あとで見る」の目印です。
 
-*画面例は架空の作品・作者・サムネイルです。*　[ほかの画面を見る →](docs/SCREENS.md)
+*16.4 で撮影した操作例です。作品・作者・サムネイルは架空です。*　[ほかの画面を見る →](docs/SCREENS.md)
 
 <a name="start"></a>
 ## 最初のライブラリを開く
 
-**動作環境：** Windows x64、日本語 UI、.NET Framework 4.8、[Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)。配布されている Windows 版は未署名です。
+**動作環境：** Windows x64、.NET Framework 4.8、[Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)。配布されている Windows 版は未署名です。
 
-1. **ZIP を展開する。** [v16.4 の配布ページ](https://github.com/Taichi2005/ILAMA/releases/tag/v16.4)の **Assets** から `ILAMA-16.4-Windows-x64.zip` を選び、右クリックして「すべて展開」します。「Source code」はアプリではありません。
+1. **ZIP を展開する。** [v16.5 の配布ページ](https://github.com/Taichi2005/ILAMA/releases/tag/v16.5)の **Assets** から `ILAMA-16.5-Windows-x64.zip` を選び、右クリックして「すべて展開」します。「Source code」はアプリではありません。
 2. **起動する。** 展開先の `ILAMA` フォルダーで `ILAMA.exe` を開きます。DLL と `ui` フォルダーは一緒に置いてください。
-3. **使いたい一覧を選ぶ。** ログインは内蔵ブラウザで行います。普段使っているブラウザのログイン状態は引き継ぎません。
+3. **表示言語を選ぶ。** 必要なら「設定」→「表示言語（再起動後に反映）」で言語を指定し、保存を確認してから通知領域の ILAMA も完全終了し、開き直します。
+4. **使いたい一覧を選ぶ。** ログインは内蔵ブラウザで行います。普段使っているブラウザのログイン状態は引き継ぎません。
 
 | 最初に見たいもの | 画面で選ぶ項目 |
 | --- | --- |
@@ -35,15 +39,25 @@ ILAMA（イラマ）は、Iwara のいいね・プレイリストと Fantia・pi
 <details>
 <summary>ZIP の SHA-256 を確認する／旧版から更新する</summary>
 
-ダウンロード先で次を実行し、表示された値を同じ Release の [SHA256SUMS.txt](https://github.com/Taichi2005/ILAMA/releases/download/v16.4/SHA256SUMS.txt) にある Windows ZIP の行と照合してください。この照合で分かるのは、取得した ZIP が配布元の記録と一致するかどうかです。
+ダウンロード先で次を実行し、表示された値を同じ Release の [SHA256SUMS.txt](https://github.com/Taichi2005/ILAMA/releases/download/v16.5/SHA256SUMS.txt) にある Windows ZIP の行と照合してください。この照合で分かるのは、取得した ZIP が配布元の記録と一致するかどうかです。
 
 ```powershell
-Get-FileHash .\ILAMA-16.4-Windows-x64.zip -Algorithm SHA256
+Get-FileHash .\ILAMA-16.5-Windows-x64.zip -Algorithm SHA256
 ```
 
 更新するときは通知領域の ILAMA も終了し、新しいフォルダーに展開します。同じ Windows ユーザーならライブラリと設定の保存先は共通です。メモを消したり、全件を再取得したりする必要はありません。
 
 </details>
+
+## 5言語の表示インターフェース
+
+![16.5 の英語版設定。表示言語を選択する項目](docs/screens/i18n/en-settings.png)
+
+*外部通信を遮断して取得した合成データの検証画面です。*
+
+- 新規環境では OS の表示言語を判定し、非対応言語の場合は英語を選びます。従来の保存先があり言語設定が未登録の場合は日本語で起動します。
+- 作品名・作者・タグ・メモ、過去の記録、外部ページは原文のままです。Windows 標準ダイアログの一部は OS の言語に従い、未翻訳のアプリ文言は日本語に戻ります。
+- [5言語のライブラリ・設定画面](docs/SCREENS.md#language) · [言語の切り替えと対応範囲](docs/I18N.md)
 
 ## 作品の見つけ方、残し方
 
@@ -54,7 +68,7 @@ Get-FileHash .\ILAMA-16.4-Windows-x64.zip -Algorithm SHA256
 | **支援先から動画を探す** | 「動画あり」は対応する添付・埋め込みを確認した投稿。「推定候補」はタイトルやタグなどからの推測です。見当たらない作品は「全投稿」でも探せます。 |
 | **まだ知らない作品に出会う** | 「あなた向け」では PC 内で計算した推薦理由を表示。「横断検索」では Iwara 公式と4つの掲載サイトのうち、選んだ検索先に問い合わせます。 |
 
-**v16.4 のスクロール：**「支援・フォロー動画」と「フォロー中」では、下に進むと**取得済み**の続きが並びます。スクロールで取得範囲は変わりません。[画面の件数表示の読み方](docs/SCREENS.md#posts) · [変更履歴](docs/CHANGELOG.md)
+**自動スクロール表示（16.4 から継続）：**「支援・フォロー動画」と「フォロー中」では、下に進むと**取得済み**の続きが並びます。スクロールで取得範囲は変わりません。[画面の件数表示の読み方](docs/SCREENS.md#posts) · [変更履歴](docs/CHANGELOG.md)
 
 ## 使う前に知っておきたいこと
 
@@ -71,7 +85,9 @@ Get-FileHash .\ILAMA-16.4-Windows-x64.zip -Algorithm SHA256
 
 </details>
 
-## 資料とサポート
+## 検証と資料
+
+16.5 の表示言語と画面レイアウトは、外部通信を遮断した合成データで5言語×4条件を確認しました。実サービスでのログイン・同期・再生の再検証は行っていません。[検証の範囲と結果](docs/VERIFICATION.md)
 
 - **使う：** [操作ガイド](docs/GUIDE.md) · [図解：5つの画面](docs/SCREENS.md) · [過去の配布物](docs/RELEASES.md)
 - **開発する：** [C# / WPF / WebView2 の設計とソース構成](docs/ARCHITECTURE.md) · [ビルドとテスト](docs/BUILD.md) · [検証の範囲と結果](docs/VERIFICATION.md)

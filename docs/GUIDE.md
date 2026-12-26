@@ -1,6 +1,14 @@
-# ILAMA 16.4 の使い方
+# ILAMA 16.5 の使い方
 
-[概要](../README.md) ・ [5つの画面で見る](SCREENS.md) ・ [通信と保存先](PRIVACY.md) ・ [開発者向け資料](ARCHITECTURE.md)
+[概要](../README.md) ・ [画面で見る](SCREENS.md) ・ [表示言語](I18N.md) ・ [通信と保存先](PRIVACY.md) ・ [開発者向け資料](ARCHITECTURE.md)
+
+## 表示言語
+
+日本語・English・简体中文・繁體中文・한국어に対応しています。「設定」→「表示言語（再起動後に反映）」で選択し、保存を確認したら通知領域の ILAMA も完全終了し、起動し直してください。
+
+以下の操作名は日本語表記です。[各言語の画面](SCREENS.md#language) · [English](README.en.md) · [简体中文](START.zh-Hans.md) · [繁體中文](START.zh-Hant.md) · [한국어](START.ko.md)
+
+> 接続先の年齢・地域・利用条件を満たし、閲覧・保存の権限がある範囲でご利用ください。16.5 の多言語検証は合成データのみで、実サービスのログイン・同期・再生は再検証していません。
 
 ## 1　最初の取り込み
 

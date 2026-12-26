@@ -1,10 +1,10 @@
-# 5つの画面で見る ILAMA
+# 画面で見る ILAMA
 
 [トップに戻る](../README.md) · [操作ガイド](GUIDE.md) · [English guide](README.en.md)
 
-作品のカードと作者のカードでは、同じ星印でも役割が違います。このページでは、**どこを見ればよいか**を ILAMA 16.4 の画面でたどります。作品・作者・サムネイルはすべて架空の例です。画像を選ぶと個別に開けます。
+作品のカードと作者のカードでは、同じ星印でも役割が違います。01〜05 は ILAMA 16.4 で撮影した操作例です。同じ操作は16.5でも継続します。06では16.5の表示言語を比較します。作品・作者・サムネイルはすべて架空の例です。画像を選ぶと個別に開けます。
 
-[いいね](#library) · [マイタグ・メモ](#notes) · [フォロー中](#creators) · [支援・フォロー動画](#posts) · [取得範囲](#range)
+[いいね](#library) · [マイタグ・メモ](#notes) · [フォロー中](#creators) · [支援・フォロー動画](#posts) · [取得範囲](#range) · [5言語の画面](#language)
 
 <a name="library"></a>
 ## 01　いいね：前に見ていた作品に戻る
@@ -44,3 +44,20 @@
 この例では入力欄に「5」とあっても、「全件取得する」がオンなので最後のページまでが対象です。範囲を小さくするにはチェックを外してページ数を選び、「保存して更新」を押します。
 
 [詳しい操作・トラブル対処](GUIDE.md) · [保存先と外部通信](PRIVACY.md) · [トップに戻る](../README.md)
+
+<a name="language"></a>
+## 06　表示言語：5つのインターフェース
+
+![16.5 の英語設定画面。表示言語の切り替え](screens/i18n/en-settings.png)
+
+16.5 では設定から5つの表示言語を選べます。下の画面は外部通信を拒否した検証環境の合成データのみで、実サービス・利用者の作品は含まれていません。
+
+| 表示言語 | ライブラリ | 設定 |
+| --- | --- | --- |
+| 日本語 | [画面を見る](screens/i18n/ja-library.png) | [設定を見る](screens/i18n/ja-settings.png) |
+| English | [画面を見る](screens/i18n/en-library.png) | [設定を見る](screens/i18n/en-settings.png) |
+| 简体中文 | [画面を見る](screens/i18n/zh-Hans-library.png) | [設定を見る](screens/i18n/zh-Hans-settings.png) |
+| 繁體中文 | [画面を見る](screens/i18n/zh-Hant-library.png) | [設定を見る](screens/i18n/zh-Hant-settings.png) |
+| 한국어 | [画面を見る](screens/i18n/ko-library.png) | [設定を見る](screens/i18n/ko-settings.png) |
+
+[表示言語の切り替え](I18N.md) · [トップに戻る](../README.md)
