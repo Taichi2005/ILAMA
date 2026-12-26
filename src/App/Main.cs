@@ -31,7 +31,7 @@ partial class Luma {
     }
     void Post(object data){if(!closed)home.CoreWebView2.PostWebMessageAsJson(json.Serialize(data));}
     Luma(){
-        site=primarySite=idlePlayer;LoadPageTheme();BuildShell();ConfigureOverlayFixtureWindow();
+        site=primarySite=idlePlayer;LoadPageTheme();BuildShell();ConfigureOverlayFixtureWindow();ConfigureTabDesignFixtureWindow();
 
         playerBack=Btn(IlamaLanguage.T("← 戻る"),()=>GoHistory(false));
         playerForward=Btn(IlamaLanguage.T("進む →"),()=>GoHistory(true));
@@ -102,7 +102,8 @@ partial class Luma {
                         if(a.IsSuccess)Post(new {version=typeof(Luma).Assembly.GetName().Version.ToString(2)});
                     };
                     home.Source=new Uri(local);
-                    if(OverlayFixtureRequested)await RunOverlayFixture(env);
+                    if(TabDesignFixtureRequested)await RunTabDesignFixture(env);
+                    else if(OverlayFixtureRequested)await RunOverlayFixture(env);
                     return;
                 }
                 ShowPart(site,true);

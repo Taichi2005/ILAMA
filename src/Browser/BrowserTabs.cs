@@ -62,6 +62,13 @@ partial class Luma {
     FrameworkElement selectedChip;
     readonly ScrollViewer tabScroll=new ScrollViewer{VerticalScrollBarVisibility=ScrollBarVisibility.Disabled,HorizontalScrollBarVisibility=ScrollBarVisibility.Hidden,Focusable=false};
     Button plusTab,groupMenu,tabMenu,libraryTab;
+    // Keep the 34 DIP caption row, but separate the small close glyph
+    // from its comfortable hit target. These widths also drive FitTabs().
+    const double TabCloseTarget=28,TabCloseGlyph=13,TabCloseTrailing=3;
+    const double TabMinWidth=144,TabMaxWidth=218;
+    // Caption padding (8) + caption margin (4) + tab border (2) + tab margin (4).
+    const double TabFixedWidth=TabCloseTarget+TabCloseTrailing+18;
+    double TabLayoutFixedWidth {get{return TabDesignBaselineRequested?54:TabFixedWidth;}}
     readonly string[] groupColors={"#FFACC5","#85DBC6","#A9BFFF","#FAC78E","#CDB0FF","#9BD7F8"};
     string GroupColor(TabGroup group){return group==null?"#777D93":groupColors[group.Color%groupColors.Length];}
     Button StripButton(string label,Action click,string tip,bool active=false){
@@ -69,6 +76,72 @@ partial class Luma {
         b.ToolTip=tip;b.FontSize=13;b.Padding=new Thickness(10,6,10,6);
         b.Margin=new Thickness(2,1,2,1);b.MinHeight=30;
         return b;
+    }
+    // Test-only reference style. The baseline flag is restricted to the
+    // isolated synthetic fixture, never a user's regular tab strip.
+    Button LegacyTabCloseButton(PageTab page,bool selected){
+        var close=StripButton("",()=>ClosePage(page),IlamaLanguage.T("タブを閉じる　Ctrl+W"));
+        close.Content=LineIcon("M 1,1 L 13,13 M 13,1 L 1,13",16);
+        System.Windows.Automation.AutomationProperties.SetName(close,IlamaLanguage.T("タブを閉じる"));
+        close.Width=close.Height=34;close.Margin=new Thickness(0,1,2,1);
+        DockPanel.SetDock(close,Dock.Right);
+        close.Padding=new Thickness(0);close.Background=Ink(selected?"#694256":"#303341");
+        return close;
+    }
+    Button TabCloseButton(PageTab page,bool selected){
+        if(TabDesignBaselineRequested)return LegacyTabCloseButton(page,selected);
+        var button=StripButton("",()=>ClosePage(page),IlamaLanguage.T("タブを閉じる　Ctrl+W"));
+        button.Width=button.Height=button.MinWidth=button.MinHeight=TabCloseTarget;
+        button.Margin=new Thickness(0,0,TabCloseTrailing,0);
+        button.Padding=new Thickness(0);
+        button.VerticalAlignment=VerticalAlignment.Center;
+        button.Background=Brushes.Transparent;
+        // A style setter (not a local Foreground value) lets the template
+        // triggers brighten the glyph on hover and press.
+        button.ClearValue(Control.ForegroundProperty);
+        var style=new Style(typeof(Button));
+        style.Setters.Add(new Setter(Control.ForegroundProperty,Ink(selected?"#FFE0EA":"#B9BECF")));
+        button.Style=style;
+        button.FocusVisualStyle=null; // Explicit keyboard focus ring below.
+        var glyph=new System.Windows.Shapes.Path{
+            Data=Geometry.Parse("M 1,1 L 12,12 M 12,1 L 1,12"),Stretch=Stretch.Uniform,
+            Width=TabCloseGlyph,Height=TabCloseGlyph,StrokeThickness=1.75,
+            StrokeStartLineCap=PenLineCap.Round,StrokeEndLineCap=PenLineCap.Round,
+            StrokeLineJoin=PenLineJoin.Round,IsHitTestVisible=false
+        };
+        glyph.SetBinding(System.Windows.Shapes.Shape.StrokeProperty,new System.Windows.Data.Binding("Foreground"){Source=button});
+        button.Content=glyph;
+        System.Windows.Automation.AutomationProperties.SetName(button,IlamaLanguage.T("タブを閉じる"));
+        // A transparent, rectangular root preserves the full 28 DIP hit area.
+        // Only the inset rounded surface is painted for interaction states.
+        var template=new ControlTemplate(typeof(Button));
+        var hit=new FrameworkElementFactory(typeof(Grid));
+        hit.SetValue(Panel.BackgroundProperty,Brushes.Transparent);
+        var surface=new FrameworkElementFactory(typeof(Border));
+        surface.Name="CloseSurface";
+        surface.SetValue(FrameworkElement.MarginProperty,new Thickness(1));
+        surface.SetValue(Border.CornerRadiusProperty,new CornerRadius(6));
+        surface.SetValue(Border.BackgroundProperty,new TemplateBindingExtension(Button.BackgroundProperty));
+        surface.SetValue(Border.BorderBrushProperty,Brushes.Transparent);
+        surface.SetValue(Border.BorderThicknessProperty,new Thickness(1.5));
+        var content=new FrameworkElementFactory(typeof(ContentPresenter));
+        content.SetValue(FrameworkElement.HorizontalAlignmentProperty,HorizontalAlignment.Center);
+        content.SetValue(FrameworkElement.VerticalAlignmentProperty,VerticalAlignment.Center);
+        surface.AppendChild(content);hit.AppendChild(surface);template.VisualTree=hit;
+        var hover=new Trigger{Property=IsMouseOverProperty,Value=true};
+        hover.Setters.Add(new Setter(Border.BackgroundProperty,Ink(selected?"#654555":"#3B4050"),"CloseSurface"));
+        hover.Setters.Add(new Setter(Control.ForegroundProperty,Brushes.White));template.Triggers.Add(hover);
+        var pressed=new Trigger{Property=Button.IsPressedProperty,Value=true};
+        pressed.Setters.Add(new Setter(Border.BackgroundProperty,Ink(selected?"#785266":"#4A5062"),"CloseSurface"));
+        pressed.Setters.Add(new Setter(Control.ForegroundProperty,Brushes.White));template.Triggers.Add(pressed);
+        var focus=new Trigger{Property=IsKeyboardFocusedProperty,Value=true};
+        focus.Setters.Add(new Setter(Border.BorderBrushProperty,Ink(selected?"#FFC4D7":"#A9BFFF"),"CloseSurface"));
+        template.Triggers.Add(focus);
+        var disabled=new Trigger{Property=IsEnabledProperty,Value=false};
+        disabled.Setters.Add(new Setter(OpacityProperty,.43));template.Triggers.Add(disabled);
+        button.Template=template;
+        DockPanel.SetDock(button,Dock.Right);
+        return button;
     }
     void BuildTabDeck(){
         LoadSets();
@@ -163,15 +236,10 @@ partial class Luma {
                 var b=StripButton("",()=>ActivatePage(page),"");
                 b.Background=Brushes.Transparent;b.Padding=new Thickness(6,4,2,4);b.MinHeight=34;
                 b.Foreground=Ink(on?"#FFE0EA":"#C2C6D6");
-                var caption=page.Caption=new TextBlock{Width=138,FontWeight=on?FontWeights.SemiBold:FontWeights.Normal,TextTrimming=TextTrimming.CharacterEllipsis};
+                var caption=page.Caption=new TextBlock{Width=192-TabLayoutFixedWidth,FontWeight=on?FontWeights.SemiBold:FontWeights.Normal,TextTrimming=TextTrimming.CharacterEllipsis};
                 b.Content=caption;BindCaption(page);
                 b.SetBinding(ToolTipProperty,new System.Windows.Data.Binding("ToolTip"){Source=caption});
-                var close=StripButton("",()=>ClosePage(page),IlamaLanguage.T("タブを閉じる　Ctrl+W"));
-                close.Content=LineIcon("M 1,1 L 13,13 M 13,1 L 1,13",16);
-                System.Windows.Automation.AutomationProperties.SetName(close,IlamaLanguage.T("タブを閉じる"));
-                close.Width=close.Height=34;close.Margin=new Thickness(0,1,2,1);
-                DockPanel.SetDock(close,Dock.Right);
-                close.Padding=new Thickness(0);close.Background=Ink(on?"#694256":"#303341");
+                var close=TabCloseButton(page,on);
                 row.Children.Add(close);row.Children.Add(b);
                 b.MouseRightButtonUp+=(s,e)=>{e.Handled=true;PageMenu(b,page);};
                 b.PreviewMouseDown+=(s,e)=>{if(e.ChangedButton==MouseButton.Middle){e.Handled=true;ClosePage(page);}};
@@ -631,7 +699,7 @@ partial class Luma {
         if(!closed&&pages.Contains(p))ObservePage(p);
     }
     async void ActivatePage(PageTab p,string url=null,bool reload=false,bool original=false){
-        if(IlamaLanguage.Isolated)return;
+        if(IlamaLanguage.Isolated){if(TabDesignFixtureRequested)ActivateTabDesignFixture(p);return;}
         if(closed||!pages.Contains(p))return;
         if(p==activePage&&p.Ready!=null&&!reload&&url==null){
             if(p.Group!=null)p.Group.Folded=false;

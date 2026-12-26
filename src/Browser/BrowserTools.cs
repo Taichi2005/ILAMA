@@ -98,10 +98,10 @@ partial class Luma {
         foreach(var h in strip.Children.OfType<Button>()){
             h.Measure(new Size(double.PositiveInfinity,double.PositiveInfinity));width-=h.DesiredSize.Width;
         }
-        bool overflow=width<tabs.Count*144;
+        bool overflow=width<tabs.Count*TabMinWidth;
         ShowPart(leftTabs,overflow);ShowPart(rightTabs,overflow);
-        double size=Math.Min(218,Math.Max(144,Math.Floor(width/Math.Max(1,tabs.Count))));
-        foreach(var box in tabs)((PageTab)box.Tag).Caption.Width=size-54;
+        double size=Math.Min(TabMaxWidth,Math.Max(TabMinWidth,Math.Floor(width/Math.Max(1,tabs.Count))));
+        foreach(var box in tabs)((PageTab)box.Tag).Caption.Width=size-TabLayoutFixedWidth;
         RevealSelected();
     }
     void WireDrag(Button handle,PageTab page,TabGroup group){

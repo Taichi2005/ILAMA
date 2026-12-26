@@ -8,6 +8,8 @@ ILAMA is an unofficial Windows desktop media library for Iwara likes and playlis
 
 **[Download ILAMA 16.6 for Windows x64 (ZIP)](https://github.com/Taichi2005/ILAMA/releases/download/v16.6/ILAMA-16.6-Windows-x64.zip)** · [Release notes and checksums](https://github.com/Taichi2005/ILAMA/releases/tag/v16.6)
 
+> **Local candidate 16.7:** Refines the native tab close button while preserving an accessible click target. [Tab design and verification](TAB-DESIGN.md) (Japanese). Published download links still point to 16.6.
+
 > **Fixed in 16.6:** A background-sync page could show through the native tab strip and toolbar until sync finished. Background readers and the native controls now have separate visual layers. Sync operations, timing and saved data formats are unchanged. [Reproduction and verification](OVERLAY-FIX.md) (Japanese).
 
 **Interface languages (since 16.5):** ILAMA’s interface supports Japanese, English, Simplified Chinese, Traditional Chinese and Korean. See [Interface language](I18N.md). You’ll need Windows x64, .NET Framework 4.8 and the [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). The Windows app is not code-signed. FFmpeg is optional and used for clip or audio exports.
