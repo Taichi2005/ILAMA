@@ -2,7 +2,7 @@
 param([Parameter(Mandatory=$true)][string]$App,[switch]$Baseline,[switch]$Previous,[ValidateSet('all','ja','en','zh-Hans','zh-Hant','ko')][string]$Language='all')
 $ErrorActionPreference='Stop'
 $appPath=(Resolve-Path -LiteralPath $App).Path
-if($appPath -notlike '*ILAMA-16.9-TabStash-Candidate*' -and $appPath -notlike '*ILAMA-16.8-NewTabFocus-Candidate*' -and $appPath -notlike '*ILAMA-16.7-CompactTabs-Candidate*' -and $appPath -notlike '*ILAMA-16.7-TabDesign-Candidate*' -and $appPath -notlike '*ILAMA-compact-independent-build-*'){throw 'Use only the separately built test candidate.'}
+if($appPath -notlike '*ILAMA-16.9-InstantStash-Candidate*' -and $appPath -notlike '*ILAMA-16.9-TabStash-Candidate*' -and $appPath -notlike '*ILAMA-16.8-NewTabFocus-Candidate*' -and $appPath -notlike '*ILAMA-16.7-CompactTabs-Candidate*' -and $appPath -notlike '*ILAMA-16.7-TabDesign-Candidate*' -and $appPath -notlike '*ILAMA-compact-independent-build-*'){throw 'Use only the separately built test candidate.'}
 $languages=if($Language -eq 'all'){@('ja','en','zh-Hans','zh-Hant','ko')}else{@($Language)}
 $names=@{ja='タブを閉じる';en='Close tab';'zh-Hans'='关闭标签页';'zh-Hant'='關閉分頁';ko='탭 닫기'}
 function Check($condition,[string]$message){if(-not $condition){throw $message}}

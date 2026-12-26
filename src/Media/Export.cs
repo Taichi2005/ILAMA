@@ -83,27 +83,32 @@ partial class Luma {
                 await ConvertVideo(selectedFile,j,false,Path.GetFileNameWithoutExtension(selectedFile));return;
             }
             await StartTransfer(j);
-        }catch{pendingSave=false;Report(IlamaLanguage.T("保存を開始できませんでした。画質を再取得してください。"),false);}
+        }catch{pendingSave=false;pendingTransferOwner=null;Report(IlamaLanguage.T("保存を開始できませんでした。画質を再取得してください。"),false);}
     }
     void Download(object sender,CoreWebView2DownloadStartingEventArgs e){
-        if(!pendingSave||pendingKey!=SourceKey()){e.Cancel=true;return;}
+        if(!pendingSave){e.Cancel=true;return;}
         try{
+            // Source-bound permission checks must still match their exact
+            // owner until the independent transfer has actually begun.
+            if(pendingTransferOwner!=site||pendingKey!=SourceKey()){
+                e.Cancel=true;FailPending(IlamaLanguage.T("別のページに移動したため保存待ちを解除しました"));return;
+            }
             var op=e.DownloadOperation;
             if(DownloadUrl(op.Uri)==null||op.MimeType.StartsWith("text/")||op.MimeType.Contains("json")){
-                e.Cancel=true;pendingSave=false;Report(IlamaLanguage.T("動画ファイルを取得できませんでした。画質を再取得してください。"),false);return;
+                e.Cancel=true;pendingSave=false;pendingTransferOwner=null;Report(IlamaLanguage.T("動画ファイルを取得できませんでした。画質を再取得してください。"),false);return;
             }
             string ext=Path.GetExtension(e.ResultFilePath).ToLowerInvariant();
             if(!extensions.Contains(ext)){
                 if(op.MimeType=="video/mp4")ext=".mp4";
                 else if(op.MimeType=="video/webm")ext=".webm";
                 else if(op.MimeType=="application/octet-stream")ext=".mp4";
-                else {e.Cancel=true;pendingSave=false;Report(IlamaLanguage.T("取得したファイルの動画形式を確認できません。"),false);return;}
+                else {e.Cancel=true;pendingSave=false;pendingTransferOwner=null;Report(IlamaLanguage.T("取得したファイルの動画形式を確認できません。"),false);return;}
             }
             var j=pending;
             string name=j.name;
             string tmp=Path.Combine(Exports(),"luma-"+Guid.NewGuid().ToString("N")+ext);
             e.ResultFilePath=tmp;e.Handled=true;
-            pendingSave=false;saving=true;currentDownload=op;
+            pendingSave=false;pendingTransferOwner=null;saving=true;currentDownload=op;
             Report(IlamaLanguage.T("{0} を取得中…",j.label),true);
             DateTime last=DateTime.UtcNow;
             WatchDownload(op);
@@ -126,7 +131,7 @@ partial class Luma {
             };
             op.StateChanged+=(s,a)=>finish();
             Dispatcher.BeginInvoke(finish);
-        }catch{e.Cancel=true;pendingSave=false;saving=false;Report(IlamaLanguage.T("保存先を確認してください"),false);}
+        }catch{e.Cancel=true;pendingSave=false;pendingTransferOwner=null;saving=false;Report(IlamaLanguage.T("保存先を確認してください"),false);}
     }
     async void WatchDownload(CoreWebView2DownloadOperation op){
         try{

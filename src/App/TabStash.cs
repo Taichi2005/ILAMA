@@ -1,11 +1,9 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.Globalization;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
-using System.Threading.Tasks;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.Wpf;
 
@@ -23,29 +21,37 @@ partial class Luma {
         public ulong Id;
         public long Revision;
         public bool Started,Ready,Finished,EverLoaded;
-        public string Source="";
+        public string Source="",Requested="";
     }
     readonly ConditionalWeakTable<PageTab,StashNavigation> stashNavigation=new ConditionalWeakTable<PageTab,StashNavigation>();
     void TrackTabStashNavigation(PageTab page,CoreWebView2 w){
         var state=stashNavigation.GetValue(page,p=>new StashNavigation());
-        state.Core=w;state.Started=state.Ready=state.Finished=state.EverLoaded=false;state.Source="";state.Revision++;
+        state.Core=w;state.Started=state.Ready=state.Finished=state.EverLoaded=false;state.Source=state.Requested="";state.Revision++;
         w.NavigationStarting+=(s,e)=>{
             if(state.Core!=w)return;
+            state.Revision++;
+            // ObservePage registers after the normal URL policy. A denied
+            // navigation is not a new page to save; never archive its URL.
+            if(e.Cancel){
+                if(state.Started&&state.Id==e.NavigationId){state.Finished=true;state.Requested="";}
+                return;
+            }
             state.Started=true;state.Id=e.NavigationId;state.Ready=false;state.Finished=false;
-            state.Source="";state.Revision++;
+            state.Requested=e.Uri;
         };
         w.SourceChanged+=(s,e)=>{
             if(state.Core!=w)return;
             state.Revision++;
-            if(e.IsNewDocument){state.Ready=false;state.Source="";}
-            else if(state.Ready)state.Source=w.Source;
+            if(e.IsNewDocument)state.Ready=false;
+            if(!BlankStashAddress(w.Source))state.Source=w.Source;
             TabStashTabsChanged();
         };
         w.NavigationCompleted+=(s,e)=>{
             if(state.Core!=w||!state.Started||state.Id!=e.NavigationId)return;
             state.Revision++;state.Finished=true;state.Ready=e.IsSuccess&&e.HttpStatusCode<400;
             state.EverLoaded|=state.Ready;
-            state.Source=state.Ready?w.Source:"";
+            if(!BlankStashAddress(w.Source))state.Source=w.Source;
+            state.Requested="";
             TabStashTabsChanged();
         };
     }
@@ -66,6 +72,20 @@ partial class Luma {
             }
         }catch{return false;}
         return true;
+    }
+    static bool BlankStashAddress(string address){
+        return String.IsNullOrWhiteSpace(address)||address=="about:blank";
+    }
+    static string SelectInstantStashAddress(int kind,string initial,string current,string requested,string lastKnown){
+        // Prefer the known in-flight navigation destination. If the current
+        // document or destination is a meaningful unsafe address, leave that
+        // tab open rather than pretending its previous/home URL was saved.
+        if(!BlankStashAddress(current)&&!TabStashSafeUrl(kind,current))return "";
+        if(!BlankStashAddress(requested))return TabStashSafeUrl(kind,requested)?requested:"";
+        if(!BlankStashAddress(current))return current;
+        if(!BlankStashAddress(lastKnown))return TabStashSafeUrl(kind,lastKnown)?lastKnown:"";
+        // A freshly created lazy/initializing page has no document yet.
+        return TabStashSafeUrl(kind,initial)?initial:"";
     }
     bool TabStashFixtureOrNormal {get{return !IlamaLanguage.Isolated||TabStashFixtureRequested;}}
     void LoadTabStash(){
@@ -127,9 +147,9 @@ partial class Luma {
     void ShowTabStash(){
         if(closed)return;
         LoadTabStash();
-        if(tabStashBusy){EmitTabStash(home.IsVisible,IlamaLanguage.T("退避処理が進行中です。"));return;}
+        if(tabStashBusy){EmitTabStash(home.IsVisible,IlamaLanguage.T("タブをまとめています。"));return;}
         if(activePage!=null)ShowSite(false);
-        EmitTabStash(true,tabStash.Readable?"":IlamaLanguage.T("退避一覧を読み込めませんでした。既存の保存内容は変更していません。"),!tabStash.Readable);
+        EmitTabStash(true,tabStash.Readable?"":IlamaLanguage.T("まとめたタブの履歴を読み込めませんでした。既存の保存内容は変更していません。"),!tabStash.Readable);
     }
     void StashResult(string message,bool error=false,bool allowShow=false){
         bool show=allowShow&&activePage==null;
@@ -141,15 +161,8 @@ partial class Luma {
             else if(tabIndex>=0)TabHint(message);
         }catch(InvalidOperationException){}catch(System.Runtime.InteropServices.COMException){}
     }
-    bool StashOperationProtected(){
-        return closed||saving||pendingSave||screen!=null||fullScreen||running||circleRuns.Count>0;
-    }
     sealed class StashCandidate {
         public PageTab Page;
-        public WebView2CompositionControl View;
-        public CoreWebView2 Core;
-        public StashNavigation Navigation;
-        public long Revision,LastActive;
         public string Url,Title;
     }
     static string StashTitle(string value,string url){
@@ -166,146 +179,74 @@ partial class Luma {
         return clean.Length==0?new Uri(url).Host:clean.ToString();
     }
     StashCandidate StashTarget(PageTab p){
-        if(closed||p==null||!pages.Contains(p)||p.View==null||p.Ready==null||
-            p.Ready.Status!=TaskStatus.RanToCompletion||p.BackgroundError||p.Nav.Loading||
-            p.Nav.Resolving||p.Nav.PendingAge||p.Pending!=""||p.Nav.BlockedHint!=""||
-            p==activePage&&p.Kind==OfficialTab&&awaitingConfirmation)return null;
+        if(closed||p==null||!pages.Contains(p)||p.View==null)return null;
+        string actual="",title="",requested="",known="";
         try{
-            var w=p.View.CoreWebView2;StashNavigation state;
-            if(w==null||w.IsSuspended||!stashNavigation.TryGetValue(p,out state)||state.Core!=w||!state.Ready)return null;
-            string url=w.Source;
-            if(state.Source!=url||!TabStashSafeUrl(p.Kind,url))return null;
-            if(p.Kind==4&&(p.Nav.Current!=Place.Work||p.Nav.Committed!=Place.Work||
-               p.Nav.Age||p.Nav.PendingAge||p.Nav.Club!=""||p.Nav.ConfirmedClub!=""||p.Address!=url))return null;
-            return new StashCandidate{Page=p,View=p.View,Core=w,Navigation=state,Revision=state.Revision,
-                LastActive=p.LastActive,Url=url,Title=StashTitle(w.DocumentTitle,url)};
-        }catch{return null;}
-    }
-    bool StillStashTarget(StashCandidate item){
-        var now=StashTarget(item.Page);
-        return now!=null&&now.View==item.View&&now.Core==item.Core&&
-            now.Navigation==item.Navigation&&now.Revision==item.Revision&&
-            now.LastActive==item.LastActive&&now.Url==item.Url;
-    }
-    // Only return a boolean from the document. No form values, markup, text,
-    // page snapshots, cookies or state are read into the application or saved.
-    // Uncertain/unsupported documents are left open instead of guessed safe.
-    const string stashDirty=@"(()=>{
-      try {
-        const dirty=(root,depth)=>{
-          if(depth>6||!root||typeof root.querySelectorAll!=='function')return true;
-          if(root.nodeType===9&&(root.readyState!=='complete'||root.defaultView?.onbeforeunload))return true;
-          if(root.querySelector('input[type=password],input[type=file]'))return true;
-          if(Array.from(root.querySelectorAll('[contenteditable]')).some(e=>e.isContentEditable))return true;
-          for(const d of root.querySelectorAll('dialog[open],[aria-modal=true]')){
-            if(d.getClientRects().length&&getComputedStyle(d).visibility!=='hidden')return true;
-          }
-          for(const e of root.querySelectorAll('input,textarea')){
-            const type=(e.type||'').toLowerCase();
-            if(['hidden','button','submit','reset','image'].includes(type))continue;
-            if(type==='checkbox'||type==='radio'){if(e.checked!==e.defaultChecked)return true;}
-            else if(e.value!==e.defaultValue)return true;
-          }
-          for(const s of root.querySelectorAll('select')){
-            const options=Array.from(s.options);
-            if(s.multiple){if(options.some(o=>o.selected!==o.defaultSelected))return true;}
-            else {
-              let index=options.map(o=>o.defaultSelected).lastIndexOf(true);
-              if(index<0)index=options.findIndex(o=>!o.disabled&&!o.parentElement?.disabled);
-              if(s.selectedIndex!==index)return true;
+            var w=p.View.CoreWebView2;
+            StashNavigation state;
+            if(stashNavigation.TryGetValue(p,out state)&&(w==null||state.Core==w)){
+                requested=state.Started&&!state.Finished?state.Requested:"";
+                known=state.Source;
             }
-          }
-          for(const f of root.querySelectorAll('iframe,frame')){
-            const r=f.getBoundingClientRect();
-            if(r.width<2||r.height<2||getComputedStyle(f).visibility==='hidden')continue;
-            // Visible cross-origin forms cannot be checked: leave the tab open.
-            if(!f.contentDocument||dirty(f.contentDocument,depth+1))return true;
-          }
-          const nodes=root.querySelectorAll('*');if(nodes.length>20000)return true;
-          for(const e of nodes)if(e.shadowRoot&&dirty(e.shadowRoot,depth+1))return true;
-          return false;
-        };
-        return dirty(document,0);
-      } catch(_) {return true;}
-    })()";
-    static void ObserveStashFault(Task operation){
-        operation.ContinueWith(t=>{var ignored=t.Exception;},TaskContinuationOptions.OnlyOnFaulted);
-    }
-    async Task<bool> CleanStashDocument(StashCandidate item){
-        if(!StillStashTarget(item))return false;
-        try{
-            var operation=item.Core.ExecuteScriptAsync(stashDirty);
-            if(await Task.WhenAny(operation,Task.Delay(800))!=operation){
-                ObserveStashFault(operation);
-                return false;
+            if(w!=null){
+                actual=w.Source;
+                try{title=w.DocumentTitle;}catch{}
             }
-            return await operation=="false"&&StillStashTarget(item);
-        }catch{return false;}
+        }catch{}
+        string url=SelectInstantStashAddress(p.Kind,p.Address,actual,requested,known);
+        if(url=="")return null;
+        // A title from the outgoing document does not identify a newly
+        // requested destination. Use the known tab title or destination host.
+        return new StashCandidate{Page=p,Url=url,Title=StashTitle(url==actual&&!String.IsNullOrWhiteSpace(title)?title:url==p.Address?p.Title:"",url)};
     }
-    async void StashTabs(PageTab only=null){
+    void StashTabs(PageTab only=null){
         if(closed||!TabStashFixtureOrNormal)return;
         LoadTabStash();
-        if(tabStashBusy){StashResult(IlamaLanguage.T("退避処理が進行中です。"));return;}
-        if(!tabStash.Readable){StashResult(IlamaLanguage.T("退避一覧を読み込めませんでした。既存の保存内容は変更していません。"),true);return;}
-        if(StashOperationProtected()){StashResult(IlamaLanguage.T("処理が終了してからタブを退避してください。"),true);return;}
+        if(tabStashBusy){StashResult(IlamaLanguage.T("タブをまとめています。"));return;}
+        if(!tabStash.Readable){StashResult(IlamaLanguage.T("まとめたタブの履歴を読み込めませんでした。既存の保存内容は変更していません。"),true);return;}
         var requested=only==null?OrderedPages().ToArray():pages.Contains(only)?new[]{only}:new PageTab[0];
-        if(requested.Length==0){StashResult(IlamaLanguage.T("退避できる開いているタブがありません。"),false,true);return;}
-        string result="";bool failed=false,show=false;
+        if(requested.Length==0){StashResult(IlamaLanguage.T("まとめられる開いているタブがありません。"),false,true);return;}
+        string result="";bool failed=false,show=false,committed=false;
         tabStashBusy=true;
         try{
-            PaintTabsWithoutReveal();EmitTabStash(false);
-            var timer=Stopwatch.StartNew();
-            var prelim=new List<StashCandidate>();
-            // Bound work and leave uninspectable/suspended/loading tabs open.
-            // Navigation and activity versions protect against changes while
-            // asynchronous WebView calls yield to the user.
-            foreach(var p in requested){
-                if(StashOperationProtected()||timer.ElapsedMilliseconds>10000)break;
-                var item=StashTarget(p);
-                if(item!=null&&await CleanStashDocument(item))prelim.Add(item);
-            }
-            var checkedItems=new List<StashCandidate>();
-            // Recheck the currently selected document last, immediately before
-            // the synchronous transaction. No await occurs after final checks.
-            foreach(var item in prelim.OrderBy(x=>x.Page==activePage?1:0)){
-                if(StashOperationProtected()||timer.ElapsedMilliseconds>16000)break;
-                if(await CleanStashDocument(item))checkedItems.Add(item);
-            }
-            if(closed)return;
-            if(StashOperationProtected()){
-                result=IlamaLanguage.T("処理が終了してからタブを退避してください。");failed=true;return;
-            }
-            var accepted=checkedItems.Where(StillStashTarget).OrderBy(x=>Array.IndexOf(requested,x.Page)).ToList();
+            // No DOM probe, navigation wait, media/sync gate or activation.
+            // Snapshot only already-known safe addresses on the dispatcher.
+            var accepted=requested.Select(StashTarget).Where(x=>x!=null).ToList();
             if(accepted.Count==0){
-                result=IlamaLanguage.T("安全に退避できるタブがありません。対象外のタブはそのまま残しました。");return;
+                result=IlamaLanguage.T("まとめられるタブがありません。対象外のタブはそのまま残しました。");return;
             }
             int excluded=requested.Count(p=>pages.Contains(p))-accepted.Count;
             var batch=new TabStashGroup{id=Guid.NewGuid().ToString("N"),
                 createdAt=DateTime.UtcNow.ToString("o",CultureInfo.InvariantCulture),
                 tabs=accepted.Select(x=>new TabStashEntry{id=Guid.NewGuid().ToString("N"),title=x.Title,url=x.Url,kind=x.Page.Kind}).ToArray()};
             var next=new TabStashDocument{version=1,groups=new[]{batch}.Concat(tabStash.Data.groups).ToArray()};
-            // Commit before closing even one renderer. Failure always leaves
-            // every requested live tab untouched.
+            // Atomic persistence is the only prerequisite to closing eligible
+            // tabs. A failed write leaves the same active view and all tabs.
             if(!tabStash.TrySave(next)){
-                result=IlamaLanguage.T("退避一覧を保存できませんでした。タブは閉じていません。");failed=true;return;
+                result=IlamaLanguage.T("まとめたタブの履歴を保存できませんでした。タブは閉じていません。");failed=true;return;
             }
+            committed=true;
             for(int i=0;i<accepted.Count;i++)tabStashOpen[batch.tabs[i].id]=accepted[i].Page;
             var selected=activePage;
             foreach(var item in accepted.OrderBy(x=>x.Page==selected?1:0)){
                 try{if(pages.Contains(item.Page))ClosePageForStash(item.Page);}catch{}
             }
             int left=accepted.Count(x=>pages.Contains(x.Page));
+            // One click on the batch action leads to the saved-tabs page.
+            // Ineligible authentication/unsafe tabs are parked, not closed.
+            // Individual non-selected actions leave the current view alone.
+            if(only==null&&(activePage!=null||!home.IsVisible||screen!=null||fullScreen))ShowSite(false);
             show=activePage==null;
             if(left>0){
-                result=IlamaLanguage.T("タブ {0} 件を保存しましたが、一部を閉じられませんでした。退避一覧は保持しています。",accepted.Count);failed=true;
-            }else result=excluded>0?IlamaLanguage.T("タブ {0} 件を退避しました。対象外の {1} 件はそのまま残しました。",accepted.Count,excluded):
-                IlamaLanguage.T("タブ {0} 件を退避しました。",accepted.Count);
+                result=IlamaLanguage.T("タブ {0} 件を保存しましたが、一部を閉じられませんでした。まとめたタブの履歴は保持しています。",accepted.Count);failed=true;
+            }else result=excluded>0?IlamaLanguage.T("タブ {0} 件をまとめました。対象外の {1} 件はそのまま残しました。",accepted.Count,excluded):
+                IlamaLanguage.T("タブ {0} 件をまとめました。",accepted.Count);
         }catch{
-            // The archived copy, if committed, is never discarded on failure.
-            if(result==""){result=IlamaLanguage.T("退避一覧を更新できませんでした。以前の保存内容は保持しています。");failed=true;}
+            // Once committed, the archive remains even if a view cannot close.
+            if(result==""){result=IlamaLanguage.T("まとめたタブの履歴を更新できませんでした。以前の保存内容は保持しています。");failed=true;}
         }finally{
             tabStashBusy=false;
-            if(!closed){PaintTabsWithoutReveal();StashResult(result,failed,show);}
+            if(!closed){if(committed)PaintTabsWithoutReveal();StashResult(result,failed,show);}
         }
     }
     TabStashGroup FindStashGroup(string id){
@@ -314,8 +255,7 @@ partial class Luma {
     void RestoreStash(string groupId,string itemId=null){
         var group=FindStashGroup(groupId);
         var items=group==null?new TabStashEntry[0]:itemId==null?group.tabs:group.tabs.Where(t=>t.id==itemId).ToArray();
-        if(items.Length==0){StashResult(IlamaLanguage.T("この退避項目は見つかりませんでした。"),true,true);return;}
-        if(StashOperationProtected()){StashResult(IlamaLanguage.T("タブを開けませんでした。退避一覧は保持しています。"),true,true);return;}
+        if(items.Length==0){StashResult(IlamaLanguage.T("この保存項目は見つかりませんでした。"),true,true);return;}
         tabStashBusy=true;
         int opened=0,failed=0;PageTab first=null;
         try{
@@ -331,10 +271,10 @@ partial class Luma {
             }
             if(first!=null)ActivatePage(first);
         }finally{tabStashBusy=false;PaintTabsWithoutReveal();}
-        string message=failed>0?(first==null?IlamaLanguage.T("タブを開けませんでした。退避一覧は保持しています。"):
-            IlamaLanguage.T("タブ {0} 件を開きました。{1} 件は開けませんでした。退避一覧は保持しています。",opened,failed)):
-            opened==0?IlamaLanguage.T("復元済みのタブを選択しました。退避一覧は保持しています。"):
-            IlamaLanguage.T("タブ {0} 件を開きました。退避一覧は保持しています。",opened);
+        string message=failed>0?(first==null?IlamaLanguage.T("タブを開けませんでした。まとめたタブの履歴は保持しています。"):
+            IlamaLanguage.T("タブ {0} 件を開きました。{1} 件は開けませんでした。まとめたタブの履歴は保持しています。",opened,failed)):
+            opened==0?IlamaLanguage.T("復元済みのタブを選択しました。まとめたタブの履歴は保持しています。"):
+            IlamaLanguage.T("タブ {0} 件を開きました。まとめたタブの履歴は保持しています。",opened);
         // Unlike a session export, ILAMA's tabs need not survive a restart.
         // Restoring a copy never consumes the persistent archive.
         EmitTabStash(first==null,message,failed>0);
@@ -342,15 +282,15 @@ partial class Luma {
     void DeleteStash(string groupId,string itemId=null){
         var group=FindStashGroup(groupId);
         var removed=group==null?new TabStashEntry[0]:itemId==null?group.tabs:group.tabs.Where(t=>t.id==itemId).ToArray();
-        if(removed.Length==0){StashResult(IlamaLanguage.T("この退避項目は見つかりませんでした。"),true,true);return;}
+        if(removed.Length==0){StashResult(IlamaLanguage.T("この保存項目は見つかりませんでした。"),true,true);return;}
         var ids=new HashSet<string>(removed.Select(t=>t.id),StringComparer.Ordinal);
         var next=new TabStashDocument{version=1,groups=tabStash.Data.groups.Select(g=>g==group?
             new TabStashGroup{id=g.id,createdAt=g.createdAt,tabs=g.tabs.Where(t=>!ids.Contains(t.id)).ToArray()}:g)
             .Where(g=>g.tabs.Length>0).ToArray()};
         if(tabStash.TrySave(next)){
             foreach(var id in ids)tabStashOpen.Remove(id);
-            EmitTabStash(true,IlamaLanguage.T("退避一覧から {0} 件を削除しました。開いているタブは残っています。",removed.Length));
-        }else EmitTabStash(true,IlamaLanguage.T("退避一覧を更新できませんでした。以前の保存内容は保持しています。"),true);
+            EmitTabStash(true,IlamaLanguage.T("まとめたタブの履歴から {0} 件を削除しました。開いているタブは残っています。",removed.Length));
+        }else EmitTabStash(true,IlamaLanguage.T("まとめたタブの履歴を更新できませんでした。以前の保存内容は保持しています。"),true);
     }
     bool HandleTabStashCommand(string cmd){
         if(!cmd.StartsWith("tabStash:",StringComparison.Ordinal))return false;
@@ -358,14 +298,14 @@ partial class Luma {
         LoadTabStash();
         if(cmd=="tabStash:list"){ShowTabStash();return true;}
         if(!TabStashFixtureOrNormal)return true;
-        if(tabStashBusy){StashResult(IlamaLanguage.T("退避処理が進行中です。"));return true;}
+        if(tabStashBusy){StashResult(IlamaLanguage.T("タブをまとめています。"));return true;}
         if(!tabStash.Readable){
-            StashResult(IlamaLanguage.T("退避一覧を読み込めませんでした。既存の保存内容は変更していません。"),true,true);return true;
+            StashResult(IlamaLanguage.T("まとめたタブの履歴を読み込めませんでした。既存の保存内容は変更していません。"),true,true);return true;
         }
         if(cmd=="tabStash:stashAll")StashTabs();
         else if(cmd=="tabStash:stashCurrent"){
             if(activePage!=null)StashTabs(activePage);
-            else StashResult(IlamaLanguage.T("退避できる開いているタブがありません。"),false,true);
+            else StashResult(IlamaLanguage.T("まとめられる開いているタブがありません。"),false,true);
         }else{
             var part=cmd.Split(':');
             if(part.Length==4&&TabStashStore.ValidId(part[2])&&TabStashStore.ValidId(part[3])){

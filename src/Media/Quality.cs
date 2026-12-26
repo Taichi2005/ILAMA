@@ -22,6 +22,15 @@ partial class Luma {
     readonly Dictionary<string,MediaMeta> media=new Dictionary<string,MediaMeta>();
     readonly Dictionary<string,Choice[]> variants=new Dictionary<string,Choice[]>();
     readonly WebView2CompositionControl transfer=new WebView2CompositionControl();
+    // Only the still-pending permission/source check is tied to a player.
+    // Once DownloadStarting owns the transfer or conversion, closing a
+    // browser tab must not cancel the independent operation.
+    WebView2CompositionControl pendingTransferOwner;
+    void CancelPendingTransferForStash(PageTab page){
+        if(page!=null&&pendingSave&&page.View!=null&&
+            (pendingTransferOwner==page.View||pendingTransferOwner==null&&site==page.View))
+            FailPending(IlamaLanguage.T("別のページに移動したため保存待ちを解除しました"));
+    }
     Choice[] choices=new Choice[0];
     string choicesKey="",fileTitle="",saveNotice="";
     int lookup;
@@ -159,7 +168,7 @@ partial class Luma {
         };
     }
     void FailPending(string why){
-        pendingSave=false;
+        pendingSave=false;pendingTransferOwner=null;
         try{transfer.CoreWebView2.Stop();}catch{}
         Report(why,false);
     }
@@ -172,15 +181,29 @@ partial class Luma {
         var choice=choices.FirstOrDefault(c=>c.id==j.quality);
         if(k==""||k!=choicesKey||choice==null){Report(IlamaLanguage.T("作品または画質が変わりました。画質を再取得してください。"),false);return;}
         if(j.mode=="clip"&&playerDuration>0&&j.end>playerDuration+1){Report(IlamaLanguage.T("終了時刻が動画の長さを超えています"),false);return;}
-        pending=j;pendingSave=true;pendingKey=k;
+        var owner=site;
+        pending=j;pendingSave=true;pendingKey=k;pendingTransferOwner=owner;
         Report(IlamaLanguage.T("選択した画質を確認中…"),true);
-        var page=await PageForSave();
-        if(!pendingSave||pending!=j)return;
-        if(page==null||!page.allowed||page.blocked||page.key!=k||SourceKey()!=k){FailPending(IlamaLanguage.T("この動画で利用できる画質を再取得してください。"));return;}
+        SavePage page;
+        try{page=await PageForSave();}
+        catch{
+            // An instant tab close can dispose this WebView during the
+            // asynchronous check. Do not touch a newer pending/download job.
+            if(pendingSave&&pending==j&&pendingTransferOwner==owner)
+                FailPending(IlamaLanguage.T("この動画で利用できる画質を再取得してください。"));
+            return;
+        }
+        if(!pendingSave||pending!=j||pendingTransferOwner!=owner)return;
+        if(page==null||!page.allowed||page.blocked||page.key!=k||site!=owner||SourceKey()!=k){FailPending(IlamaLanguage.T("この動画で利用できる画質を再取得してください。"));return;}
         j.name=SafeTitle(fileTitle,k);
         j.label=choice.label;
         Report(IlamaLanguage.T("{0} の取得を開始しています…",choice.label),true);
-        transfer.CoreWebView2.Navigate(choice.url);
+        try{transfer.CoreWebView2.Navigate(choice.url);}
+        catch{
+            if(pendingSave&&pending==j&&pendingTransferOwner==owner)
+                FailPending(IlamaLanguage.T("保存を開始できませんでした。画質を再取得してください。"));
+            return;
+        }
         await Task.Delay(30000);
         if(pendingSave&&pending==j)FailPending(IlamaLanguage.T("接続がタイムアウトしました。画質を再取得してお試しください。"));
     }

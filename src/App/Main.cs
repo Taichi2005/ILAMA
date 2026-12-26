@@ -277,7 +277,7 @@ partial class Luma {
             playerSecond=playerDuration=0;
             BeginStartup(w.Source,false);
             ShowPart(playerArticle,sourceVideo!=""&&sourceVideo==KeyOf(w.Source)&&ArticleUrl(returnIndex,sourceArticle));
-            if(pendingSave&&pendingKey!=SourceKey()){pendingSave=false;Report(IlamaLanguage.T("別のページに移動したため保存待ちを解除しました"),false);}
+            if(pendingSave&&pendingKey!=SourceKey())FailPending(IlamaLanguage.T("別のページに移動したため保存待ちを解除しました"));
             ControlsForVideo(Safe(w.Source)&&KeyOf(w.Source)!="");
         };
         w.NavigationCompleted+=(o,a)=>{if(site.CoreWebView2==w&&!a.IsSuccess&&a.WebErrorStatus!=CoreWebView2WebErrorStatus.OperationCanceled){connectionKind=0;connection=status.Text=IlamaLanguage.T("接続失敗 ・ 再読込してください");}};

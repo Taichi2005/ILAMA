@@ -64,6 +64,26 @@ static class TabStashStoreProbe {
         Check(!allowed(4,"https://fantia.jp/")&&!allowed(4,"https://www.fanbox.cc/")&&!allowed(4,"https://accounts.google.com/signin"),"service browse/auth not saved");
         Check(!allowed(-1,"https://www.iwara.tv/")&&!allowed(6,"https://www.iwara.tv/"),"invalid kind denied");
         Check(!allowed(5,"https://luma.invalid/tab-stash-fixture/a"),"synthetic URL not accepted without fixture flag");
+        var pickMethod=asm.GetType("Luma",true).GetMethod("SelectInstantStashAddress",BindingFlags.Static|BindingFlags.NonPublic);
+        Func<int,string,string,string,string,string> pick=(k,initial,current,requested,last)=>
+            (string)pickMethod.Invoke(null,new object[]{k,initial,current,requested,last});
+        const string one="https://www.iwara.tv/videos",two="https://www.iwara.tv/video/abc123",three="https://www.iwara.tv/video/def456";
+        Check(pick(5,one,null,null,null)==one,"instant lazy/init known URL");
+        Check(pick(5,one,"about:blank",null,null)==one,"instant blank initial renderer");
+        Check(pick(5,one,two,null,null)==two,"actual canonical URL preferred over initial");
+        Check(pick(5,one,two,three,two)==three,"in-flight safe navigation uses known destination, not prior page");
+        Check(pick(5,one,"about:blank",three,null)==three,"initial pending safe destination");
+        Check(pick(5,one,"about:blank",null,two)==two,"blank renderer retains last meaningful safe address");
+        Check(pick(5,one,"https://www.iwara.tv/login",three,null)=="","actual login never replaced with prior/requested safe URL");
+        Check(pick(5,one,two,"https://www.iwara.tv/login",two)=="","unsafe in-flight login target not saved as prior URL");
+        Check(pick(5,one,"about:blank","https://outside.invalid/",two)=="","unsafe pending origin never falls back");
+        Check(pick(5,one,"about:blank",null,"https://www.iwara.tv/oauth/callback")=="","last observed credential route is not replaced with initial URL");
+        Check(pick(5,one,"https://outside.invalid/",null,two)=="","meaningful unsafe actual URL leaves tab out");
+        Check(pick(5,one,two,"https://www.iwara.tv/videos?session=fixture-only",two)=="","unsafe pending query not saved");
+        Check(pick(5,one,two,null,"https://www.iwara.tv/login")==two,"now safe actual document can be saved without extra protection");
+        Check(pick(4,"https://www.youtube.com/watch?v=abcdefghijk",null,null,null)=="https://www.youtube.com/watch?v=abcdefghijk","known pending service work eligible");
+        Check(pick(4,"https://fantia.jp/",null,null,null)=="","unknown service start is not a work URL");
+        Check(pick(5,null,null,null,null)=="","no known safe address leaves tab out");
     }
     [STAThread] static int Main(string[] args){
         try{

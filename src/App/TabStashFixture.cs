@@ -19,11 +19,11 @@ partial class Luma {
     }
     static bool IsTabStashFixtureAddress(string value){
         return TabStashFixtureRequested&&new[]{stashFixtureA,stashFixtureBase+"b",stashFixtureBase+"c",stashFixtureBase+"dirty",
-            stashFixtureBase+"pending",stashFixtureBase+"login",stashFixtureBase+"token?session=fixture-only"}.Contains(value,StringComparer.Ordinal);
+            stashFixtureBase+"pending",stashFixtureBase+"loading",stashFixtureBase+"login",stashFixtureBase+"token?session=fixture-only"}.Contains(value,StringComparer.Ordinal);
     }
     static bool IsTabStashFixtureSafeAddress(string value){
         return TabStashFixtureRequested&&new[]{stashFixtureA,stashFixtureBase+"b",stashFixtureBase+"c",
-            stashFixtureBase+"dirty",stashFixtureBase+"pending"}.Contains(value,StringComparer.Ordinal);
+            stashFixtureBase+"dirty",stashFixtureBase+"pending",stashFixtureBase+"loading"}.Contains(value,StringComparer.Ordinal);
     }
     // Test-only failure injection: simulate creation being refused for one
     // saved synthetic link. No production route or service is affected.
@@ -31,7 +31,29 @@ partial class Luma {
         return TabStashFixtureRequested&&lazy&&value==stashFixtureBase+"b"&&
             Environment.GetCommandLineArgs().Contains("--tab-stash-auto=restore-failure");
     }
-    int stashFixtureBlocked;
+    int stashFixtureBlocked,stashFixtureHeld,stashFixtureImmediateCount=-1;
+    double stashFixtureElapsedMs=-1;
+    string stashFixtureHold="";
+    System.Threading.CancellationTokenSource stashFixtureCircle;
+    void MeasureStashFixture(Action operation){
+        var clock=System.Diagnostics.Stopwatch.StartNew();operation();
+        stashFixtureElapsedMs=clock.Elapsed.TotalMilliseconds;stashFixtureImmediateCount=pages.Count;
+    }
+    void SetStashFixtureBusy(PageTab owner){
+        running=saving=pendingSave=true;pendingTransferOwner=owner.View;
+        stashFixtureCircle=new System.Threading.CancellationTokenSource();
+        circleRuns["fixture"]=stashFixtureCircle;
+        // Flag-only simulation: do not change the physical desktop's window
+        // state or launch a download, converter, or real service operation.
+        screen=owner.View;fullScreen=true;savedState=WindowState;savedBounds=Rect.Empty;
+    }
+    void ClearStashFixtureBusy(){
+        pendingSave=saving=running=false;pendingTransferOwner=null;
+        if(stashFixtureCircle!=null){
+            circleRuns.Remove("fixture");stashFixtureCircle.Dispose();stashFixtureCircle=null;
+        }
+        screen=null;fullScreen=false;
+    }
     string StashFixtureLog{get{return Path.Combine(folder,"tab-stash-fixture.jsonl");}}
     void ConfigureTabStashFixtureWindow(){
         if(!TabStashFixtureRequested)return;
@@ -81,10 +103,20 @@ header{padding:18px 24px;background:#2c3446} main{padding:36px} input{font:inher
         w.LaunchingExternalUriScheme+=(s,e)=>e.Cancel=true;
         w.NavigationStarting+=(s,e)=>{if(e.Uri!="about:blank"&&!IsTabStashFixtureAddress(e.Uri))e.Cancel=true;};
         w.AddWebResourceRequestedFilter("*",CoreWebView2WebResourceContext.All);
-        w.WebResourceRequested+=(s,e)=>{
+        w.WebResourceRequested+=async(s,e)=>{
             if(e.Request.Uri=="about:blank"||e.Request.Uri=="data:,")return;
             if(IsTabStashFixtureAddress(e.Request.Uri)){
-                var bytes=Encoding.UTF8.GetBytes(StashFixtureHtml(e.Request.Uri));
+                string requested=e.Request.Uri;
+                if(stashFixtureHold==requested){
+                    stashFixtureHeld++;var hold=e.GetDeferral();
+                    try{
+                        await Task.Delay(6000);
+                        if(!closed&&pages.Contains(p))
+                            e.Response=env.CreateWebResourceResponse(new MemoryStream(Encoding.UTF8.GetBytes(StashFixtureHtml(requested))),200,"OK","Content-Type: text/html; charset=UTF-8\r\nCache-Control: no-store");
+                    }catch{}finally{try{hold.Complete();}catch{}}
+                    return;
+                }
+                var bytes=Encoding.UTF8.GetBytes(StashFixtureHtml(requested));
                 e.Response=env.CreateWebResourceResponse(new MemoryStream(bytes),200,"OK","Content-Type: text/html; charset=UTF-8\r\nCache-Control: no-store");
             }else{
                 stashFixtureBlocked++;
@@ -154,6 +186,10 @@ width:root?root.clientWidth:0,scrollWidth:root?root.scrollWidth:0,rows:root?Arra
             }).ToArray();
             var ui=await FixtureStashUi();
             var data=new{stage,language=IlamaLanguage.Current,error,blockedRequests=stashFixtureBlocked,busy=TabStashBusy,
+                heldRequests=stashFixtureHeld,elapsedMillis=stashFixtureElapsedMs,immediateCount=stashFixtureImmediateCount,
+                nativeLabel=groupMenu.Content==null?"":groupMenu.Content.ToString(),
+                flags=new {saving,pendingSave,running,circleRuns=circleRuns.Count,circleCanceled=stashFixtureCircle!=null&&stashFixtureCircle.IsCancellationRequested,
+                    screen=screen!=null,fullScreen,saveNotice},
                 active=activePage==null?0:activePage.Sequence,count=pages.Count,order=OrderedPages().Select(p=>p.Sequence).ToArray(),pages=info,
                 groupNames=groups.Select(g=>g.Name).ToArray(),savedGroupCount=savedSets.Count,recent=recentTabs.Count,home=home.IsVisible,
                 deck=FixtureBounds(tabDeck),oldGroupSha=FixtureFileHash(SetsFile),stashSha=FixtureFileHash(Path.Combine(folder,"tab-stash.json")),
@@ -228,7 +264,7 @@ width:root?root.clientWidth:0,scrollWidth:root?root.scrollWidth:0,rows:root?Arra
             }
             var legacy=new TabGroup{Name="Fixture named group",Color=1};groups.Add(legacy);
             var first=await CreateStashFixturePage(stashFixtureBase+"a",legacy);
-            await CreateStashFixturePage(stashFixtureBase+"a");
+            var second=await CreateStashFixturePage(stashFixtureBase+"a");
             await CreateStashFixturePage(stashFixtureBase+"b",legacy);
             await CreateStashFixturePage(stashFixtureBase+"dirty",legacy);
             await CreateStashFixturePage(stashFixtureBase+"login");
@@ -236,6 +272,31 @@ width:root?root.clientWidth:0,scrollWidth:root?root.scrollWidth:0,rows:root?Arra
             NewPage(OfficialTab,stashFixtureBase+"pending",null,lazy:true);
             ActivatePage(first);await Task.Delay(350);await StashFixtureRecord("ready");
             if(mode=="")return; // Manual synthetic tests, F9 records state.
+            if(mode=="loading"||mode=="unsafe-loading"){
+                // Keep a known synthetic destination in flight with a real
+                // WebView resource deferral, then invoke the normal action
+                // without a navigation-completion or DOM-readiness wait.
+                stashFixtureHold=mode=="loading"?stashFixtureBase+"loading":stashFixtureBase+"token?session=fixture-only";
+                first.View.CoreWebView2.Navigate(stashFixtureHold);
+                for(int i=0;i<40&&stashFixtureHeld==0;i++)await Task.Delay(25);
+                if(stashFixtureHeld==0)throw new InvalidOperationException("Synthetic navigation was not in flight.");
+                await StashFixtureRecord("loading-ready");
+                MeasureStashFixture(()=>StashTabs(first));await WaitStashQuiet();
+                await StashFixtureRecord("loading-stashed");await StashFixtureRecord("done");Close();return;
+            }
+            if(mode=="busy"||mode=="failure-busy"||mode=="unrelated-busy"){
+                SetStashFixtureBusy(first);
+                await StashFixtureRecord(mode=="unrelated-busy"?"unrelated-ready":"busy-ready");
+                MeasureStashFixture(()=>{if(mode=="unrelated-busy")StashTabs(second);else StashTabs();});
+                await WaitStashQuiet();
+                await StashFixtureRecord(mode=="busy"?"busy-stashed":mode=="failure-busy"?"busy-failure":"unrelated-stashed");
+                ClearStashFixtureBusy();await StashFixtureRecord("done");Close();return;
+            }
+            if(mode=="empty"){
+                MeasureStashFixture(()=>StashTabs());await WaitStashQuiet();await StashFixtureRecord("empty-stashed");
+                MeasureStashFixture(()=>StashTabs());await WaitStashQuiet();await StashFixtureRecord("empty-repeat");
+                await StashFixtureRecord("done");Close();return;
+            }
             if(mode=="failure"){
                 groupMenu.RaiseEvent(new RoutedEventArgs(Button.ClickEvent,groupMenu));await WaitStashQuiet();
                 await StashFixtureRecord("save-failed");await StashFixtureRecord("done");Close();return;
@@ -244,7 +305,17 @@ width:root?root.clientWidth:0,scrollWidth:root?root.scrollWidth:0,rows:root?Arra
                 // Invoke the exact individual-action method without a physical menu click.
                 StashTabs(first);await WaitStashQuiet();await StashFixtureRecord("stash-current");
                 groupMenu.RaiseEvent(new RoutedEventArgs(Button.ClickEvent,groupMenu));await WaitStashQuiet();
-                await StashFixtureRecord("stash-rest");await StashFixtureRecord("done");Close();return;
+                await StashFixtureRecord("stash-rest");
+                if(tabStash.Data.groups.Length!=2)throw new InvalidOperationException("Expected two independently saved lists.");
+                string older=tabStash.Data.groups[1].id,newer=tabStash.Data.groups[0].id;
+                await ShowStashFixtureList();
+                await ClickStashUi("[data-stash-action='restoreBatch'][data-batch-id='"+older+"']");
+                if(!await StashWaitLoaded(activePage))throw new InvalidOperationException("Older list did not restore.");
+                await ShowStashFixtureList();await StashFixtureRecord("stash-restore-block");
+                await ClickStashUi("[data-stash-action='restoreBatch'][data-batch-id='"+newer+"']");
+                if(!await StashWaitLoaded(activePage))throw new InvalidOperationException("Newer list did not restore.");
+                await ShowStashFixtureList();await StashFixtureRecord("stash-restore-both");
+                await StashFixtureRecord("done");Close();return;
             }
             if(mode=="home"){
                 await ShowStashFixtureList();await StashFixtureRecord("list-only");
@@ -270,7 +341,7 @@ width:root?root.clientWidth:0,scrollWidth:root?root.scrollWidth:0,rows:root?Arra
             await ShowStashFixtureList();await StashFixtureRecord("restore-all-list");
             ClosePage(restored);await WaitStashQuiet();await StashFixtureRecord("close-restored");
             await StashFixtureRecord("done");Close();
-        }catch(Exception ex){StashFixtureFailure(ex,modeArg!=null);}
+        }catch(Exception ex){ClearStashFixtureBusy();StashFixtureFailure(ex,modeArg!=null);}
     }
     async void StashFixtureFailure(Exception ex,bool finish){
         await StashFixtureRecord("error",ex.GetType().Name+": "+ex.Message);

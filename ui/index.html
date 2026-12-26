@@ -7,7 +7,7 @@
 <button data-social="chart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18l7-8 4 4 7-10m-7 0h7v7"/></svg>トレンディング</button>
 <button data-social="external"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M3 10h14M10 3q-6 7 0 14M10 3q6 7 0 14"/></svg>横断検索</button>
 <button id="newWebTab"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M12 11v7M8.5 14.5h7"/></svg>新しいタブ</button>
-<button id="stashNav" data-tab="stash"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="4" rx="1"/><path d="M6 8v12h12V8M9 12h6"/></svg>退避したタブ<span id="stashNavCount"></span></button>
+<button id="stashNav" data-tab="stash"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="4" rx="1"/><path d="M6 8v12h12V8M9 12h6"/></svg>まとめたタブ<span id="stashNavCount"></span></button>
 <details id="siteMenu"><summary>サイトを開く</summary><div id="siteLinks"></div></details>
 <button data-social="circle" title="Fantia・FANBOX のフォロー中・支援中の動画"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v14H3zM6 3h12M10 11l5 3-5 3z"/></svg>支援・フォロー動画<span id="circleCount"></span></button>
 <button data-social="subscriptions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M8 3h8M4 9h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V10a1 1 0 0 1 1-1ZM10 12.5l4 2.5-4 2.5Z"/></svg>サブスクライブ</button>
@@ -98,9 +98,9 @@
 <div id="empty" hidden><h2></h2><button id="action" class="primary"></button></div>
 <button id="more" hidden>さらに表示</button><button id="top" hidden>↑ 先頭へ</button></div>
 <section id="tabStash" hidden aria-labelledby="stashHeading" data-ready="false" data-readable="false" data-busy="false">
-  <div class="stashHead"><div><h1 id="stashHeading" tabindex="-1">退避したタブ</h1><p id="stashSummary"></p></div><div><div class="stashHeadActions"><button id="stashAll" class="primary" type="button" disabled>開いているタブをまとめて退避</button><button id="stashReload" type="button">再読み込み</button></div><p id="stashOpenCount"></p></div></div>
-  <p class="stashIntro">URLとタイトルだけをこのPCに退避します。対象のタブを閉じて、あとから開き直せます。ページの状態・履歴・入力内容は保存しません。ログインや未確定の入力など対象外のタブは開いたままにします。グループ保存とは別の一覧です。</p>
-  <p class="stashIntro">タイトルを選ぶとそのタブを開き直します。復元しても一覧には残り、開いているタブは重複して開きません。</p>
+  <div class="stashHead"><div><h1 id="stashHeading" tabindex="-1">まとめたタブ</h1><p id="stashSummary"></p></div><div><div class="stashHeadActions"><button id="stashAll" class="primary" type="button" disabled>タブをまとめる</button><button id="stashReload" type="button">再読み込み</button></div><p id="stashOpenCount"></p></div></div>
+  <p class="stashIntro">「タブをまとめる」を押すたびに、URLとタイトルだけをこのPCへすぐ自動保存し、対象タブを閉じます。読み込み中でもまとめられます。ページの状態・履歴・入力内容は保存しません。認証画面や秘密情報を含むと判定したURLなどの対象外タブ、保存に失敗したタブは閉じません。グループ保存とは別の一覧です。</p>
+  <p class="stashIntro">保存履歴は日時ごとのリストで表示します。リストの「すべて復元」またはタイトルを選んで開き直せます。復元後も履歴に残り、既に開いているタブは重複して開きません。</p>
   <p id="stashStatus" role="status" aria-live="polite" aria-atomic="true"></p>
   <div id="stashGroups" aria-busy="false"></div>
   <div id="stashEmpty" hidden><h2 id="stashEmptyTitle"></h2><p id="stashEmptyHint"></p><button id="stashClearSearch" type="button" hidden>条件をクリア</button></div>

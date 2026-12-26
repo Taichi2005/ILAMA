@@ -2,7 +2,7 @@
 param([Parameter(Mandatory=$true)][string]$App,[ValidateSet('all','ja','en','zh-Hans','zh-Hant','ko')][string]$Language='all',[switch]$Races)
 $ErrorActionPreference='Stop'
 $appPath=(Resolve-Path -LiteralPath $App).Path
-if($appPath -notlike '*ILAMA-16.9-TabStash-Candidate*' -and $appPath -notlike '*ILAMA-16.8-NewTabFocus-Candidate*' -and $appPath -notlike '*ILAMA-newfocus-independent-build-*'){throw 'Use a separately built candidate only.'}
+if($appPath -notlike '*ILAMA-16.9-InstantStash-Candidate*' -and $appPath -notlike '*ILAMA-16.9-TabStash-Candidate*' -and $appPath -notlike '*ILAMA-16.8-NewTabFocus-Candidate*' -and $appPath -notlike '*ILAMA-newfocus-independent-build-*'){throw 'Use a separately built candidate only.'}
 $languages=if($Language -eq 'all'){@('ja','en','zh-Hans','zh-Hant','ko')}else{@($Language)}
 function Check($condition,[string]$message){if(-not $condition){throw $message}}
 function Stage($records,[string]$stage){

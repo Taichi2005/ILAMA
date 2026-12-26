@@ -173,7 +173,7 @@ partial class Luma {
         else{
             // One action, no name dialog. Named groups remain available in
             // the tab list menu and through their existing shortcut.
-            groupMenu=StripButton(IlamaLanguage.T("タブを退避"),()=>StashTabs(),IlamaLanguage.T("開いているタブを退避する"));
+            groupMenu=StripButton(IlamaLanguage.T("タブをまとめる"),()=>StashTabs(),IlamaLanguage.T("開いているタブをまとめて履歴に保存する"));
             groupMenu.Background=Ink("#382B3D");groupMenu.Foreground=Ink("#FFD0DE");
         }
         tabMenu=StripButton(IlamaLanguage.T("一覧"),()=>AllMenu(),IlamaLanguage.T("タブ検索、閉じたタブの復元、ブラウザ診断"));
@@ -378,7 +378,7 @@ partial class Luma {
     void PageMenu(FrameworkElement anchor,PageTab page){
         var panel=MenuAt(anchor);
         Heading(panel,page.Label);
-        Option(panel,IlamaLanguage.T("このタブを退避する"),()=>StashTabs(page),"#FFB3CD");
+        Option(panel,IlamaLanguage.T("このタブをまとめる"),()=>StashTabs(page),"#FFB3CD");
         Option(panel,IlamaLanguage.T("タブを複製"),()=>Duplicate(page));
         if(page.Kind>=4)Option(panel,page.Muted?IlamaLanguage.T("消音を解除"):IlamaLanguage.T("このタブを消音"),()=>{
             page.Muted=!page.Muted;
@@ -521,7 +521,7 @@ partial class Luma {
     }
     void AllMenu(){
         var panel=MenuAt(tabMenu);
-        var stash=Option(panel,IlamaLanguage.T("退避一覧を開く"),ShowTabStash,"#FFB3CD");
+        var stash=Option(panel,IlamaLanguage.T("まとめたタブの履歴を開く"),ShowTabStash,"#FFB3CD");
         var named=Option(panel,IlamaLanguage.T("名前付きグループ"),()=>GroupsMenu(groupMenu));
         var diagnostic=Option(panel,IlamaLanguage.T("ブラウザ診断"),ShowBrowserReport,"#8EDFC8");
         Button undo=recentTabs.Count>0?Option(panel,IlamaLanguage.T("↶  閉じたタブを開く   Ctrl+Shift+T"),Reopen,"#FFB3CD"):null;
@@ -580,7 +580,7 @@ partial class Luma {
     void ClosePage(PageTab p){ClosePageCore(p,true,true);}
     // Stashing is a transfer to a durable list, not a recent-close action.
     // Suppress intermediate activation after bulk close and rollback.
-    void ClosePageForStash(PageTab p){ClosePageCore(p,false,false);}
+    void ClosePageForStash(PageTab p){CancelPendingTransferForStash(p);ClosePageCore(p,false,false);}
     void ClosePageCore(PageTab p,bool recordRecent,bool activateNext){
         if(!pages.Contains(p))return;
         var order=OrderedPages().ToList();int index=order.IndexOf(p);

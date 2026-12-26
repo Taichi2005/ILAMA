@@ -85,6 +85,8 @@ const tabStash=(()=>{
   function receive(data){
     const wasActive=active()
     const normalized=parseGroups(data.groups)
+    const priorIds=new Set(groups.map(g=>g.id))
+    const newBatch=normalized.parsed.some(g=>!priorIds.has(g.id))
     const wasLoaded=loaded
     loaded=true;groups=normalized.parsed
     readable=data.readable===true&&normalized.valid
@@ -99,7 +101,7 @@ const tabStash=(()=>{
     const backendMessage=typeof data.message==='string'?data.message:''
     const error=data.error===true||!readable
     if(backendMessage)message(backendMessage,error)
-    else if(!readable)message(tr("退避リストを読み込めませんでした。保存データは変更していません。"),true)
+    else if(!readable)message(tr("まとめたタブを読み込めませんでした。保存データは変更していません。"),true)
     else if(nativeBusy)message(tr("処理中…"))
     else if(done||!wasLoaded)message('')
     if(data.show===true&&!wasActive){
@@ -107,7 +109,7 @@ const tabStash=(()=>{
       if(document.hasFocus())byId('stashHeading').focus({preventScroll:true})
     }else if(data.show===true&&wasActive){
       // A save from the toolbar displays the newly stashed records, not a stale search.
-      if(done==='stashAll'||done==='stashCurrent'){byId('q').value='';scrollTo(0,0)}
+      if(newBatch||done==='stashAll'||done==='stashCurrent'){byId('q').value='';scrollTo(0,0)}
       draw()
     }else redraw()
     // Opening/restoring a page may select a different native tab; never steal its focus.
@@ -122,7 +124,7 @@ const tabStash=(()=>{
   function askDelete(group,tab,control){
     if(locked())return
     deleteTarget={batch:group.id,item:tab?.id||'',control:focusToken(control)}
-    byId('stashConfirmTitle').textContent=tr(tab?"このリンクを退避リストから削除しますか？":"この退避リストを削除しますか？")
+    byId('stashConfirmTitle').textContent=tr(tab?"このリンクをリストから削除しますか？":"このリストを削除しますか？")
     byId('stashConfirmTarget').textContent=tab?tab.title?tab.title+String.fromCharCode(10)+tab.url:tab.url:
       dateLabel(group.createdAt)+' · '+tr("{0} タブ・開いている {1}",group.tabs.length,group.tabs.filter(x=>x.open).length)
     confirmDialog.showModal();byId('stashConfirmCancel').focus()
@@ -168,8 +170,8 @@ const tabStash=(()=>{
     const restore=decorateAction(button(tr("すべて復元（{0} タブ）",group.tabs.length),()=>request('restoreBatch:'+group.id,restore),'primary'),'restoreBatch',group.id)
     restore.setAttribute('aria-label',tr("このリストをすべて復元")+': '+dateLabel(group.createdAt))
     restore.disabled=locked()||opened===group.tabs.length
-    const remove=decorateAction(button(tr("退避リストを削除"),()=>askDelete(group,null,remove),'stashRemove'),'deleteBatch',group.id)
-    remove.setAttribute('aria-label',tr("退避リストを削除")+': '+dateLabel(group.createdAt))
+    const remove=decorateAction(button(tr("リストを削除"),()=>askDelete(group,null,remove),'stashRemove'),'deleteBatch',group.id)
+    remove.setAttribute('aria-label',tr("リストを削除")+': '+dateLabel(group.createdAt))
     remove.disabled=locked()
     actions.append(restore,remove);header.append(info,actions)
     const rows=el('ul',undefined,'stashRows')
@@ -179,13 +181,13 @@ const tabStash=(()=>{
   function draw(){
     document.body.classList.add('stashMode');section.hidden=false
     byId('library').hidden=byId('welcome').hidden=byId('social').hidden=true
-    const q=byId('q');q.disabled=false;q.placeholder=tr("タイトル・URLで退避したタブを検索")
+    const q=byId('q');q.disabled=false;q.placeholder=tr("タイトル・URLでまとめたタブを検索")
     q.setAttribute('aria-label',q.placeholder)
     document.querySelectorAll('[data-tab],[data-social]').forEach(b=>b.classList.toggle('active',b.dataset.tab==='stash'))
     byId('stashAll').disabled=locked()||openCount===0
     byId('stashReload').disabled=!!pending||nativeBusy
     byId('stashOpenCount').textContent=tr("開いているタブ：{0}",openCount)
-    byId('stashSummary').textContent=tr("{0} 件の退避リスト・{1} タブ",groups.length,count())
+    byId('stashSummary').textContent=tr("{0} 件のリスト・{1} タブ",groups.length,count())
     container.setAttribute('aria-busy',String(!!pending||nativeBusy))
     section.dataset.ready=String(loaded&&!pending&&!nativeBusy&&!needsRead)
     section.dataset.readable=String(readable)
@@ -200,11 +202,11 @@ const tabStash=(()=>{
     container.replaceChildren(fragment)
     const empty=byId('stashEmpty')
     empty.hidden=!loaded||!readable||shown.length!==0
-    byId('stashEmptyTitle').textContent=tr(groups.length?"検索条件に一致するタブはありません":"退避したタブはまだありません")
-    byId('stashEmptyHint').textContent=groups.length?'':tr("タブをまとめて退避すると、名前なしのリストとしてここに表示されます。")
+    byId('stashEmptyTitle').textContent=tr(groups.length?"検索条件に一致するタブはありません":"まとめたタブはまだありません")
+    byId('stashEmptyHint').textContent=groups.length?'':tr("タブをまとめると、クリックごとに日時別のリストがここに表示されます。")
     byId('stashClearSearch').hidden=!groups.length||query.length===0
     // Retain any server message rather than overwriting a failure during search.
-    if(loaded&&!readable&&!lastMessage)message(tr("退避リストを読み込めませんでした。保存データは変更していません。"),true)
+    if(loaded&&!readable&&!lastMessage)message(tr("まとめたタブを読み込めませんでした。保存データは変更していません。"),true)
     else message(lastMessage,lastError)
   }
   function hide(){
